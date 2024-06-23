@@ -1558,7 +1558,7 @@ window_cmd_open (GSimpleAction *action,
 typedef struct {
   EphyWebView *view;
   const char *display_address;
-  const char *url;
+  char *url;
   char *manifest_url;
   char *icon_href;
   char *title;
@@ -1641,13 +1641,14 @@ ephy_application_dialog_data_free (EphyApplicationDialogData *data)
     g_object_unref (data->framed_pixbuf);
   if (data->icon_v)
     g_variant_unref (data->icon_v);
+  g_free (data->url);
   g_free (data->manifest_url);
   g_free (data->icon_href);
   g_free (data->title);
   g_free (data->chosen_name);
   g_free (data->token);
   g_free (data->app_id);
-  g_free(data->scope);
+  g_free (data->scope);
   g_free (data);
 }
 
@@ -2162,9 +2163,11 @@ icon_url_from_relative_url (const char *relative_url,
 }
 
 static GUri *
-get_manifest_start_uri (JsonObject *manifest_object, const char *manifest_url, const char *document_url)
+get_manifest_start_uri (JsonObject *manifest_object,
+                        const char *manifest_url,
+                        const char *document_url)
 {
-  // https://w3c.github.io/manifest/#start_url-member
+  /* https://w3c.github.io/manifest/#start_url-member */
   const char *manifest_start_url;
   g_autoptr (GUri) document_uri = NULL;
   g_autoptr (GUri) start_uri = NULL;
@@ -2173,7 +2176,7 @@ get_manifest_start_uri (JsonObject *manifest_object, const char *manifest_url, c
   document_uri = g_uri_parse (document_url, G_URI_FLAGS_NONE, NULL);
   g_assert (document_uri);
 
-  manifest_start_url = ephy_json_object_get_string(manifest_object, "start_url");
+  manifest_start_url = ephy_json_object_get_string (manifest_object, "start_url");
   if (!manifest_start_url || !*manifest_start_url)
     return g_steal_pointer (&document_uri);
 
@@ -2183,30 +2186,34 @@ get_manifest_start_uri (JsonObject *manifest_object, const char *manifest_url, c
   if (!(start_uri = g_uri_parse_relative (manifest_uri, manifest_start_url, G_URI_FLAGS_NONE, NULL)))
     return g_steal_pointer (&document_uri);
 
-  if (!ephy_guri_is_same_origin(start_uri, manifest_uri))
+  if (!ephy_guri_is_same_origin (start_uri, manifest_uri))
     return g_steal_pointer (&document_uri);
 
   return g_steal_pointer (&start_uri);
 }
 
 static char *
-get_manifest_scope (JsonObject *manifest_object, const char *manifest_url, const char *document_url)
+get_manifest_scope (JsonObject *manifest_object,
+                    const char *manifest_url,
+                    GUri       *start_uri)
 {
   /* This is an annoying amount of URI parsing but it is straight from the spec:
      https://w3c.github.io/manifest/#scope-member */
-  g_autoptr (GUri) parsed_start_url = NULL;
-  g_autoptr (GUri) start_uri = NULL;
+  g_autoptr (GUri) default_scope_uri = NULL;
   g_autofree char *manifest_scope = NULL;
   const char *scope_property;
   g_autoptr (GUri) manifest_uri = NULL;
   g_autoptr (GUri) parsed_json_scope = NULL;
   g_autofree char *json_scope = NULL;
 
-  parsed_start_url = get_manifest_start_uri (manifest_object, manifest_url, document_url);
-  if (!(start_uri = g_uri_parse_relative (parsed_start_url, ".", G_URI_FLAGS_NONE, NULL)))
+  if (!start_uri)
     return NULL;
 
-  manifest_scope = g_uri_to_string (start_uri);
+  default_scope_uri = g_uri_parse_relative (start_uri, ".", G_URI_FLAGS_NONE, NULL);
+  if (!default_scope_uri)
+    return NULL;
+
+  manifest_scope = g_uri_to_string (default_scope_uri);
   scope_property = ephy_json_object_get_string (manifest_object, "scope");
   if (!scope_property || !*scope_property)
     return g_steal_pointer (&manifest_scope);
@@ -2232,6 +2239,7 @@ download_manifest_finished_cb (EphyDownload              *download,
 {
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = json_parser_new ();
+  g_autoptr (GUri) start_uri = NULL;
   JsonNode *root;
   JsonObject *manifest_object;
   JsonArray *icons;
@@ -2321,7 +2329,14 @@ download_manifest_finished_cb (EphyDownload              *download,
 
   download_icon_and_set_image (data);
 
-  data->scope = get_manifest_scope (manifest_object, ephy_download_get_uri (EPHY_DOWNLOAD (download)), data->url);
+  start_uri = get_manifest_start_uri (manifest_object, data->manifest_url, data->url);
+
+  data->scope = get_manifest_scope (manifest_object, data->manifest_url, start_uri);
+
+  if (start_uri) {
+    g_free (data->url);
+    data->url = g_uri_to_string (start_uri);
+  }
 
   if (json_object_has_member (manifest_object, "short_name"))
     title = json_object_get_string_member (manifest_object, "short_name");
@@ -2406,7 +2421,7 @@ window_cmd_save_as_application (GSimpleAction *action,
   data->window = g_object_ref (window);
   data->view = EPHY_WEB_VIEW (EPHY_GET_WEBKIT_WEB_VIEW_FROM_EMBED (embed));
   data->display_address = ephy_web_view_get_display_address (data->view);
-  data->url = webkit_web_view_get_uri (WEBKIT_WEB_VIEW (data->view));
+  data->url = g_strdup (webkit_web_view_get_uri (WEBKIT_WEB_VIEW (data->view)));
   data->cancellable = g_cancellable_new ();
 
   ephy_web_view_get_web_app_manifest_url (data->view, data->cancellable, got_manifest_url_cb, data);
