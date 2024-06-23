@@ -74,6 +74,7 @@ typedef struct {
   GVariant *web_extension_initialization_data;
   EphySearchEngineManager *search_engine_manager;
   GCancellable *cancellable;
+  EphyWebApplication *web_application;
 } EphyEmbedShellPrivate;
 
 enum {
@@ -90,9 +91,10 @@ static guint signals[LAST_SIGNAL];
 
 typedef enum {
   PROP_MODE = 1,
+  PROP_WEB_APPLICATION,
 } EphyEmbedShellProps;
 
-static GParamSpec *object_properties[PROP_MODE + 1] = { NULL, };
+static GParamSpec *object_properties[PROP_WEB_APPLICATION + 1] = { NULL, };
 
 static EphyEmbedShell *embed_shell = NULL;
 
@@ -204,6 +206,7 @@ ephy_embed_shell_dispose (GObject *object)
   g_clear_object (&priv->filters_manager);
   g_clear_object (&priv->search_engine_manager);
   g_clear_pointer (&priv->web_extension_initialization_data, g_variant_unref);
+  g_clear_pointer (&priv->web_application, ephy_web_application_free);
 
   G_OBJECT_CLASS (ephy_embed_shell_parent_class)->dispose (object);
 }
@@ -1053,6 +1056,9 @@ ephy_embed_shell_set_property (GObject      *object,
     case PROP_MODE:
       priv->mode = g_value_get_enum (value);
       break;
+    case PROP_WEB_APPLICATION:
+      priv->web_application = g_value_dup_boxed (value);
+      break;
   }
 }
 
@@ -1067,6 +1073,9 @@ ephy_embed_shell_get_property (GObject    *object,
   switch ((EphyEmbedShellProps)prop_id) {
     case PROP_MODE:
       g_value_set_enum (value, priv->mode);
+      break;
+    case PROP_WEB_APPLICATION:
+      g_value_set_boxed (value, priv->web_application);
       break;
   }
 }
@@ -1124,6 +1133,12 @@ ephy_embed_shell_class_init (EphyEmbedShellClass *klass)
                        EPHY_TYPE_EMBED_SHELL_MODE,
                        EPHY_EMBED_SHELL_MODE_BROWSER,
                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
+
+  object_properties[PROP_WEB_APPLICATION] =
+    g_param_spec_boxed ("web-application",
+                        NULL, NULL,
+                        EPHY_TYPE_WEB_APPLICATION,
+                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class,
                                      G_N_ELEMENTS (object_properties),
@@ -1445,6 +1460,14 @@ ephy_embed_shell_get_favicon_database (EphyEmbedShell *shell)
 
   manager = webkit_network_session_get_website_data_manager (priv->network_session);
   return webkit_website_data_manager_get_favicon_database (manager);
+}
+
+EphyWebApplication *
+ephy_embed_shell_get_current_web_application (EphyEmbedShell *shell)
+{
+  EphyEmbedShellPrivate *priv = ephy_embed_shell_get_instance_private (shell);
+
+  return priv->web_application;
 }
 
 void
