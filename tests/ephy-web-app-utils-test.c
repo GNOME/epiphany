@@ -38,8 +38,7 @@ static const char *urls[] = {
   "https://example.org/search?q=a&r=b;c=d#frag%5D",
 };
 
-/* Returns the last argument of the Exec line, as the browser would receive it
- * after the desktop entry parser has turned each "%%" into "%". */
+/* Returns the saved URL from the desktop file and validates the Exec line. */
 static char *
 get_launch_url (const char *desktop_path)
 {
@@ -53,21 +52,14 @@ get_launch_url (const char *desktop_path)
   exec = g_key_file_get_value (keyfile, "Desktop Entry", "Exec", NULL);
   g_assert_nonnull (exec);
 
-  /* Every % has to be part of a %% pair, or it is a field code. */
-  for (const char *p = exec; *p; p++) {
-    if (*p == '%') {
-      g_assert_cmpint (p[1], ==, '%');
-      p++;
-    }
-  }
-
   g_assert_true (g_shell_parse_argv (exec, &argc, &argv, NULL));
   g_assert_cmpint (argc, ==, 4);
-  g_assert_cmpstr (argv[0], ==, "epiphany");
+  g_assert_cmpstr (argv[0], ==, BINDIR "/epiphany");
   g_assert_cmpstr (argv[1], ==, "--application-mode");
   g_assert_true (g_str_has_prefix (argv[2], "--profile="));
+  g_assert_cmpstr (argv[3], ==, "%u");
 
-  return ephy_string_find_and_replace (argv[3], "%%", "%");
+  return g_key_file_get_string (keyfile, "Desktop Entry", "X-Epiphany-PWA-URL", NULL);
 }
 
 static void

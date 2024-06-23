@@ -69,6 +69,7 @@ G_DEFINE_QUARK (webapp - error - quark, webapp_error)
 G_DEFINE_BOXED_TYPE (EphyWebApplication, ephy_web_application, ephy_web_application_copy, ephy_web_application_free)
 
 #define EPHY_WEBAPP_KEY_SCOPE "X-Epiphany-PWA-Scope"
+#define EPHY_WEBAPP_KEY_URL "X-Epiphany-PWA-URL"
 
 typedef enum {
   WEBAPP_ERROR_FAILED = 1001,
@@ -354,17 +355,14 @@ ephy_web_application_delete_by_desktop_file_id (const char      *desktop_file_id
 }
 
 static char *
-build_exec_string (const char *profile_dir,
-                   const char *address)
+build_exec_string (const char *profile_dir)
 {
   g_autofree char *quoted_profile_dir = g_shell_quote (profile_dir);
-  g_autofree char *quoted_address = g_shell_quote (address);
   g_autofree char *exec_string_raw = NULL;
   g_autofree char *escaped = NULL;
 
-  exec_string_raw = g_strdup_printf (BINDIR "/epiphany --application-mode --profile=%s %s",
-                                     quoted_profile_dir,
-                                     quoted_address);
+  exec_string_raw = g_strdup_printf (BINDIR "/epiphany --application-mode --profile=%s",
+                                     quoted_profile_dir);
   escaped = escape_exec_string (exec_string_raw);
 
   return g_strconcat (escaped, " %u", NULL);
@@ -395,7 +393,7 @@ create_desktop_file (const char  *id,
   }
 
   file = g_key_file_new ();
-  exec_string = build_exec_string (profile_dir, address);
+  exec_string = build_exec_string (profile_dir);
   g_key_file_set_value (file, "Desktop Entry", "Exec", exec_string);
   g_key_file_set_value (file, "Desktop Entry", "StartupNotify", "true");
   g_key_file_set_value (file, "Desktop Entry", "Terminal", "false");
@@ -407,7 +405,9 @@ create_desktop_file (const char  *id,
 
   g_key_file_set_value (file, "Desktop Entry", "X-Purism-FormFactor", "Workstation;Mobile;");
 
-  g_key_file_set_string (file, "Desktop Entry", EPHY_WEBAPP_KEY_SCOPE, scope);
+  if (scope)
+    g_key_file_set_string (file, "Desktop Entry", EPHY_WEBAPP_KEY_SCOPE, scope);
+  g_key_file_set_string (file, "Desktop Entry", EPHY_WEBAPP_KEY_URL, address);
 
   desktop_entry = g_key_file_to_data (file, NULL, NULL);
 
@@ -640,6 +640,8 @@ ephy_web_application_copy (EphyWebApplication *app)
   new_app->url = g_strdup (app->url);
   new_app->desktop_file = g_strdup (app->desktop_file);
   new_app->desktop_path = g_strdup (app->desktop_path);
+  new_app->scope = g_strdup (app->scope);
+  new_app->install_date_uint64 = app->install_date_uint64;
 
   return new_app;
 }
@@ -654,6 +656,7 @@ ephy_web_application_free (EphyWebApplication *app)
   g_free (app->url);
   g_free (app->desktop_file);
   g_free (app->desktop_path);
+  g_free (app->scope);
   g_free (app);
 }
 
@@ -726,23 +729,27 @@ ephy_web_application_get_tmp_icon_path (const char  *desktop_path,
 }
 
 static char *
-extract_url_from_exec (const char *exec)
+extract_url_from_keyfile (GKeyFile *key_file)
 {
   g_auto (GStrv) argv = NULL;
-  int offset = 1;
   int argc;
+  char *url;
+  g_autofree char *exec = NULL;
 
+  /* New files contain an entry for the URL, old ones we must extract it from the exec line. */
+
+  url = g_key_file_get_string (key_file, "Desktop Entry", EPHY_WEBAPP_KEY_URL, NULL);
+  if (url)
+    return url;
+
+  exec = g_key_file_get_string (key_file, "Desktop Entry", "Exec", NULL);
   if (!exec)
     return NULL;
 
   if (!g_shell_parse_argv (exec, &argc, &argv, NULL))
     return NULL;
 
-  /* New files end in '%u', old ones in the url. */
-  if (g_strcmp0 (argv[argc - 1], "%u") == 0)
-    offset = 2;
-
-  return unescape_exec_string (argv[argc - offset]);
+  return unescape_exec_string (argv[argc - 1]);
 }
 
 EphyWebApplication *
@@ -782,10 +789,7 @@ ephy_web_application_for_profile_directory (const char            *profile_dir,
         g_warning ("Failed to get tmp icon path for app %s: %s", app->id, error->message);
     }
 
-    {
-      g_autofree char *exec = g_key_file_get_string (key_file, "Desktop Entry", "Exec", NULL);
-      app->url = extract_url_from_exec (exec);
-    }
+    app->url = extract_url_from_keyfile (key_file);
 
     file = g_file_new_for_path (profile_dir);
 
@@ -803,7 +807,11 @@ ephy_web_application_for_profile_directory (const char            *profile_dir,
     return NULL;
   }
 
-  desktop_info = g_desktop_app_info_new_from_filename (app->desktop_path);
+  key_file = g_key_file_new ();
+  if (!g_key_file_load_from_file (key_file, app->desktop_path, G_KEY_FILE_KEEP_COMMENTS | G_KEY_FILE_KEEP_TRANSLATIONS, NULL))
+    return NULL;
+
+  desktop_info = g_desktop_app_info_new_from_keyfile (key_file);
   if (!desktop_info) {
     g_clear_pointer (&app, ephy_web_application_free); /* avoid a scan-build warning */
     return NULL;
@@ -811,11 +819,13 @@ ephy_web_application_for_profile_directory (const char            *profile_dir,
 
   app->name = g_strdup (g_app_info_get_name (G_APP_INFO (desktop_info)));
   app->icon_path = g_desktop_app_info_get_string (desktop_info, "Icon");
-  app->url = extract_url_from_exec (g_app_info_get_commandline (G_APP_INFO (desktop_info)));
+  app->url = extract_url_from_keyfile (key_file);
   file = g_file_new_for_path (app->desktop_path);
 
   file_info = g_file_query_info (file, G_FILE_ATTRIBUTE_TIME_CREATED, G_FILE_QUERY_INFO_NONE, NULL, NULL);
   app->install_date_uint64 = g_file_info_get_attribute_uint64 (file_info, G_FILE_ATTRIBUTE_TIME_CREATED);
+
+  app->scope = g_key_file_get_string (key_file, "Desktop Entry", EPHY_WEBAPP_KEY_SCOPE, NULL);
 
   return g_steal_pointer (&app);
 }
@@ -884,7 +894,8 @@ ephy_web_application_free_application_list (GList *list)
 }
 
 gboolean
-ephy_web_application_scope_matches_url (const char *url, const char *scope)
+ephy_web_application_scope_matches_url (const char *url,
+                                        const char *scope)
 {
   /* https://w3c.github.io/manifest/#dfn-within-scope */
   g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_SCHEME_NORMALIZE, NULL);
@@ -892,7 +903,7 @@ ephy_web_application_scope_matches_url (const char *url, const char *scope)
   if (!uri || !scope_uri)
     return FALSE;
 
-  if (!ephy_guri_is_same_origin(uri, scope_uri))
+  if (!ephy_guri_is_same_origin (uri, scope_uri))
     return FALSE;
 
   return g_str_has_prefix (g_uri_get_path (uri), g_uri_get_path (scope_uri));
@@ -902,39 +913,49 @@ gboolean
 ephy_web_application_will_handle_all_uris (const GStrv uris)
 {
   GList *applications = NULL;
-  gboolean handled = TRUE;
+  gboolean all_handled = TRUE;
 
-  if (!uris)
+  if (!uris || !uris[0])
     return FALSE;
 
   applications = ephy_web_application_get_application_list ();
+  if (!applications)
+    return FALSE;
 
-  for (GList *l = applications; l; l = g_list_next (l)) {
-    EphyWebApplication *app = l->data;
-    for (guint i = 0; uris[i]; i++) {
-      if (!app->scope || !ephy_web_application_scope_matches_url (uris[i], app->scope)) {
-        handled = FALSE;
+  for (guint i = 0; uris[i]; i++) {
+    gboolean uri_handled = FALSE;
+
+    for (GList *l = applications; l; l = g_list_next (l)) {
+      EphyWebApplication *app = l->data;
+
+      if (app->scope && ephy_web_application_scope_matches_url (uris[i], app->scope)) {
+        uri_handled = TRUE;
         break;
       }
+    }
+
+    if (!uri_handled) {
+      all_handled = FALSE;
+      break;
     }
   }
 
   ephy_web_application_free_application_list (applications);
-  return handled;
+  return all_handled;
 }
 
 gboolean
 ephy_web_application_launch_by_url (const char *url)
 {
   GList *applications = ephy_web_application_get_application_list ();
-  GList *uris = g_list_append (NULL, (char*)url);
+  GList *uris = g_list_append (NULL, (char *)url);
   gboolean handled = FALSE;
 
   for (GList *l = applications; l; l = g_list_next (l)) {
     EphyWebApplication *app = l->data;
     g_autoptr (GDesktopAppInfo) appinfo = NULL;
     g_autoptr (GError) error = NULL;
-  
+
     if (!app->scope || !ephy_web_application_scope_matches_url (url, app->scope))
       continue;
 
@@ -1192,14 +1213,10 @@ ephy_web_application_save (EphyWebApplication *app)
   g_autofree char *contents = NULL;
   g_autofree char *name = NULL;
   g_autofree char *icon = NULL;
-  g_autofree char *exec = NULL;
-  g_auto (GStrv) argv = NULL;
-  g_autofree char *unescaped_url = NULL;
-  int argc;
+  g_autofree char *url = NULL;
   gboolean changed = FALSE;
   gboolean saved = FALSE;
   g_autoptr (GError) error = NULL;
-  int url_offset;
 
   g_assert (!xdp_portal_running_under_sandbox ());
 
@@ -1229,15 +1246,15 @@ ephy_web_application_save (EphyWebApplication *app)
                        (GAsyncReadyCallback)ephy_web_icon_copy_cb, NULL);
   }
 
-  exec = g_key_file_get_value (keyfile, "Desktop Entry", "Exec", NULL);
-  unescaped_url = extract_url_from_exec (exec);
+  url = extract_url_from_keyfile (keyfile);
 
-  if (g_strcmp0 (unescaped_url, app->url) != 0) {
+  if (g_strcmp0 (url, app->url) != 0) {
     g_autofree char *profile_dir = ephy_web_application_get_profile_directory (app->id);
-    g_autofree char *new_exec = build_exec_string (profile_dir, app->url);
+    g_autofree char *new_exec = build_exec_string (profile_dir);
 
     changed = TRUE;
     g_key_file_set_value (keyfile, "Desktop Entry", "Exec", new_exec);
+    g_key_file_set_string (keyfile, "Desktop Entry", EPHY_WEBAPP_KEY_URL, app->url);
   }
 
   if (changed) {
