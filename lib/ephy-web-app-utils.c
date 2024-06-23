@@ -357,7 +357,7 @@ build_exec_string (const char *profile_dir,
   g_autofree char *quoted_address = g_shell_quote (address);
   g_autofree char *exec_string_raw = NULL;
 
-  exec_string_raw = g_strdup_printf ("epiphany --application-mode --profile=%s %s",
+  exec_string_raw = g_strdup_printf (BINDIR "/epiphany --application-mode --profile=%s %s",
                                      quoted_profile_dir,
                                      quoted_address);
 
