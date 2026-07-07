@@ -111,44 +111,38 @@
           gpa:transition-duration='200ms'>
   </path>
   <path
-          id='popup-blocked-1'
-          opacity='1'
-          fill='none'
-          stroke='url("#gpa:foreground") rgb(0,0,0)'
-          stroke-width='2'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-          d='M 9.648276,13 H 8 5 C 3.89543,13 3,12.104569 3,11 V 6.351724 M 3,3 C 3,2.4477152 3.223858,1.9477152 3.585786,1.5857864 3.947715,1.2238576 4.447715,1 5,1 h 8 c 1.104569,0 2,0.8954304 2,2 v 8 c 0,1.104569 -0.89543,2 -2,2'
-          gpa:states='3'
-          gpa:transition-type='fade'
-          gpa:transition-easing='ease-in-out'
-          gpa:transition-duration='200ms'>
-  </path>
-  <path
-          id='popup-blocked-2'
+          id='popup-blocked-header'
+          visibility='hidden'
           opacity='1'
           fill='none'
           stroke='url("#gpa:foreground") rgb(0,0,0)'
           stroke-width='1'
           stroke-linecap='round'
           stroke-linejoin='round'
-          d='M 3,3.5034483 H 15'
+          d='M 5.61379 3.50345 L 13.4966 3.50345'
+          gpa:stroke-minwidth='25%'
+          gpa:stroke-maxwidth='200%'
+          gpa:stroke='foreground'
           gpa:states='3'
-          gpa:transition-type='fade'
           gpa:transition-easing='ease-in-out'
           gpa:transition-duration='200ms'>
   </path>
   <path
-          id='popup-blocked-3'
+          id='popup-blocked-no'
+          visibility='hidden'
           opacity='1'
           fill='none'
-          stroke='url("#gpa:foreground") rgb(0,0,0)'
+          fill-rule='nonzero'
+          stroke='url(#gpa:foreground) rgb(0,0,0)'
+          stroke-opacity='1'
           stroke-width='2'
           stroke-linecap='round'
           stroke-linejoin='round'
-          d='M 1,1 15,15'
+          stroke-miterlimit='4'
+          d='M 1 1 L 15 15 M 1.58579 1.58579 C 1.94772 1.22386, 2.44772 1, 3 1 L 13 1 C 14.1046 1, 15 1.89543, 15 3 L 15 11 C 15 12.1046, 14.1046 13, 13 13 M 9 13 L 3 13 C 1.89543 13, 1 12.1046, 1 11 L 1 5.06694'
+          gpa:stroke-minwidth='25%'
+          gpa:stroke-maxwidth='150%'
           gpa:states='3'
-          gpa:transition-type='fade'
           gpa:transition-easing='ease-in-out'
           gpa:transition-duration='200ms'>
   </path>
