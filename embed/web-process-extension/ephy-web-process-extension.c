@@ -30,7 +30,6 @@
 #include <gtk/gtk.h>
 #include <jsc/jsc.h>
 #include <libsoup/soup.h>
-#include <pwquality.h>
 #include <webkit/webkit-web-process-extension.h>
 
 #include "ephy-autofill-field.h"
@@ -463,6 +462,37 @@ create_web_extension_data (const char   *extension_guid,
 }
 
 static void
+invoke_ephy_string_method_in_frame (EphyWebProcessExtension *extension,
+                                    guint64                  frame_id,
+                                    const char              *method_name,
+                                    const char              *arg)
+{
+  WebKitFrame *frame;
+  g_autoptr (JSCContext) js_context = NULL;
+  g_autoptr (JSCValue) js_ephy = NULL;
+  g_autoptr (JSCValue) js_result = NULL;
+
+  g_assert (extension->frames_map);
+
+  frame = g_hash_table_lookup (extension->frames_map, &frame_id);
+  if (!frame)
+    return;
+
+  js_context = webkit_frame_get_js_context_for_script_world (frame, extension->script_world);
+  if (!js_context)
+    return;
+
+  js_ephy = jsc_context_get_value (js_context, "Ephy");
+  if (!js_ephy || jsc_value_is_undefined (js_ephy))
+    return;
+
+  js_result = jsc_value_object_invoke_method (js_ephy, method_name,
+                                              G_TYPE_STRING, arg,
+                                              G_TYPE_NONE);
+  (void)js_result;
+}
+
+static void
 generate_password_in_frame (EphyWebProcessExtension *extension,
                             guint64                  frame_id)
 {
@@ -548,6 +578,26 @@ web_page_received_message (WebKitWebPage     *web_page,
       g_variant_get (params, "t", &frame_id);
 
     generate_password_in_frame (extension, frame_id);
+  } else if (g_strcmp0 (name, "PasswordManager.SelectUser") == 0) {
+    GVariant *parameters = webkit_user_message_get_parameters (message);
+    guint64 frame_id;
+    const char *username;
+
+    if (!parameters)
+      return FALSE;
+
+    g_variant_get (parameters, "(t&s)", &frame_id, &username);
+    invoke_ephy_string_method_in_frame (extension, frame_id, "onPasswordUserSelected", username);
+  } else if (g_strcmp0 (name, "PasswordManager.FillGeneratedPassword") == 0) {
+    GVariant *parameters = webkit_user_message_get_parameters (message);
+    guint64 frame_id;
+    const char *password;
+
+    if (!parameters)
+      return FALSE;
+
+    g_variant_get (parameters, "(t&s)", &frame_id, &password);
+    invoke_ephy_string_method_in_frame (extension, frame_id, "onGeneratedPasswordAccepted", password);
   } else if (g_strcmp0 (name, "EphyAutofill.Fill") == 0) {
     GVariant *parameters;
     guint64 frame_id;
@@ -917,26 +967,6 @@ js_should_remember_passwords (EphyWebProcessExtension *extension)
   return extension->should_remember_passwords;
 }
 
-static char *
-js_generate_secure_password (void)
-{
-  static pwquality_settings_t *settings = NULL;
-  char *result;
-  int ret;
-
-  if (!settings)
-    settings = pwquality_default_settings ();
-
-  /* 128 is bits of entropy. See https://security.stackexchange.com/a/257535 */
-  ret = pwquality_generate (settings, 128, &result);
-  if (ret < 0) {
-    g_warning ("Failed to generate secure random password: %s", pwquality_strerror (NULL, 0, ret, NULL));
-    return NULL;
-  }
-
-  return g_steal_pointer (&result);
-}
-
 static void
 js_exception_handler (JSCContext   *context,
                       JSCException *exception)
@@ -1304,13 +1334,6 @@ private_script_world_window_object_cleared_cb (WebKitScriptWorld       *world,
                                         g_object_ref (extension), g_object_unref,
                                         G_TYPE_BOOLEAN, 0);
   jsc_value_object_set_property (js_ephy, "shouldRememberPasswords", js_function);
-  g_clear_object (&js_function);
-
-  js_function = jsc_value_new_function (js_context,
-                                        "generateSecurePassword",
-                                        G_CALLBACK (js_generate_secure_password), NULL, NULL,
-                                        G_TYPE_STRING, 0);
-  jsc_value_object_set_property (js_ephy, "generateSecurePassword", js_function);
   g_clear_object (&js_function);
 
   js_function = jsc_value_new_function (js_context,

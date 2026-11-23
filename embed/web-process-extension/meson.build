@@ -26,7 +26,6 @@ web_process_extension_deps = [
   ephyautofill_dep,
   ephymisc_dep,
   ephysync_dep,
-  pwquality_dep,
   webkitgtk_web_extension_dep
 ]
 
