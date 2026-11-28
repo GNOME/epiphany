@@ -259,7 +259,7 @@ filename_suggested_cb (EphyDownload        *download,
     gtk_file_dialog_set_initial_folder (dialog, last_directory);
   }
 
-  sanitized_filename = ephy_sanitize_filename (g_strdup (suggested_filename));
+  sanitized_filename = ephy_sanitize_filename (suggested_filename);
   gtk_file_dialog_set_initial_name (dialog, sanitized_filename);
 
   gtk_file_dialog_save (dialog,

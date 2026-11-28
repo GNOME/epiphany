@@ -2544,7 +2544,7 @@ window_cmd_save_as (GSimpleAction *action,
   g_list_store_append (filters, mthtml_filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
-  suggested_filename = ephy_sanitize_filename (get_suggested_filename (embed, ".mhtml"));
+  suggested_filename = get_suggested_filename (embed, ".mhtml");
   gtk_file_dialog_set_initial_name (dialog, suggested_filename);
 
   gtk_file_dialog_save (dialog,
@@ -2589,8 +2589,7 @@ window_cmd_screenshot (GSimpleAction *action,
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
-  suggested_filename = ephy_sanitize_filename (get_suggested_filename (embed, ".png"));
-  gtk_file_dialog_set_initial_name (dialog, suggested_filename);
+  suggested_filename = get_suggested_filename (embed, ".png");
 
   gtk_file_dialog_save (dialog,
                         GTK_WINDOW (window),

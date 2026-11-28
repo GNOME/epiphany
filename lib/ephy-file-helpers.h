@@ -74,7 +74,7 @@ gboolean           ephy_file_launch_uri_handler             (GFile              
                                                              EphyFileLaunchUriHandlerType   type);
 gboolean           ephy_file_delete_dir_recursively         (const char            *directory,
                                                              GError               **error);
-char       *       ephy_sanitize_filename                   (char                  *filename);
+char       *       ephy_sanitize_filename                   (const char            *filename);
 void               ephy_open_default_instance_window        (void);
 void               ephy_open_incognito_window               (const char            *uri);
 gboolean           ephy_file_open_uri_in_default_browser    (const char            *uri,

@@ -209,8 +209,8 @@ set_destination_for_suggested_filename (EphyDownload *download,
                                         const char   *directory,
                                         const char   *suggested_filename)
 {
-  char *dest_dir;
-  char *dest_name;
+  g_autofree char *dest_dir = NULL;
+  g_autofree char *dest_name = NULL;
   g_autofree char *destination_filename = NULL;
 
   if (directory)
@@ -227,14 +227,12 @@ set_destination_for_suggested_filename (EphyDownload *download,
   }
 
   if (suggested_filename) {
-    dest_name = ephy_sanitize_filename (g_strdup (suggested_filename));
+    dest_name = ephy_sanitize_filename (suggested_filename);
   } else {
     dest_name = ephy_file_tmp_filename (".ephy-download-XXXXXX", NULL);
   }
 
   destination_filename = g_build_filename (dest_dir, dest_name, NULL);
-  g_free (dest_dir);
-  g_free (dest_name);
 
   if (strlen (destination_filename) > NAME_MAX) {
     g_autofree char *truncated_filename = g_utf8_substring (destination_filename, 0,

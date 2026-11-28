@@ -754,25 +754,16 @@ ephy_file_delete_dir_recursively (const char  *directory,
   return !failed;
 }
 
-/**
- * ephy_sanitize_filename:
- * @filename: a filename
- *
- * Sanitize @filename to make sure it's a valid filename. If the
- * filename contains directory separators, they will be converted to
- * underscores, so that they are not interpreted as a path by the
- * filesystem.
- *
- * Note that it modifies string in place. The return value is to allow nesting.
- *
- * Returns: the sanitized filename
- */
 char *
-ephy_sanitize_filename (char *filename)
+ephy_sanitize_filename (const char *filename)
 {
+  char *result;
+
   g_assert (filename);
 
-  return g_strdelimit (filename, G_DIR_SEPARATOR_S, '_');
+  result = g_strdup (filename);
+
+  return g_strdelimit (result, G_DIR_SEPARATOR_S, '_');
 }
 
 void

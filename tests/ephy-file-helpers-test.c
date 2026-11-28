@@ -269,14 +269,11 @@ test_ephy_sanitize_filename (void)
 
   for (i = 0; i < G_N_ELEMENTS (sanitize_filename_tests); i++) {
     SanitizeFilenameTest test;
-    char *filename;
 
     test = sanitize_filename_tests[i];
     g_test_message ("SANITIZE FILENAME: testing for %s", test.filename);
 
-    filename = g_strdup (test.filename);
-    g_assert_cmpstr (ephy_sanitize_filename (filename), ==, test.expected);
-    g_free (filename);
+    g_assert_cmpstr (ephy_sanitize_filename (test.filename), ==, test.expected);
   }
 
   ephy_file_helpers_shutdown ();
