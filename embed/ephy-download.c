@@ -226,7 +226,7 @@ set_destination_for_suggested_filename (EphyDownload *download,
     return FALSE;
   }
 
-  if (suggested_filename) {
+  if (suggested_filename && *suggested_filename) {
     dest_name = ephy_sanitize_filename (suggested_filename);
   } else {
     dest_name = ephy_file_tmp_filename (".ephy-download-XXXXXX", NULL);
