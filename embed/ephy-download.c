@@ -229,7 +229,8 @@ set_destination_for_suggested_filename (EphyDownload *download,
   if (suggested_filename && *suggested_filename) {
     dest_name = ephy_sanitize_filename (suggested_filename);
   } else {
-    dest_name = ephy_file_tmp_filename (".ephy-download-XXXXXX", NULL);
+    /* TRANSLATORS: Your translation must contain the "XXXXXX" template. */
+    dest_name = ephy_file_tmp_filename (_("Unnamed Download XXXXXX"), NULL);
   }
 
   destination_filename = g_build_filename (dest_dir, dest_name, NULL);
