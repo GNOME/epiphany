@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-11-22 01:54+0000\n"
-"PO-Revision-Date: 2026-11-22 22:04+0100\n"
+"POT-Creation-Date: 2026-11-29 09:12+0000\n"
+"PO-Revision-Date: 2026-11-29 23:03+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -1160,14 +1160,14 @@ msgid "Please enter PIN for %s, to authenticate at %s:%d."
 msgstr "Vpisati je treba kodo PIN za %s, za overitev dostopa do %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:331
-#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:780
+#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:779
 #: embed/ephy-web-view.c:1359 src/ephy-history-dialog.c:837 src/ephy-passwords-view.c:180
 #: src/ephy-shell.c:418 src/ephy-window.c:288 src/ephy-window.c:2392
 #: src/preferences/autofill-view.c:365 src/preferences/extension-view.c:115
 #: src/resources/gtk/bookmark-properties.blp:29 src/resources/gtk/history-dialog.blp:55
 #: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:364
 #: src/window-commands.c:569 src/window-commands.c:935 src/window-commands.c:1398
-#: src/window-commands.c:2106 src/window-commands.c:3222
+#: src/window-commands.c:2106 src/window-commands.c:3221
 msgid "_Cancel"
 msgstr "_Prekliči"
 
@@ -1216,50 +1216,55 @@ msgstr "Za sejo"
 msgid "Permanently"
 msgstr "Trajno"
 
-#: embed/ephy-download.c:728 src/preferences/prefs-general-page.c:590
+#. TRANSLATORS: Your translation must contain the "XXXXXX" template.
+#: embed/ephy-download.c:233
+msgid "Unnamed Download XXXXXX"
+msgstr "Neimenovan prenos XXXXXX"
+
+#: embed/ephy-download.c:727 src/preferences/prefs-general-page.c:590
 msgid "Select a Directory"
 msgstr "Izbor mape"
 
-#: embed/ephy-download.c:736
+#: embed/ephy-download.c:735
 msgid "Select the Destination"
 msgstr "Izbor ciljnega mesta"
 
 # G:6 K:0 O:0
-#: embed/ephy-download.c:778
+#: embed/ephy-download.c:777
 msgid "Download Requested"
 msgstr "Zahtevan je prejem datoteke"
 
 # G:6 K:0 O:0
-#: embed/ephy-download.c:781
+#: embed/ephy-download.c:780
 msgid "_Download"
 msgstr "_Prejmi"
 
 #. Type
-#: embed/ephy-download.c:809
+#: embed/ephy-download.c:808
 #, c-format
 msgid "Type: %s (%s)"
 msgstr "Vrsta: %s (%s)"
 
 #. Source
-#: embed/ephy-download.c:815
+#: embed/ephy-download.c:814
 #, c-format
 msgid "Source: %s"
 msgstr "Vir: %s"
 
 #. Question
-#: embed/ephy-download.c:821
+#: embed/ephy-download.c:820
 msgid "Where do you want to save the file?"
 msgstr "Kam želite shraniti datoteko?"
 
 #. Translators: a desktop notification when a download finishes.
-#: embed/ephy-download.c:981
+#: embed/ephy-download.c:980
 #, c-format
 msgid "Finished downloading %s"
 msgstr "Prejemanje %s je končano."
 
 # G:6 K:0 O:0
 #. Translators: the title of the notification.
-#: embed/ephy-download.c:983 src/ephy-window.c:4195
+#: embed/ephy-download.c:982 src/ephy-window.c:4195
 msgid "Download finished"
 msgstr "Prejem je končan"
 
@@ -3398,47 +3403,47 @@ msgid "This will clear all locally stored entries, and can not be undone."
 msgstr ""
 "S tem boste počistili vse krajevno shranjene vnose, česar ni mogoče razveljaviti."
 
-#: src/preferences/clear-data-view.c:81
+#: src/preferences/clear-data-view.c:83
 msgid "Cookies"
 msgstr "Piškotki"
 
-#: src/preferences/clear-data-view.c:82
+#: src/preferences/clear-data-view.c:84
 msgid "HTTP disk cache"
 msgstr "Predpomnilnik HTTP"
 
-#: src/preferences/clear-data-view.c:83
+#: src/preferences/clear-data-view.c:85
 msgid "Local storage data"
 msgstr "Krajevno shranjevanje podatkov"
 
-#: src/preferences/clear-data-view.c:84
+#: src/preferences/clear-data-view.c:86
 msgid "Offline web application cache"
 msgstr "Programski spletni predpomnilnik za delo brez povezave"
 
-#: src/preferences/clear-data-view.c:85
+#: src/preferences/clear-data-view.c:87
 msgid "IndexedDB databases"
 msgstr "Podatkovne zbirke IndexedDB"
 
-#: src/preferences/clear-data-view.c:86
+#: src/preferences/clear-data-view.c:88
 msgid "HSTS policies cache"
 msgstr "Predpomnilnik pravil HSTS"
 
-#: src/preferences/clear-data-view.c:87
+#: src/preferences/clear-data-view.c:89
 msgid "Intelligent Tracking Prevention data"
 msgstr "Podatki naprednega onemogočanja sledenja ITP"
 
-#: src/preferences/clear-data-view.c:88
+#: src/preferences/clear-data-view.c:90
 msgid "MediaDevices device IDs"
 msgstr "ID-ji naprav MediaDevices"
 
-#: src/preferences/clear-data-view.c:89
+#: src/preferences/clear-data-view.c:91
 msgid "ServiceWorker registrations"
 msgstr "Registracije ServiceWorker"
 
-#: src/preferences/clear-data-view.c:90
+#: src/preferences/clear-data-view.c:92
 msgid "CacheStorage data"
 msgstr "Podatki CacheStorage"
 
-#: src/preferences/clear-data-view.c:241
+#: src/preferences/clear-data-view.c:243
 msgid "Data cleared"
 msgstr "Podatki so odstranjeni"
 
@@ -3832,33 +3837,33 @@ msgstr "I_zvozi …"
 msgid "Website Data"
 msgstr "Podatki spletišča"
 
-#: src/resources/gtk/clear-data-view.blp:6
+#: src/resources/gtk/clear-data-view.blp:8
 msgid "Search website data"
 msgstr "Preišči podatke brskanja"
 
-#: src/resources/gtk/clear-data-view.blp:7
+#: src/resources/gtk/clear-data-view.blp:9
 msgid "No Website Data Found"
 msgstr "Podatkov spletišča ni mogoče najti"
 
-#: src/resources/gtk/clear-data-view.blp:8
+#: src/resources/gtk/clear-data-view.blp:10
 msgid "Website data will be listed here"
 msgstr "Podatki spletišča bodo izpisani na tem mestu"
 
-#: src/resources/gtk/clear-data-view.blp:30
+#: src/resources/gtk/clear-data-view.blp:32
 msgid "Clear selected website data:"
 msgstr "Počisti izbrane spletne podatke:"
 
-#: src/resources/gtk/clear-data-view.blp:61
+#: src/resources/gtk/clear-data-view.blp:63
 msgid ""
 "You cannot undo this action. The data you are choosing to clear will be removed "
 "forever."
 msgstr "Tega dejanja ni mogoče razveljaviti. Podatki bodo trajno izbrisani."
 
-#: src/resources/gtk/clear-data-view.blp:76
+#: src/resources/gtk/clear-data-view.blp:78
 msgid "_Clear Data"
 msgstr "_Počisti podatke"
 
-#: src/resources/gtk/clear-data-view.blp:78
+#: src/resources/gtk/clear-data-view.blp:80
 msgid "Remove Selected Website Data"
 msgstr "Odstrani izbrane podatke spletišča"
 
@@ -4110,7 +4115,7 @@ msgstr "_Odstrani spletni program"
 msgid "_Quit"
 msgstr "_Izhod"
 
-#: src/resources/gtk/passwords-view.blp:9 src/resources/gtk/prefs-privacy-page.blp:52
+#: src/resources/gtk/passwords-view.blp:7 src/resources/gtk/prefs-privacy-page.blp:52
 msgid "Passwords"
 msgstr "Gesla"
 
@@ -5128,31 +5133,31 @@ msgstr "MHTML"
 msgid "PNG"
 msgstr "PNG"
 
-#: src/window-commands.c:2633
+#: src/window-commands.c:2632
 msgid "Item removed from overview"
 msgstr "Element odstranjen iz pregleda"
 
 # G:5 K:1 O:2
-#: src/window-commands.c:2635
+#: src/window-commands.c:2634
 msgid "Undo"
 msgstr "Razveljavi"
 
 # G:1 K:2 O:0
-#: src/window-commands.c:2954
+#: src/window-commands.c:2953
 #, c-format
 msgid "Search engine “%s” added"
 msgstr "Dodan spletni iskalnik »%s«"
 
-#: src/window-commands.c:2980
+#: src/window-commands.c:2979
 msgid "Show"
 msgstr "Pokaži"
 
 # G:1 K:0 O:0
-#: src/window-commands.c:3217
+#: src/window-commands.c:3216
 msgid "Enable Caret Browsing Mode?"
 msgstr "Ali naj se omogoči kazalni način brskanja?"
 
-#: src/window-commands.c:3218
+#: src/window-commands.c:3217
 msgid ""
 "Pressing F7 turns caret browsing on or off. This feature places a moveable cursor in "
 "web pages, allowing you to move around with your keyboard. Do you want to enable caret "
@@ -5162,6 +5167,6 @@ msgstr ""
 "možnost omogoči premakljivo kazalko na spletnih straneh, s katero se je mogoče "
 "premikati po strani s pomočjo tipkovnice. Ali želite omogočiti kazalni način brskanja?"
 
-#: src/window-commands.c:3223
+#: src/window-commands.c:3222
 msgid "_Enable"
 msgstr "_Omogoči"
