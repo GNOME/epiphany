@@ -355,7 +355,7 @@ populate_cache_cb (GObject      *source_object,
                    GAsyncResult *result,
                    gpointer      user_data)
 {
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source_object);
+  g_autoptr (EphyPasswordManager) self = EPHY_PASSWORD_MANAGER (user_data);
   g_autoptr (GError) error = NULL;
   GList *records;
 
@@ -378,6 +378,19 @@ populate_cache_cb (GObject      *source_object,
 }
 
 static void
+ephy_password_manager_constructed (GObject *object)
+{
+  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (object);
+
+  G_OBJECT_CLASS (ephy_password_manager_parent_class)->constructed (object);
+
+  LOG ("Loading usernames into internal cache...");
+  ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               NULL,
+                               populate_cache_cb, g_object_ref (self));
+}
+
+static void
 ephy_password_manager_dispose (GObject *object)
 {
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (object);
@@ -395,6 +408,7 @@ ephy_password_manager_class_init (EphyPasswordManagerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
+  object_class->constructed = ephy_password_manager_constructed;
   object_class->dispose = ephy_password_manager_dispose;
 
   signals[SYNCHRONIZABLE_DELETED] = g_signal_lookup ("synchronizable-deleted",
@@ -407,11 +421,7 @@ ephy_password_manager_class_init (EphyPasswordManagerClass *klass)
 static void
 ephy_password_manager_init (EphyPasswordManager *self)
 {
-  LOG ("Loading usernames into internal cache...");
   self->cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
-                               NULL,
-                               populate_cache_cb, self);
 }
 
 EphyPasswordManager *
@@ -1017,7 +1027,7 @@ forget_all_cb (GObject      *source_object,
                GAsyncResult *result,
                gpointer      user_data)
 {
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source_object);
+  g_autoptr (EphyPasswordManager) self = EPHY_PASSWORD_MANAGER (user_data);
   g_autoptr (GError) error = NULL;
   GList *records;
   GHashTable *attributes;
@@ -1052,7 +1062,7 @@ ephy_password_manager_forget_all (EphyPasswordManager *self)
    * one before clearing the secret schema. */
   ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
                                NULL,
-                               forget_all_cb, self);
+                               forget_all_cb, g_object_ref (self));
 }
 
 static const char *
