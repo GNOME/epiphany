@@ -2734,8 +2734,14 @@ password_manager_query_finished_cb (GObject      *source_object,
   if (error) {
     if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
       g_warning ("Failed to query passwords: %s", error->message);
-    password_manager_data_free (data);
-    return;
+    goto out;
+  }
+
+  g_variant_get (webkit_user_message_get_parameters (data->message), "(&s@sm@sm@sm@s)", &origin, NULL, NULL, NULL, NULL);
+  real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (data->web_view));
+  if (g_strcmp0 (real_origin, origin) != 0) {
+    g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
+    goto out;
   }
 
   record = records && records->data ? EPHY_PASSWORD_RECORD (records->data) : NULL;
@@ -2744,15 +2750,7 @@ password_manager_query_finished_cb (GObject      *source_object,
     password = ephy_password_record_get_password (record);
   }
 
-  g_variant_get (webkit_user_message_get_parameters (data->message), "(&s@sm@sm@sm@s)", &origin, NULL, NULL, NULL, NULL);
-  real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (data->web_view));
-  if (g_strcmp0 (real_origin, origin) != 0) {
-    g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
-    g_list_free_full (records, g_object_unref);
-    password_manager_data_free (data);
-    return;
-  }
-
+out:
   webkit_user_message_send_reply (data->message,
                                   webkit_user_message_new ("PasswordManager.QueryPasswordResponse",
                                                            g_variant_new ("(msms)", username, password)));
@@ -2771,24 +2769,26 @@ password_manager_handle_query_usernames_message (WebKitWebView     *web_view,
   GVariantBuilder builder;
   g_autofree char *real_origin = NULL;
 
+  g_variant_builder_init (&builder, G_VARIANT_TYPE_STRING_ARRAY);
+
   parameters = webkit_user_message_get_parameters (message);
   if (!parameters)
-    return FALSE;
+    goto out;
 
   g_variant_get (parameters, "&s", &origin);
   real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (web_view));
   if (g_strcmp0 (real_origin, origin) != 0) {
     g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
-    return FALSE;
+    goto out;
   }
 
   password_manager = ephy_embed_shell_get_password_manager (ephy_embed_shell_get_default ());
   usernames = ephy_password_manager_get_usernames_for_origin (password_manager, origin);
 
-  g_variant_builder_init (&builder, G_VARIANT_TYPE_STRING_ARRAY);
   for (l = usernames; l; l = g_list_next (l))
     g_variant_builder_add (&builder, "s", l->data);
 
+out:
   webkit_user_message_send_reply (message, webkit_user_message_new ("PasswordManager.QueryUsernamesResponse",
                                                                     g_variant_builder_end (&builder)));
   return TRUE;
@@ -2808,8 +2808,12 @@ password_manager_handle_query_password_message (WebKitWebView     *web_view,
   PasswordManagerData *data;
 
   parameters = webkit_user_message_get_parameters (message);
-  if (!parameters)
-    return FALSE;
+  if (!parameters) {
+    webkit_user_message_send_reply (message,
+                                    webkit_user_message_new ("PasswordManager.QueryPasswordResponse",
+                                                             g_variant_new ("(msms)", NULL, NULL)));
+    return TRUE;
+  }
 
   g_variant_get (parameters, "(&s&sm&sm&sm&s)", &origin, &target_origin, &username, &username_field, &password_field);
 
@@ -2851,8 +2855,6 @@ ephy_autofill_get_field_value_finished_cb (GObject      *source_object,
   if (error) {
     if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
       g_warning ("Could not get autofill storage data: %s", error->message);
-
-    return;
   }
 
   webkit_user_message_send_reply (message, webkit_user_message_new ("EphyAutoFill.GetFieldValueResponse",
@@ -2868,8 +2870,11 @@ ephy_autofill_get_field_value (WebKitWebView     *web_view,
   EphyAutofillField field;
 
   parameters = webkit_user_message_get_parameters (message);
-  if (!parameters)
-    return FALSE;
+  if (!parameters) {
+    webkit_user_message_send_reply (message, webkit_user_message_new ("EphyAutoFill.GetFieldValueResponse",
+                                                                      g_variant_new ("(s)", "")));
+    return TRUE;
+  }
 
   g_variant_get (parameters, "(i)", &field);
 
