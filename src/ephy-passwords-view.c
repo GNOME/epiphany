@@ -43,6 +43,7 @@ G_DEFINE_FINAL_TYPE (EphyPasswordsView, ephy_passwords_view, ADW_TYPE_DIALOG)
 
 static void populate_model (EphyPasswordsView *passwords_view);
 static GtkWidget *confirmation_dialog_construct (EphyPasswordsView *self);
+static void ephy_passwords_view_dispose (GObject *object);
 
 static void
 on_search_text_changed (EphyPasswordsView *passwords_view)
@@ -141,7 +142,10 @@ copy_username_clicked (GtkWidget *button,
 static void
 ephy_passwords_view_class_init (EphyPasswordsViewClass *klass)
 {
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = ephy_passwords_view_dispose;
 
   gtk_widget_class_set_template_from_resource (widget_class,
                                                "/org/gnome/epiphany/gtk/passwords-view.ui");
@@ -155,6 +159,17 @@ ephy_passwords_view_class_init (EphyPasswordsViewClass *klass)
   gtk_widget_class_add_binding (widget_class, GDK_KEY_Delete, GDK_SHIFT_MASK,
                                 (GtkShortcutFunc)on_clear_button_clicked,
                                 NULL);
+}
+
+static void
+ephy_passwords_view_dispose (GObject *object)
+{
+  EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (object);
+
+  g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
+
+  G_OBJECT_CLASS (ephy_passwords_view_parent_class)->dispose (object);
 }
 
 static void
@@ -230,14 +245,26 @@ on_password_apply (AdwEntryRow *row,
 }
 
 static void
-populate_model_cb (GList    **records,
-                   gpointer   user_data)
+populate_model_cb (GObject      *source_object,
+                   GAsyncResult *result,
+                   gpointer      user_data)
 {
-  EphyPasswordsView *passwords_view = EPHY_PASSWORDS_VIEW (user_data);
+  EphyPasswordsView *passwords_view = user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
+
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+      g_warning ("Failed to query passwords: %s", error->message);
+      ephy_data_view_set_is_loading (EPHY_DATA_VIEW (passwords_view->data_view), FALSE);
+    }
+    return;
+  }
 
   ephy_data_view_set_is_loading (EPHY_DATA_VIEW (passwords_view->data_view), FALSE);
 
-  for (GList *l = *records; l && l->data; l = l->next) {
+  for (GList *l = records; l && l->data; l = l->next) {
     EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (l->data);
     GtkWidget *row;
     GtkWidget *sub_row;
@@ -305,11 +332,11 @@ populate_model_cb (GList    **records,
     gtk_list_box_append (GTK_LIST_BOX (passwords_view->listbox), row);
   }
 
-  if (g_list_length (*records))
+  if (g_list_length (records))
     ephy_data_view_set_has_data (EPHY_DATA_VIEW (passwords_view->data_view), TRUE);
 
   g_assert (!passwords_view->records);
-  passwords_view->records = g_list_copy_deep (*records, (GCopyFunc)g_object_ref, NULL);
+  passwords_view->records = records;
 }
 
 static void
@@ -322,7 +349,7 @@ populate_model (EphyPasswordsView *self)
   /* Ask for all password records. */
   ephy_password_manager_query (self->manager,
                                NULL, NULL, NULL, NULL, NULL, NULL,
-                               FALSE,
+                               FALSE, self->cancellable,
                                populate_model_cb, self);
 }
 

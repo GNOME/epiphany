@@ -512,10 +512,16 @@ typedef struct {
 } QueryTestContext;
 
 static void
-query_finished_cb (GList    **records,
-                   gpointer   user_data)
+query_finished_cb (GObject      *source_object,
+                   GAsyncResult *result,
+                   gpointer      user_data)
 {
   QueryTestContext *ctx = user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
+
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  g_list_free_full (records, g_object_unref);
 
   if (ctx)
     ctx->called = TRUE;
@@ -539,6 +545,7 @@ test_password_manager_query_without_id (void)
                                "username_input",
                                "password_input",
                                TRUE,
+                               NULL,
                                query_finished_cb,
                                &ctx);
 }

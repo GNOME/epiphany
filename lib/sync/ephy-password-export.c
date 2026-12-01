@@ -129,22 +129,27 @@ file_contents_replaced_cb (GObject      *source_object,
 }
 
 static void
-ephy_password_manager_query_cb (GList    **records,
-                                gpointer   user_data)
+ephy_password_manager_query_cb (GObject      *source_object,
+                                GAsyncResult *result,
+                                gpointer      user_data)
 {
-  g_autoptr (GTask) task = NULL;
+  g_autoptr (GTask) task = G_TASK (user_data);
+  g_autoptr (GError) error = NULL;
   g_autoptr (GString) csv = NULL;
   g_autoptr (GBytes) bytes = NULL;
   g_autoptr (GFile) password_export_file = NULL;
   GCancellable *cancellable;
+  GList *records;
 
   int number_of_columns = sizeof (password_export_csv_columns) / sizeof (PasswordExportCSVColumn);
 
-  task = G_TASK (user_data);
-  cancellable = g_task_get_cancellable (task);
-
-  if (g_task_return_error_if_cancelled (task))
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    g_task_return_error (task, g_steal_pointer (&error));
     return;
+  }
+
+  cancellable = g_task_get_cancellable (task);
 
   password_export_file = (GFile *)g_task_get_task_data (task);
   csv = g_string_new ("");
@@ -161,7 +166,7 @@ ephy_password_manager_query_cb (GList    **records,
 
   g_string_append (csv, "\n");
 
-  for (GList *l = *records; l && l->data; l = l->next) {
+  for (GList *l = records; l && l->data; l = l->next) {
     EphyPasswordRecord *record;
     record = EPHY_PASSWORD_RECORD (l->data);
 
@@ -180,6 +185,8 @@ ephy_password_manager_query_cb (GList    **records,
 
     g_string_append (csv, "\n");
   }
+
+  g_list_free_full (records, g_object_unref);
 
   bytes = g_bytes_new (csv->str, csv->len);
 
@@ -204,6 +211,7 @@ ephy_password_export (EphyPasswordManager *manager,
   g_task_set_task_data (task, password_export_file, (GDestroyNotify)g_object_unref);
 
   ephy_password_manager_query (manager, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               cancellable,
                                ephy_password_manager_query_cb, g_steal_pointer (&task));
 }
 

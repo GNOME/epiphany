@@ -44,8 +44,6 @@ const SecretSchema *ephy_password_manager_get_password_schema (void);
 
 G_DECLARE_FINAL_TYPE (EphyPasswordManager, ephy_password_manager, EPHY, PASSWORD_MANAGER, GObject)
 
-typedef void (*EphyPasswordManagerQueryCallback) (GList **records, gpointer user_data);
-
 typedef struct {
   char *origin;
   char *target_origin;
@@ -70,16 +68,20 @@ void                 ephy_password_manager_save                     (EphyPasswor
                                                                      const char          *username_field,
                                                                      const char          *password_field,
                                                                      gboolean             is_new);
-void                 ephy_password_manager_query                    (EphyPasswordManager              *self,
-                                                                     const char                       *id,
-                                                                     const char                       *origin,
-                                                                     const char                       *target_origin,
-                                                                     const char                       *username,
-                                                                     const char                       *username_field,
-                                                                     const char                       *password_field,
-                                                                     gboolean                          allow_retry_without_fields,
-                                                                     EphyPasswordManagerQueryCallback  callback,
-                                                                     gpointer                          user_data);
+void                 ephy_password_manager_query                    (EphyPasswordManager *self,
+                                                                     const char          *id,
+                                                                     const char          *origin,
+                                                                     const char          *target_origin,
+                                                                     const char          *username,
+                                                                     const char          *username_field,
+                                                                     const char          *password_field,
+                                                                     gboolean             allow_retry_without_fields,
+                                                                     GCancellable        *cancellable,
+                                                                     GAsyncReadyCallback  callback,
+                                                                     gpointer             user_data);
+GList               *ephy_password_manager_query_finish             (EphyPasswordManager  *self,
+                                                                     GAsyncResult         *result,
+                                                                     GError              **error);
 gboolean             ephy_password_manager_find                     (EphyPasswordManager              *self,
                                                                      const char                       *origin,
                                                                      const char                       *target_origin,

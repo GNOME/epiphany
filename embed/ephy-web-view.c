@@ -2620,13 +2620,25 @@ prepare_for_authentication_dialog (EphyWebView                 *web_view,
 }
 
 static void
-auth_password_query_finished_cb (GList              **records,
-                                 AuthenticationData  *data)
+auth_password_query_finished_cb (GObject      *source_object,
+                                 GAsyncResult *result,
+                                 gpointer      user_data)
 {
+  AuthenticationData *data = user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
   EphyPasswordRecord *record;
   g_autoptr (WebKitCredential) credential = NULL;
 
-  record = (*records) && (*records)->data ? EPHY_PASSWORD_RECORD ((*records)->data) : NULL;
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords for authentication: %s", error->message);
+    authentication_data_free (data);
+    return;
+  }
+
+  record = records && records->data ? EPHY_PASSWORD_RECORD (records->data) : NULL;
   if (record) {
     credential = webkit_credential_new (ephy_password_record_get_username (record),
                                         ephy_password_record_get_password (record),
@@ -2638,6 +2650,7 @@ auth_password_query_finished_cb (GList              **records,
     WEBKIT_WEB_VIEW_GET_CLASS (data->web_view)->authenticate (WEBKIT_WEB_VIEW (data->web_view), data->request);
   }
 
+  g_list_free_full (records, g_object_unref);
   authentication_data_free (data);
 }
 
@@ -2683,7 +2696,8 @@ authenticate_cb (WebKitWebView               *web_view,
                                "org.gnome.Epiphany.HTTPAuthCredentials.Username",
                                "org.gnome.Epiphany.HTTPAuthCredentials.Password",
                                FALSE,
-                               (EphyPasswordManagerQueryCallback)auth_password_query_finished_cb,
+                               ephy_web_view->cancellable,
+                               auth_password_query_finished_cb,
                                data);
   return TRUE;
 }
@@ -2703,16 +2717,28 @@ password_manager_data_free (PasswordManagerData *data)
 }
 
 static void
-password_manager_query_finished_cb (GList               **records,
-                                    PasswordManagerData  *data)
+password_manager_query_finished_cb (GObject      *source_object,
+                                    GAsyncResult *result,
+                                    gpointer      user_data)
 {
+  PasswordManagerData *data = user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
   EphyPasswordRecord *record;
   const char *origin;
   const char *username = NULL;
   const char *password = NULL;
   g_autofree char *real_origin = NULL;
 
-  record = *records && (*records)->data ? EPHY_PASSWORD_RECORD ((*records)->data) : NULL;
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords: %s", error->message);
+    password_manager_data_free (data);
+    return;
+  }
+
+  record = records && records->data ? EPHY_PASSWORD_RECORD (records->data) : NULL;
   if (record) {
     username = ephy_password_record_get_username (record);
     password = ephy_password_record_get_password (record);
@@ -2722,6 +2748,7 @@ password_manager_query_finished_cb (GList               **records,
   real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (data->web_view));
   if (g_strcmp0 (real_origin, origin) != 0) {
     g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
+    g_list_free_full (records, g_object_unref);
     password_manager_data_free (data);
     return;
   }
@@ -2729,6 +2756,7 @@ password_manager_query_finished_cb (GList               **records,
   webkit_user_message_send_reply (data->message,
                                   webkit_user_message_new ("PasswordManager.QueryPasswordResponse",
                                                            g_variant_new ("(msms)", username, password)));
+  g_list_free_full (records, g_object_unref);
   password_manager_data_free (data);
 }
 
@@ -2805,7 +2833,8 @@ password_manager_handle_query_password_message (WebKitWebView     *web_view,
                                username_field,
                                password_field,
                                TRUE,
-                               (EphyPasswordManagerQueryCallback)password_manager_query_finished_cb,
+                               EPHY_WEB_VIEW (web_view)->cancellable,
+                               password_manager_query_finished_cb,
                                data);
   return TRUE;
 }

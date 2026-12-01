@@ -111,8 +111,6 @@ G_DEFINE_FINAL_TYPE_WITH_CODE (EphyPasswordManager, ephy_password_manager, G_TYP
                                                       ephy_synchronizable_manager_iface_init))
 
 typedef struct {
-  EphyPasswordManagerQueryCallback callback;
-  gpointer user_data;
   GList *records;
   guint n_matches;
   GHashTable *retry_attributes;
@@ -140,17 +138,10 @@ typedef struct {
   gpointer user_data;
 } MergePasswordsAsyncData;
 
-static QueryAsyncData *
-query_async_data_new (EphyPasswordManagerQueryCallback callback,
-                      gpointer                         user_data)
+static void
+free_records_list (gpointer data)
 {
-  QueryAsyncData *data;
-
-  data = g_new0 (QueryAsyncData, 1);
-  data->callback = callback;
-  data->user_data = user_data;
-
-  return data;
+  g_list_free_full (data, g_object_unref);
 }
 
 static void
@@ -360,18 +351,30 @@ ephy_password_manager_cache_add (EphyPasswordManager *self,
 }
 
 static void
-populate_cache_cb (GList    **records,
-                   gpointer   user_data)
+populate_cache_cb (GObject      *source_object,
+                   GAsyncResult *result,
+                   gpointer      user_data)
 {
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (user_data);
+  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source_object);
+  g_autoptr (GError) error = NULL;
+  GList *records;
 
-  for (GList *l = *records; l && l->data; l = l->next) {
+  records = ephy_password_manager_query_finish (self, result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords for cache: %s", error->message);
+    return;
+  }
+
+  for (GList *l = records; l && l->data; l = l->next) {
     EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (l->data);
     const char *origin = ephy_password_record_get_origin (record);
     const char *username = ephy_password_record_get_username (record);
 
     ephy_password_manager_cache_add (self, origin, username);
   }
+
+  g_list_free_full (records, g_object_unref);
 }
 
 static void
@@ -407,6 +410,7 @@ ephy_password_manager_init (EphyPasswordManager *self)
   LOG ("Loading usernames into internal cache...");
   self->cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               NULL,
                                populate_cache_cb, self);
 }
 
@@ -544,20 +548,31 @@ ephy_password_manager_deduplicate_records (EphyPasswordManager *manager,
 }
 
 static void
-update_credentials_cb (GList    **records,
-                       gpointer   user_data)
+update_credentials_cb (GObject      *source_object,
+                       GAsyncResult *result,
+                       gpointer      user_data)
 {
   UpdateCredentialsAsyncData *data = (UpdateCredentialsAsyncData *)user_data;
+  g_autoptr (GError) error = NULL;
   g_autoptr (EphyPasswordRecord) replacement_record = NULL;
   EphyPasswordRecord *original_record;
+  GList *records;
+
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords for update: %s", error->message);
+    update_credentials_async_data_free (data);
+    return;
+  }
 
   /* Since we didn't include ID in our query, there could be multiple records
    * returned. We only want to have one saved at a time, so delete the rest.
    */
-  if (g_list_length (*records) > 1)
-    *records = ephy_password_manager_deduplicate_records (data->manager, *records);
+  if (g_list_length (records) > 1)
+    records = ephy_password_manager_deduplicate_records (data->manager, records);
 
-  if (*records) {
+  if (records) {
     /* If only password has changed, we can update the existing record directly
      * using ephy_password_manager_store_record(). But if username has also
      * changed, then we need more work, because username is part of the attributes
@@ -568,7 +583,7 @@ update_credentials_cb (GList    **records,
      * For simplicity, let's just always use this way.
      */
 
-    original_record = EPHY_PASSWORD_RECORD ((*records)->data);
+    original_record = EPHY_PASSWORD_RECORD (records->data);
     replacement_record = ephy_password_record_copy (original_record);
 
     ephy_password_record_set_username (replacement_record, data->username);
@@ -581,6 +596,7 @@ update_credentials_cb (GList    **records,
     LOG ("Attempted to update password record that doesn't exist (likely Epiphany bug)");
   }
 
+  g_list_free_full (records, g_object_unref);
   update_credentials_async_data_free (data);
 }
 
@@ -612,6 +628,7 @@ ephy_password_manager_save (EphyPasswordManager *self,
                                  origin, target_origin, username,
                                  username_field, password_field,
                                  TRUE,
+                                 NULL,
                                  update_credentials_cb,
                                  update_credentials_async_data_new (self, new_username, password));
     return;
@@ -633,10 +650,12 @@ ephy_password_manager_save (EphyPasswordManager *self,
 }
 
 static void
-retrieve_secret_cb (GObject        *source_object,
-                    GAsyncResult   *result,
-                    QueryAsyncData *data)
+retrieve_secret_cb (GObject      *source_object,
+                    GAsyncResult *result,
+                    gpointer      user_data)
 {
+  g_autoptr (GTask) task = G_TASK (user_data);
+  QueryAsyncData *data = g_task_get_task_data (task);
   SecretRetrievable *retrievable = SECRET_RETRIEVABLE (source_object);
   GHashTable *attributes = NULL;
   const char *id;
@@ -703,41 +722,43 @@ out:
   g_object_unref (retrievable);
 
   if (--data->n_matches == 0) {
-    if (data->callback)
-      data->callback (&data->records, data->user_data);
-    query_async_data_free (data);
+    if (!g_task_return_error_if_cancelled (task))
+      g_task_return_pointer (task, g_steal_pointer (&data->records), free_records_list);
   }
 }
 
 static void
-secret_password_search_cb (GObject        *source_object,
-                           GAsyncResult   *result,
-                           QueryAsyncData *data)
+secret_password_search_cb (GObject      *source_object,
+                           GAsyncResult *result,
+                           gpointer      user_data)
 {
+  g_autoptr (GTask) task = G_TASK (user_data);
+  QueryAsyncData *data = g_task_get_task_data (task);
   GList *matches;
-  GError *error = NULL;
+  g_autoptr (GError) error = NULL;
 
   matches = secret_password_search_finish (result, &error);
+  if (g_task_return_error_if_cancelled (task)) {
+    g_list_free_full (matches, g_object_unref);
+    return;
+  }
+
   if (!matches) {
     if (error) {
       if (should_warn_for_secret_error (error))
         g_warning ("Failed to search secret storage (is the secret service or secrets portal broken?): %s", error->message);
-      g_error_free (error);
     } else if (data->retry_attributes && !data->retried_without_fields) {
       data->retried_without_fields = TRUE;
       secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA,
                                data->retry_attributes,
                                SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS,
-                               NULL,
-                               (GAsyncReadyCallback)secret_password_search_cb,
-                               data);
+                               g_task_get_cancellable (task),
+                               secret_password_search_cb,
+                               g_steal_pointer (&task));
       return;
     }
-    if (data->callback) {
-      GList *null_list = NULL;
-      data->callback (&null_list, data->user_data);
-    }
-    query_async_data_free (data);
+
+    g_task_return_pointer (task, NULL, NULL);
     return;
   }
 
@@ -747,26 +768,28 @@ secret_password_search_cb (GObject        *source_object,
   for (GList *l = matches; l; l = l->next) {
     SecretRetrievable *retrievable = SECRET_RETRIEVABLE (l->data);
     secret_retrievable_retrieve_secret (g_object_ref (retrievable),
-                                        NULL,
-                                        (GAsyncReadyCallback)retrieve_secret_cb,
-                                        data);
+                                        g_task_get_cancellable (task),
+                                        retrieve_secret_cb,
+                                        g_object_ref (task));
   }
 
   g_list_free_full (matches, g_object_unref);
 }
 
 void
-ephy_password_manager_query (EphyPasswordManager              *self,
-                             const char                       *id,
-                             const char                       *origin,
-                             const char                       *target_origin,
-                             const char                       *username,
-                             const char                       *username_field,
-                             const char                       *password_field,
-                             gboolean                          allow_retry_without_fields,
-                             EphyPasswordManagerQueryCallback  callback,
-                             gpointer                          user_data)
+ephy_password_manager_query (EphyPasswordManager *self,
+                             const char          *id,
+                             const char          *origin,
+                             const char          *target_origin,
+                             const char          *username,
+                             const char          *username_field,
+                             const char          *password_field,
+                             gboolean             allow_retry_without_fields,
+                             GCancellable        *cancellable,
+                             GAsyncReadyCallback  callback,
+                             gpointer             user_data)
 {
+  g_autoptr (GTask) task = NULL;
   QueryAsyncData *data;
   GHashTable *attributes;
 
@@ -775,22 +798,37 @@ ephy_password_manager_query (EphyPasswordManager              *self,
   LOG ("Querying password records for (%s, %s, %s, %s, %s)",
        id, origin, username, username_field, password_field);
 
-  attributes = get_attributes_table (id, origin, target_origin, username,
-                                     username_field, password_field, -1);
-  data = query_async_data_new (callback, user_data);
+  task = g_task_new (self, cancellable, callback, user_data);
+  g_task_set_source_tag (task, ephy_password_manager_query);
 
+  data = g_new0 (QueryAsyncData, 1);
   if (allow_retry_without_fields && (username_field || password_field))
     data->retry_attributes = get_attributes_table (id, origin, target_origin, username,
                                                    NULL, NULL, -1);
+  g_task_set_task_data (task, data, (GDestroyNotify)query_async_data_free);
+
+  attributes = get_attributes_table (id, origin, target_origin, username,
+                                     username_field, password_field, -1);
 
   secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA,
                            attributes,
                            SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS,
-                           NULL,
-                           (GAsyncReadyCallback)secret_password_search_cb,
-                           data);
+                           cancellable,
+                           secret_password_search_cb,
+                           g_steal_pointer (&task));
 
   g_hash_table_unref (attributes);
+}
+
+GList *
+ephy_password_manager_query_finish (EphyPasswordManager  *self,
+                                    GAsyncResult         *result,
+                                    GError              **error)
+{
+  g_return_val_if_fail (EPHY_IS_PASSWORD_MANAGER (self), NULL);
+  g_return_val_if_fail (g_task_is_valid (result, self), NULL);
+
+  return g_task_propagate_pointer (G_TASK (result), error);
 }
 
 gboolean
@@ -900,12 +938,21 @@ ephy_password_manager_forget_record (EphyPasswordManager *self,
 }
 
 static void
-forget_cb (GList    **records,
-           gpointer   data)
+forget_cb (GObject      *source_object,
+           GAsyncResult *result,
+           gpointer      user_data)
 {
-  GTask *task = data;
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (g_task_get_source_object (task));
+  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source_object);
+  g_autoptr (GTask) task = G_TASK (user_data);
+  g_autoptr (GError) error = NULL;
+  GList *records;
   EphyPasswordRecord *record;
+
+  records = ephy_password_manager_query_finish (self, result, &error);
+  if (error) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
 
   /* Since we included ID in our query, this list should always be of length 1.
    * But older versions of EphyPasswordManager would accidentally create
@@ -913,14 +960,21 @@ forget_cb (GList    **records,
    *
    * Note: a second copy of this comment exists in replace_existing_cb().
    */
-  if (g_list_length (*records) > 1) {
+  if (g_list_length (records) > 1) {
     g_warning ("Deleting unexpected duplicate password records (this likely indicates a bug in EphyPasswordManager)");
-    *records = ephy_password_manager_deduplicate_records (self, *records);
+    records = ephy_password_manager_deduplicate_records (self, records);
   }
 
-  record = EPHY_PASSWORD_RECORD ((*records)->data);
+  if (!records) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                             _("Password record not found"));
+    return;
+  }
+
+  record = EPHY_PASSWORD_RECORD (records->data);
   g_signal_emit (self, signals[SYNCHRONIZABLE_DELETED], 0, record);
-  ephy_password_manager_forget_record (self, record, NULL, task);
+  ephy_password_manager_forget_record (self, record, NULL, g_steal_pointer (&task));
+  g_list_free_full (records, g_object_unref);
 }
 
 gboolean
@@ -954,26 +1008,38 @@ ephy_password_manager_forget (EphyPasswordManager *self,
   ephy_password_manager_query (self, id,
                                NULL, NULL, NULL, NULL, NULL,
                                FALSE,
+                               cancellable,
                                forget_cb, task);
 }
 
 static void
-forget_all_cb (GList    **records,
-               gpointer   user_data)
+forget_all_cb (GObject      *source_object,
+               GAsyncResult *result,
+               gpointer      user_data)
 {
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (user_data);
+  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source_object);
+  g_autoptr (GError) error = NULL;
+  GList *records;
   GHashTable *attributes;
+
+  records = ephy_password_manager_query_finish (self, result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords to forget all: %s", error->message);
+    return;
+  }
 
   attributes = secret_attributes_build (EPHY_FORM_PASSWORD_SCHEMA, NULL);
   secret_password_clearv (EPHY_FORM_PASSWORD_SCHEMA, attributes, NULL,
                           (GAsyncReadyCallback)secret_password_clear_cb, NULL);
 
-  for (GList *l = *records; l && l->data; l = l->next)
+  for (GList *l = records; l && l->data; l = l->next)
     g_signal_emit (self, signals[SYNCHRONIZABLE_DELETED], 0, l->data);
 
   ephy_password_manager_cache_clear (self);
 
   g_hash_table_unref (attributes);
+  g_list_free_full (records, g_object_unref);
 }
 
 void
@@ -985,6 +1051,7 @@ ephy_password_manager_forget_all (EphyPasswordManager *self)
    * we need to obtain the password records first and emit the signal for each
    * one before clearing the secret schema. */
   ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               NULL,
                                forget_all_cb, self);
 }
 
@@ -1047,10 +1114,21 @@ synchronizable_manager_remove (EphySynchronizableManager *manager,
 }
 
 static void
-replace_existing_cb (GList    **records,
-                     gpointer   user_data)
+replace_existing_cb (GObject      *source_object,
+                     GAsyncResult *result,
+                     gpointer      user_data)
 {
   ManageRecordAsyncData *data = (ManageRecordAsyncData *)user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
+
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords to replace existing: %s", error->message);
+    manage_record_async_data_free (data);
+    return;
+  }
 
   /* Since we included ID in our query, this list should always be of length 1.
    * But older versions of EphyPasswordManager would accidentally create
@@ -1058,16 +1136,17 @@ replace_existing_cb (GList    **records,
    *
    * Note: a second copy of this comment exists in replace_existing_cb().
    */
-  if (g_list_length (*records) > 1) {
+  if (g_list_length (records) > 1) {
     g_warning ("Deleting unexpected duplicate password records (this likely indicates a bug in EphyPasswordManager)");
-    *records = ephy_password_manager_deduplicate_records (data->manager, *records);
+    records = ephy_password_manager_deduplicate_records (data->manager, records);
   }
 
-  if (*records)
-    ephy_password_manager_forget_record (data->manager, (*records)->data, data->record, NULL);
+  if (records)
+    ephy_password_manager_forget_record (data->manager, records->data, data->record, NULL);
   else
     ephy_password_manager_store_record (data->manager, data->record);
 
+  g_list_free_full (records, g_object_unref);
   manage_record_async_data_free (data);
 }
 
@@ -1081,6 +1160,7 @@ ephy_password_manager_replace_existing (EphyPasswordManager *self,
   ephy_password_manager_query (self, ephy_password_record_get_id (record),
                                NULL, NULL, NULL, NULL, NULL,
                                FALSE,
+                               NULL,
                                replace_existing_cb,
                                manage_record_async_data_new (self, record, NULL));
 }
@@ -1340,22 +1420,34 @@ ephy_password_manager_handle_regular_merge (EphyPasswordManager  *self,
 }
 
 static void
-merge_cb (GList    **records,
-          gpointer   user_data)
+merge_cb (GObject      *source_object,
+          GAsyncResult *result,
+          gpointer      user_data)
 {
   MergePasswordsAsyncData *data = (MergePasswordsAsyncData *)user_data;
+  g_autoptr (GError) error = NULL;
+  GList *records;
   GPtrArray *to_upload;
 
+  records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
+  if (error) {
+    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      g_warning ("Failed to query passwords for merge: %s", error->message);
+    merge_passwords_async_data_free (data);
+    return;
+  }
+
   if (data->is_initial)
-    to_upload = ephy_password_manager_handle_initial_merge (data->manager, *records,
+    to_upload = ephy_password_manager_handle_initial_merge (data->manager, records,
                                                             data->remotes_updated);
   else
-    to_upload = ephy_password_manager_handle_regular_merge (data->manager, records,
+    to_upload = ephy_password_manager_handle_regular_merge (data->manager, &records,
                                                             data->remotes_deleted,
                                                             data->remotes_updated);
 
   data->callback (to_upload, data->user_data);
 
+  g_list_free_full (records, g_object_unref);
   merge_passwords_async_data_free (data);
 }
 
@@ -1370,6 +1462,7 @@ synchronizable_manager_merge (EphySynchronizableManager              *manager,
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (manager);
 
   ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               NULL,
                                merge_cb,
                                merge_passwords_async_data_new (self,
                                                                is_initial,
