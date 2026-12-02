@@ -3233,6 +3233,7 @@ permission_dialog_get_text (EphyPermissionRequestData  *data,
 {
   const char *requesting_domain = NULL;
   const char *current_domain = NULL;
+  const char *key_system = NULL;
   g_autofree char *bold_origin = NULL;
 
   bold_origin = g_markup_printf_escaped ("<b>%s</b>", data->origin);
@@ -3294,6 +3295,15 @@ permission_dialog_get_text (EphyPermissionRequestData  *data,
       /* Translators: Clipboard policy for a specific site. */
       *message = g_strdup_printf (_("The page at “%s” would like to access your clipboard"),
                                   bold_origin);
+      break;
+    case EPHY_PERMISSION_TYPE_MEDIA_KEY_SYSTEM:
+      key_system = webkit_media_key_system_permission_get_name (WEBKIT_MEDIA_KEY_SYSTEM_PERMISSION_REQUEST (data->request));
+      /* Translators: Protected content (DRM) policy for a specific site. */
+      *title = g_strdup (_("Protected Content Request"));
+      /* Translators: Protected content (DRM) policy for a specific site. The
+       * second %s is the name of a media key system, e.g. com.widevine.alpha. */
+      *message = g_strdup_printf (_("The page at “%s” would like to play protected content using the “%s” key system"),
+                                  bold_origin, key_system);
       break;
     default:
       g_assert_not_reached ();

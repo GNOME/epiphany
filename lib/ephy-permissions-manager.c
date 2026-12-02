@@ -173,6 +173,8 @@ permission_type_to_string (EphyPermissionType type)
       return "autoplay-permission";
     case EPHY_PERMISSION_TYPE_ACCESS_DISPLAY:
       return "display-device-permission";
+    case EPHY_PERMISSION_TYPE_MEDIA_KEY_SYSTEM:
+      return "media-key-system-permission";
     default:
       g_assert_not_reached ();
   }

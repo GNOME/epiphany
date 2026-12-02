@@ -62,6 +62,7 @@ struct _EphySecurityDialog {
   GtkWidget *access_microphone_combo_row;
   GtkWidget *access_webcam_combo_row;
   GtkWidget *access_display_combo_row;
+  GtkWidget *media_key_system_combo_row;
   GtkWidget *autoplay_combo_row;
   GtkWidget *listbox;
   GTlsCertificate *certificate;
@@ -156,6 +157,7 @@ ephy_security_dialog_set_address (EphySecurityDialog *dialog,
   set_permission_combo_row_state (permissions_manager, EPHY_PERMISSION_TYPE_ACCESS_MICROPHONE, origin, dialog->access_microphone_combo_row);
   set_permission_combo_row_state (permissions_manager, EPHY_PERMISSION_TYPE_ACCESS_WEBCAM, origin, dialog->access_webcam_combo_row);
   set_permission_combo_row_state (permissions_manager, EPHY_PERMISSION_TYPE_ACCESS_DISPLAY, origin, dialog->access_display_combo_row);
+  set_permission_combo_row_state (permissions_manager, EPHY_PERMISSION_TYPE_MEDIA_KEY_SYSTEM, origin, dialog->media_key_system_combo_row);
   set_permission_combo_row_state (permissions_manager, EPHY_PERMISSION_TYPE_AUTOPLAY_POLICY, origin, dialog->autoplay_combo_row);
 }
 
@@ -459,6 +461,14 @@ on_access_display_combo_row_changed (AdwComboRow        *row,
 }
 
 static void
+on_media_key_system_combo_row_changed (AdwComboRow        *row,
+                                       GParamSpec         *psepc,
+                                       EphySecurityDialog *dialog)
+{
+  handle_permission_combo_row_changed (dialog, adw_combo_row_get_selected (row), EPHY_PERMISSION_TYPE_MEDIA_KEY_SYSTEM);
+}
+
+static void
 on_autoplay_policy_combo_row_changed (AdwComboRow        *row,
                                       GParamSpec         *psepc,
                                       EphySecurityDialog *dialog)
@@ -521,6 +531,8 @@ ephy_security_dialog_init (EphySecurityDialog *dialog)
   dialog->access_webcam_combo_row = add_permission_combo_row (dialog, _("Webcam Access"), on_access_webcam_combo_row_changed, combo_row_size_group, FALSE, NULL);
   /* TRANSLATORS: This is a permission toggle in the Security & Permissions dialog. */
   dialog->access_display_combo_row = add_permission_combo_row (dialog, _("Display Access"), on_access_display_combo_row_changed, combo_row_size_group, FALSE, NULL);
+  /* TRANSLATORS: This is a permission toggle in the Security & Permissions dialog. */
+  dialog->media_key_system_combo_row = add_permission_combo_row (dialog, _("Protected Content"), on_media_key_system_combo_row_changed, combo_row_size_group, FALSE, NULL);
   /* TRANSLATORS: This is a permission toggle in the Security & Permissions dialog. */
   dialog->autoplay_combo_row = add_permission_combo_row (dialog, _("Media Autoplay"), on_autoplay_policy_combo_row_changed, combo_row_size_group, FALSE, _("Without Sound"));
 }

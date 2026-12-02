@@ -968,6 +968,8 @@ permission_request_cb (WebKitWebView           *web_view,
     permission_type = EPHY_PERMISSION_TYPE_CLIPBOARD;
   } else if (WEBKIT_IS_WEBSITE_DATA_ACCESS_PERMISSION_REQUEST (request)) {
     permission_type = EPHY_PERMISSION_TYPE_WEBSITE_DATA_ACCESS;
+  } else if (WEBKIT_IS_MEDIA_KEY_SYSTEM_PERMISSION_REQUEST (request)) {
+    permission_type = EPHY_PERMISSION_TYPE_MEDIA_KEY_SYSTEM;
   } else if (WEBKIT_IS_USER_MEDIA_PERMISSION_REQUEST (request)) {
     gboolean is_for_audio_device = webkit_user_media_permission_is_for_audio_device (WEBKIT_USER_MEDIA_PERMISSION_REQUEST (request));
     gboolean is_for_video_device = webkit_user_media_permission_is_for_video_device (WEBKIT_USER_MEDIA_PERMISSION_REQUEST (request));
