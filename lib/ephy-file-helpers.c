@@ -559,7 +559,7 @@ ephy_ensure_dir_exists (const char  *dir,
   }
 
   if (!g_file_test (dir, G_FILE_TEST_EXISTS)) {
-    if (g_mkdir_with_parents (dir, 488) == 0) {
+    if (g_mkdir_with_parents (dir, 0700) == 0) {
       if (dir == ephy_profile_dir ()) {
         /* We need to set the .migrated file to the
          * current profile migration version,
