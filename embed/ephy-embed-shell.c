@@ -880,12 +880,14 @@ ephy_embed_shell_startup (GApplication *application)
   WebKitCookieManager *cookie_manager;
   WebKitSecurityManager *security_manager;
   g_autofree char *filename = NULL;
+  g_autofree char *widevine_path = g_build_filename (g_get_user_cache_dir (), "widevine", NULL);
 
   G_APPLICATION_CLASS (ephy_embed_shell_parent_class)->startup (application);
 
   add_path_to_sandbox_or_die (ephy_profile_dir (), priv->web_context);
   add_path_to_sandbox_or_die (ephy_cache_dir (), priv->web_context);
   add_path_to_sandbox_or_die (ephy_config_dir (), priv->web_context);
+  add_path_to_sandbox_or_die (widevine_path, priv->web_context);
 
 #if DEVELOPER_MODE
   add_path_to_sandbox_or_die (BUILD_ROOT, priv->web_context);
