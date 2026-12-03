@@ -627,6 +627,11 @@ ephy_bookmarks_import_from_html (EphyBookmarksManager  *manager,
     EphyBookmark *bookmark;
     GSequence *tags;
 
+    if (!ephy_embed_utils_address_is_valid (decoded_url)) {
+      g_warning ("Discarding bookmark from bookmarks import because URL %s is invalid", decoded_url);
+      continue;
+    }
+
     tags = g_sequence_new (g_free);
     for (guint j = 0; j < bookmark_data->tags->len; j++) {
       g_autofree char *decoded_tag = ephy_decode_html_attribute (g_ptr_array_index (bookmark_data->tags, j));
