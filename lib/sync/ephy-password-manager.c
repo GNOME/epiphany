@@ -758,11 +758,12 @@ secret_password_search_cb (GObject      *source_object,
       if (should_warn_for_secret_error (error))
         g_warning ("Failed to search secret storage (is the secret service or secrets portal broken?): %s", error->message);
     } else if (data->retry_attributes && !data->retried_without_fields) {
+      GCancellable *cancellable = g_task_get_cancellable (task);
       data->retried_without_fields = TRUE;
       secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA,
                                data->retry_attributes,
                                SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS,
-                               g_task_get_cancellable (task),
+                               cancellable,
                                secret_password_search_cb,
                                g_steal_pointer (&task));
       return;
