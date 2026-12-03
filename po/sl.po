@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-11-29 09:12+0000\n"
-"PO-Revision-Date: 2026-11-29 23:03+0100\n"
+"POT-Creation-Date: 2026-12-02 18:27+0000\n"
+"PO-Revision-Date: 2026-12-03 23:42+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -1161,7 +1161,7 @@ msgstr "Vpisati je treba kodo PIN za %s, za overitev dostopa do %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:331
 #: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:779
-#: embed/ephy-web-view.c:1359 src/ephy-history-dialog.c:837 src/ephy-passwords-view.c:180
+#: embed/ephy-web-view.c:1359 src/ephy-history-dialog.c:837 src/ephy-passwords-view.c:204
 #: src/ephy-shell.c:418 src/ephy-window.c:288 src/ephy-window.c:2392
 #: src/preferences/autofill-view.c:365 src/preferences/extension-view.c:115
 #: src/resources/gtk/bookmark-properties.blp:29 src/resources/gtk/history-dialog.blp:55
@@ -1787,7 +1787,7 @@ msgstr "Vse podprte vrste"
 msgid "This form is not secure ‒ passwords will not be kept private"
 msgstr "Obrazec ni varen – vpisana gesla so lahko vidna tretjim osebam"
 
-#: embed/ephy-web-view.c:605 embed/ephy-web-view.c:3651
+#: embed/ephy-web-view.c:605 embed/ephy-web-view.c:3685
 msgid "_Dismiss"
 msgstr "_Opusti"
 
@@ -1843,7 +1843,7 @@ msgstr ""
 "»%s« bo odstranjen. Spletno mesto boste morali znova namestiti kot program iz menija, "
 "da jo boste lahko znova uporabili."
 
-#: embed/ephy-web-view.c:1360 src/ephy-passwords-view.c:181
+#: embed/ephy-web-view.c:1360 src/ephy-passwords-view.c:205
 #: src/preferences/autofill-view.c:366 src/resources/gtk/history-dialog.blp:145
 msgid "_Delete"
 msgstr "_Izbriši"
@@ -2348,17 +2348,21 @@ msgstr "Napaka pri branju datoteke CSV"
 #. Translators: The first %s is the username and the second one is the
 #. * security origin where this is happening. Example: gnome@gmail.com and
 #. * https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:501
+#: lib/sync/ephy-password-manager.c:515
 #, c-format
 msgid "Password for %s in a form in %s"
 msgstr "Geslo za %s na spletišču %s"
 
 #. Translators: The %s is the security origin where this is happening.
 #. * Example: https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:505
+#: lib/sync/ephy-password-manager.c:519
 #, c-format
 msgid "Password in a form in %s"
 msgstr "Geslo v obrazcu %s"
+
+#: lib/sync/ephy-password-manager.c:980
+msgid "Password record not found"
+msgstr "Zapisa gesla ni mogoče najti"
 
 #: lib/sync/ephy-sync-service.c:807 lib/sync/ephy-sync-service.c:813
 msgid "Response body is empty, do you need to install glib-networking?"
@@ -2777,38 +2781,38 @@ msgstr "Naslov URL …"
 msgid "Web options"
 msgstr "Možnosti programa"
 
-#: src/ephy-passwords-view.c:124
+#: src/ephy-passwords-view.c:131
 msgid "Password copied"
 msgstr "Geslo kopirano"
 
-#: src/ephy-passwords-view.c:176
+#: src/ephy-passwords-view.c:200
 msgid "Delete All Passwords?"
 msgstr "Ali želite izbrisati vsa gesla?"
 
-#: src/ephy-passwords-view.c:177
+#: src/ephy-passwords-view.c:201
 msgid "This will clear all locally stored passwords, and can not be undone."
 msgstr ""
 "S tem boste počistili vsa krajevno shranjena gesla. Opravila ni mogoče razveljaviti."
 
-#: src/ephy-passwords-view.c:259
+#: src/ephy-passwords-view.c:298
 msgid "Copy password"
 msgstr "Kopiraj geslo"
 
 # G:3 K:4 O:1
-#: src/ephy-passwords-view.c:266 src/ephy-window.c:4299
+#: src/ephy-passwords-view.c:305 src/ephy-window.c:4299
 msgid "Username"
 msgstr "Uporabniško ime"
 
 # G:3 K:4 O:1
-#: src/ephy-passwords-view.c:277
+#: src/ephy-passwords-view.c:316
 msgid "Copy username"
 msgstr "Kopiraj uporabniško ime"
 
-#: src/ephy-passwords-view.c:284 src/ephy-window.c:4306
+#: src/ephy-passwords-view.c:323 src/ephy-window.c:4306
 msgid "Password"
 msgstr "Geslo"
 
-#: src/ephy-passwords-view.c:297
+#: src/ephy-passwords-view.c:336
 msgid "Remove Password"
 msgstr "Odstrani geslo"
 
