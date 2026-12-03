@@ -21,6 +21,7 @@
 #include "config.h"
 #include "ephy-bookmarks-export.h"
 
+#include "ephy-output-encoding.h"
 #include "ephy-synchronizable.h"
 #include "gvdb-builder.h"
 
@@ -150,7 +151,9 @@ static void
 add_tags_to_string (const char *tag,
                     GString    *tags)
 {
-  g_string_append_printf (tags, "%s%s", tags->len ? ", " : "", tag);
+  g_autofree char *encoded_tag = ephy_encode_for_html_attribute (tag);
+
+  g_string_append_printf (tags, "%s%s", tags->len ? ", " : "", encoded_tag);
 }
 
 static void
@@ -159,6 +162,8 @@ add_bookmark_to_html (EphyBookmark *bookmark,
 {
   GSequence *tag_sequence;
   g_autoptr (GString) tags = NULL;
+  g_autofree char *encoded_url = ephy_encode_for_html_attribute (ephy_bookmark_get_url (bookmark));
+  g_autofree char *encoded_title = ephy_encode_for_html (ephy_bookmark_get_title (bookmark));
 
   tag_sequence = ephy_bookmark_get_tags (bookmark);
   if (tag_sequence) {
@@ -168,10 +173,10 @@ add_bookmark_to_html (EphyBookmark *bookmark,
 
   g_string_append_printf (html,
                           "<DT><A HREF=\"%s\" ADD_DATE=\"%ld\" TAGS=\"%s\">%s</A>\n",
-                          ephy_bookmark_get_url (bookmark),
+                          encoded_url,
                           ephy_bookmark_get_time_added (bookmark),
                           tags ? tags->str : "",
-                          ephy_bookmark_get_title (bookmark));
+                          encoded_title);
 }
 
 static void

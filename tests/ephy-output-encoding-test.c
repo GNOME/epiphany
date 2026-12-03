@@ -34,12 +34,30 @@ test_encode_for_html (void)
 }
 
 static void
+test_decode_html (void)
+{
+  g_autofree char *result = NULL;
+
+  result = ephy_decode_html ("&lt;a href=&quot;&#x2F;test?x=1&amp;y=&#x27;2&#x27;&quot;&gt;Click &amp; Read&lt;&#x2F;a&gt;");
+  g_assert_cmpstr (result, ==, "<a href=\"/test?x=1&y='2'\">Click & Read</a>");
+}
+
+static void
 test_encode_for_html_attribute (void)
 {
   g_autofree char *result = NULL;
 
   result = ephy_encode_for_html_attribute ("Hello, World!");
   g_assert_cmpstr (result, ==, "Hello&#x2c;&#x20;World&#x21;");
+}
+
+static void
+test_decode_html_attribute (void)
+{
+  g_autofree char *result = NULL;
+
+  result = ephy_decode_html_attribute ("Hello&#x2c;&#x20;World&#x21;");
+  g_assert_cmpstr (result, ==, "Hello, World!");
 }
 
 static void
@@ -61,7 +79,9 @@ main (int   argc,
   g_test_init (&argc, &argv, NULL);
 
   g_test_add_func ("/lib/ephy-output-encoding/html", test_encode_for_html);
+  g_test_add_func ("/lib/ephy-output-encoding/decode-html", test_decode_html);
   g_test_add_func ("/lib/ephy-output-encoding/html-attribute", test_encode_for_html_attribute);
+  g_test_add_func ("/lib/ephy-output-encoding/decode-html-attribute", test_decode_html_attribute);
   g_test_add_func ("/lib/ephy-output-encoding/js-quoted-data-value", test_encode_for_js_quoted_data_value);
 
   ret = g_test_run ();

@@ -33,9 +33,11 @@ G_BEGIN_DECLS
 
 /* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-contexts */
 char *ephy_encode_for_html                 (const char *input);
+char *ephy_decode_html                     (const char *input);
 
 /* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-attribute-contexts */
 char *ephy_encode_for_html_attribute       (const char *input);
+char *ephy_decode_html_attribute           (const char *input);
 
 /* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-javascript-contexts */
 char *ephy_encode_for_js_quoted_data_value (const char *input);

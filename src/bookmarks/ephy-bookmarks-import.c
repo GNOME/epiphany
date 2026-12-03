@@ -24,6 +24,8 @@
 
 #include <glib/gi18n.h>
 
+#include "ephy-embed-utils.h"
+#include "ephy-output-encoding.h"
 #include "ephy-shell.h"
 #include "ephy-sqlite-connection.h"
 #include "ephy-sync-utils.h"
@@ -618,21 +620,23 @@ ephy_bookmarks_import_from_html (EphyBookmarksManager  *manager,
     g_autofree const char *guid = ephy_bookmark_generate_random_id ();
     const char *url = g_ptr_array_index (data->urls, i);
     BookmarkData *bookmark_data = g_hash_table_lookup (data->urls_table, url);
-    const char *title = bookmark_data->title ? bookmark_data->title->str : url;
+    const char *title = bookmark_data->title ? bookmark_data->title->str : NULL;
+    g_autofree char *decoded_url = ephy_decode_html_attribute (url);
+    g_autofree char *decoded_title = title ? ephy_decode_html (title) : g_strdup (decoded_url);
     gint64 time_added = bookmark_data->add_date ? g_ascii_strtoll (bookmark_data->add_date, NULL, 10) : 0;
     EphyBookmark *bookmark;
     GSequence *tags;
 
     tags = g_sequence_new (g_free);
     for (guint j = 0; j < bookmark_data->tags->len; j++) {
-      char *tag = g_ptr_array_index (bookmark_data->tags, j);
-      if (tag)
-        g_sequence_append (tags, g_strdup (tag));
+      g_autofree char *decoded_tag = ephy_decode_html_attribute (g_ptr_array_index (bookmark_data->tags, j));
+      if (decoded_tag)
+        g_sequence_append (tags, g_steal_pointer (&decoded_tag));
     }
 
-    bookmark = get_existing_bookmark (url, tags, manager);
+    bookmark = get_existing_bookmark (decoded_url, tags, manager);
     if (!bookmark) {
-      bookmark = ephy_bookmark_new (url, title, tags, guid);
+      bookmark = ephy_bookmark_new (decoded_url, decoded_title, tags, guid);
       ephy_bookmark_set_time_added (bookmark, time_added);
       ephy_synchronizable_set_server_time_modified (EPHY_SYNCHRONIZABLE (bookmark), time_added);
 

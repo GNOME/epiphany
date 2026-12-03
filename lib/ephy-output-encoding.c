@@ -38,6 +38,21 @@ ephy_encode_for_html (const char *input)
   return g_string_free_and_steal (str);
 }
 
+char *
+ephy_decode_html (const char *input)
+{
+  GString *str = g_string_new (input);
+
+  g_string_replace (str, "&#x2F;", "/", 0);
+  g_string_replace (str, "&#x27;", "'", 0);
+  g_string_replace (str, "&quot;", "\"", 0);
+  g_string_replace (str, "&gt;", ">", 0);
+  g_string_replace (str, "&lt;", "<", 0);
+  g_string_replace (str, "&amp;", "&", 0);
+
+  return g_string_free_and_steal (str);
+}
+
 static char *
 encode_all_except_alnum (const char *input,
                          const char *format)
@@ -65,6 +80,48 @@ char *
 ephy_encode_for_html_attribute (const char *input)
 {
   return encode_all_except_alnum (input, "&#x%02x;");
+}
+
+char *
+ephy_decode_html_attribute (const char *input)
+{
+  const char *p = input;
+  gunichar u;
+  GString *str;
+
+  if (!g_utf8_validate (input, -1, NULL))
+    return g_strdup (input);
+
+  str = g_string_new (NULL);
+
+  while (*p) {
+    if (g_str_has_prefix (p, "&#x")) {
+      const char *digits = p + 3;
+      char *end;
+      guint64 value;
+
+      errno = 0;
+      value = g_ascii_strtoull (digits, &end, 16);
+
+      if (errno != ERANGE &&
+          end != digits &&
+          *end == ';' &&
+          value <= 0x10FFFF &&
+          !(value >= 0xD800 && value <= 0xDFFF) &&
+          !g_unichar_isalnum ((gunichar)value)) {
+        g_string_append_unichar (str, (gunichar)value);
+        p = end + 1;
+        continue;
+      }
+    }
+
+    /* Not a valid escape: preserve this character literally. */
+    u = g_utf8_get_char (p);
+    g_string_append_unichar (str, u);
+    p = g_utf8_next_char (p);
+  }
+
+  return g_string_free_and_steal (str);
 }
 
 char *
