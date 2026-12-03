@@ -135,7 +135,8 @@ static void
 copy_password_clicked (GtkWidget *button,
                        gpointer   user_data)
 {
-  const char *password = user_data;
+  EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (user_data);
+  const char *password = ephy_password_record_get_password (record);
 
   if (password) {
     EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (gtk_widget_get_ancestor (button, EPHY_TYPE_PASSWORDS_VIEW));
@@ -151,7 +152,8 @@ static void
 copy_username_clicked (GtkWidget *button,
                        gpointer   user_data)
 {
-  const char *username = user_data;
+  EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (user_data);
+  const char *username = ephy_password_record_get_username (record);
 
   if (username)
     gdk_clipboard_set_text (gtk_widget_get_clipboard (GTK_WIDGET (button)), username);
@@ -253,16 +255,20 @@ on_username_apply (AdwEntryRow *row,
   EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (user_data);
   GtkWidget *expander_row = gtk_widget_get_ancestor (GTK_WIDGET (row), ADW_TYPE_EXPANDER_ROW);
   EphyPasswordRecord *record = g_object_get_data (G_OBJECT (expander_row), "record");
+  const char *new_username = gtk_editable_get_text (GTK_EDITABLE (row));
 
   ephy_password_manager_save (self->manager,
                               ephy_password_record_get_origin (record),
                               ephy_password_record_get_target_origin (record),
                               ephy_password_record_get_username (record),
-                              gtk_editable_get_text (GTK_EDITABLE (row)),
+                              new_username,
                               ephy_password_record_get_password (record),
                               ephy_password_record_get_username_field (record),
                               ephy_password_record_get_password_field (record),
                               FALSE);
+
+  ephy_password_record_set_username (record, new_username);
+  adw_expander_row_set_subtitle (ADW_EXPANDER_ROW (expander_row), new_username);
 }
 
 static void
@@ -272,16 +278,19 @@ on_password_apply (AdwEntryRow *row,
   EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (user_data);
   GtkWidget *expander_row = gtk_widget_get_ancestor (GTK_WIDGET (row), ADW_TYPE_EXPANDER_ROW);
   EphyPasswordRecord *record = g_object_get_data (G_OBJECT (expander_row), "record");
+  const char *new_password = gtk_editable_get_text (GTK_EDITABLE (row));
 
   ephy_password_manager_save (self->manager,
                               ephy_password_record_get_origin (record),
                               ephy_password_record_get_target_origin (record),
                               ephy_password_record_get_username (record),
                               ephy_password_record_get_username (record),
-                              gtk_editable_get_text (GTK_EDITABLE (row)),
+                              new_password,
                               ephy_password_record_get_username_field (record),
                               ephy_password_record_get_password_field (record),
                               FALSE);
+
+  ephy_password_record_set_password (record, new_password);
 }
 
 static void
@@ -335,7 +344,7 @@ populate_model_cb (GObject      *source_object,
     gtk_widget_set_tooltip_text (button, _("Copy password"));
     gtk_widget_add_css_class (button, "flat");
     adw_expander_row_add_suffix (ADW_EXPANDER_ROW (row), button);
-    g_signal_connect (button, "clicked", G_CALLBACK (copy_password_clicked), (void *)(ephy_password_record_get_password (record)));
+    g_signal_connect (button, "clicked", G_CALLBACK (copy_password_clicked), record);
 
     /* Username */
     sub_row = adw_entry_row_new ();
@@ -349,7 +358,7 @@ populate_model_cb (GObject      *source_object,
       gtk_editable_set_text (GTK_EDITABLE (sub_row), text);
 
     button = gtk_button_new_from_icon_name ("edit-copy-symbolic");
-    g_signal_connect (button, "clicked", G_CALLBACK (copy_username_clicked), (void *)(ephy_password_record_get_username (record)));
+    g_signal_connect (button, "clicked", G_CALLBACK (copy_username_clicked), record);
     gtk_widget_set_tooltip_text (button, _("Copy username"));
     gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
     gtk_widget_add_css_class (button, "flat");
@@ -435,8 +444,9 @@ refresh_passwords_cb (EphyPasswordsView *self)
    */
   root = gtk_widget_get_root (GTK_WIDGET (self));
   focus = root ? gtk_root_get_focus (root) : NULL;
-  if (focus && (gtk_widget_is_ancestor (focus, self->current_listbox) ||
-                gtk_widget_is_ancestor (focus, self->listbox))) {
+  if (focus && GTK_IS_EDITABLE (focus) &&
+      (gtk_widget_is_ancestor (focus, self->current_listbox) ||
+       gtk_widget_is_ancestor (focus, self->listbox))) {
     schedule_passwords_refresh (self);
     return;
   }
