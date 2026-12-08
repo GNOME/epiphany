@@ -55,9 +55,8 @@ test_encode_for_js_quoted_data_value (void)
 {
   g_autofree char *result = NULL;
 
-  /* Alphanumerics should remain unchanged, non-alnum must be \uXXXX (hex, 4 digits, no semicolon). */
-  result = ephy_encode_for_js_quoted_data_value ("{\"key\": \"val\"}");
-  g_assert_cmpstr (result, ==, "\\u007b\\u0022key\\u0022\\u003a\\u0020\\u0022val\\u0022\\u007d");
+  result = ephy_encode_for_js_quoted_data_value ("{\"key\": \"val=😀\"}");
+  g_assert_cmpstr (result, ==, "\\u{7b}\\u{22}key\\u{22}\\u{3a}\\u{20}\\u{22}val\\u{3d}\\u{1f600}\\u{22}\\u{7d}");
   g_free (result);
 
   result = ephy_encode_for_js_quoted_data_value ("");
