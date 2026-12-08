@@ -64,11 +64,23 @@ encode_all_except_alnum (const char *input,
 char *
 ephy_encode_for_html_attribute (const char *input)
 {
+  /* &#x - HTML escape
+   * % - printf format begins
+   * 0 - pad with leading zeros
+   * 2 - minimum field width
+   * x - format as hex
+   */
   return encode_all_except_alnum (input, "&#x%02x;");
 }
 
 char *
 ephy_encode_for_js_quoted_data_value (const char *input)
 {
+  /* \u - JavaScript escape
+   * % - printf format begins
+   * 0 - pad with leading zeros
+   * 4 - minimum field width
+   * x - format as hex
+   */
   return encode_all_except_alnum (input, "\\u%04x");
 }
