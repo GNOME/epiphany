@@ -31,6 +31,10 @@ test_encode_for_html (void)
 
   result = ephy_encode_for_html ("<a href=\"/test?x=1&y='2'\">Click & Read</a>");
   g_assert_cmpstr (result, ==, "&lt;a href=&quot;&#x2F;test?x=1&amp;y=&#x27;2&#x27;&quot;&gt;Click &amp; Read&lt;&#x2F;a&gt;");
+  g_free (result);
+
+  result = ephy_encode_for_html ("");
+  g_assert_cmpstr (result, ==, "");
 }
 
 static void
@@ -40,6 +44,10 @@ test_encode_for_html_attribute (void)
 
   result = ephy_encode_for_html_attribute ("Hello, World!");
   g_assert_cmpstr (result, ==, "Hello&#x2c;&#x20;World&#x21;");
+  g_free (result);
+
+  result = ephy_encode_for_html_attribute ("");
+  g_assert_cmpstr (result, ==, "");
 }
 
 static void
@@ -50,6 +58,10 @@ test_encode_for_js_quoted_data_value (void)
   /* Alphanumerics should remain unchanged, non-alnum must be \uXXXX (hex, 4 digits, no semicolon). */
   result = ephy_encode_for_js_quoted_data_value ("{\"key\": \"val\"}");
   g_assert_cmpstr (result, ==, "\\u007b\\u0022key\\u0022\\u003a\\u0020\\u0022val\\u0022\\u007d");
+  g_free (result);
+
+  result = ephy_encode_for_js_quoted_data_value ("");
+  g_assert_cmpstr (result, ==, "");
 }
 
 int
