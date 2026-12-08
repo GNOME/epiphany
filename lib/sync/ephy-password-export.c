@@ -85,7 +85,7 @@ escape_csv_field (const char *field)
   escaped_field = g_string_new ("");
 
   for (int i = 0; field[i] != '\0'; i++) {
-    if (field[i] == ' ' || field[i] == ',' || field[i] == '\"')
+    if (field[i] == ',' || field[i] == '\"' || field[i] == '\r' || field[i] == '\n')
       must_escape = TRUE;
   }
 
