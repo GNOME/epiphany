@@ -70,7 +70,7 @@ ephy_encode_for_html_attribute (const char *input)
    * 2 - minimum field width
    * X - format as hex
    */
-  return encode_all_except_alnum (input, "&#x%02X;");
+  return encode_all_except_alnum (input, "&#x%02" G_GINT32_MODIFIER "X;");
 }
 
 char *
@@ -81,5 +81,5 @@ ephy_encode_for_js_quoted_data_value (const char *input)
    * % - printf format begins
    * x - format as hex
    */
-  return encode_all_except_alnum (input, "\\u{%X}");
+  return encode_all_except_alnum (input, "\\u{%" G_GINT32_MODIFIER "X}");
 }
