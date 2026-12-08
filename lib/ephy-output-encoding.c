@@ -77,10 +77,9 @@ char *
 ephy_encode_for_js_quoted_data_value (const char *input)
 {
   /* \u - JavaScript escape
+   * { } - represent entire Unicode codepoint (not a single UTF-16 character, so no need to think about surrogate pairs)
    * % - printf format begins
-   * 0 - pad with leading zeros
-   * 4 - minimum field width
    * x - format as hex
    */
-  return encode_all_except_alnum (input, "\\u%04x");
+  return encode_all_except_alnum (input, "\\u{%x}");
 }
