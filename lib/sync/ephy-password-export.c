@@ -164,7 +164,7 @@ ephy_password_manager_query_cb (GObject      *source_object,
       g_string_append (csv, ",");
   }
 
-  g_string_append (csv, "\n");
+  g_string_append (csv, "\r\n");
 
   for (GList *l = records; l && l->data; l = l->next) {
     EphyPasswordRecord *record;
@@ -183,7 +183,7 @@ ephy_password_manager_query_cb (GObject      *source_object,
         g_string_append (csv, ",");
     }
 
-    g_string_append (csv, "\n");
+    g_string_append (csv, "\r\n");
   }
 
   g_list_free_full (records, g_object_unref);
