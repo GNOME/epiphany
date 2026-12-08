@@ -25,19 +25,22 @@
 G_BEGIN_DECLS
 
 /* These functions implement the OWASP XSS prevention output encoding rules:
- * https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-rules-summary
+ * https://web.archive.org/web/20261001173224/https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-rules-summary
+ * as they existed prior to https://github.com/OWASP/CheatSheetSeries/pull/2504,
+ * which replaced the original rules with the rather unhelpful guidance
+ * "use a library or framework."
  *
- * You must *carefully* read that document to safely inject untrusted data into
- * web content. Here be dragons.
+ * You must *carefully* read the older version of that document to safely inject
+ * untrusted data into web content. Here be dragons.
  */
 
-/* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-contexts */
+/* https://web.archive.org/web/20261001173224/https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-contexts */
 char *ephy_encode_for_html                 (const char *input);
 
-/* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-attribute-contexts */
+/* https://web.archive.org/web/20261001173224/https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-attribute-contexts */
 char *ephy_encode_for_html_attribute       (const char *input);
 
-/* https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-javascript-contexts */
+/* https://web.archive.org/web/20261001173224/https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-javascript-contexts */
 char *ephy_encode_for_js_quoted_data_value (const char *input);
 
 G_END_DECLS
