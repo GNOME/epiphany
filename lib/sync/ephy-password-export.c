@@ -191,7 +191,7 @@ ephy_password_manager_query_cb (GObject      *source_object,
   bytes = g_bytes_new (csv->str, csv->len);
 
   g_file_replace_contents_bytes_async (g_steal_pointer (&password_export_file), bytes, NULL, FALSE,
-                                       G_FILE_CREATE_NONE, cancellable, file_contents_replaced_cb, g_steal_pointer (&task));
+                                       G_FILE_CREATE_PRIVATE, cancellable, file_contents_replaced_cb, g_steal_pointer (&task));
 }
 
 void
