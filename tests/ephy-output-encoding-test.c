@@ -43,7 +43,7 @@ test_encode_for_html_attribute (void)
   g_autofree char *result = NULL;
 
   result = ephy_encode_for_html_attribute ("Hello, World!");
-  g_assert_cmpstr (result, ==, "Hello&#x2c;&#x20;World&#x21;");
+  g_assert_cmpstr (result, ==, "Hello&#x2C;&#x20;World&#x21;");
   g_free (result);
 
   result = ephy_encode_for_html_attribute ("");
@@ -56,7 +56,7 @@ test_encode_for_js_quoted_data_value (void)
   g_autofree char *result = NULL;
 
   result = ephy_encode_for_js_quoted_data_value ("{\"key\": \"val=😀\"}");
-  g_assert_cmpstr (result, ==, "\\u{7b}\\u{22}key\\u{22}\\u{3a}\\u{20}\\u{22}val\\u{3d}\\u{1f600}\\u{22}\\u{7d}");
+  g_assert_cmpstr (result, ==, "\\u{7B}\\u{22}key\\u{22}\\u{3A}\\u{20}\\u{22}val\\u{3D}\\u{1F600}\\u{22}\\u{7D}");
   g_free (result);
 
   result = ephy_encode_for_js_quoted_data_value ("");

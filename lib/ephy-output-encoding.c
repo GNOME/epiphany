@@ -68,9 +68,9 @@ ephy_encode_for_html_attribute (const char *input)
    * % - printf format begins
    * 0 - pad with leading zeros
    * 2 - minimum field width
-   * x - format as hex
+   * X - format as hex
    */
-  return encode_all_except_alnum (input, "&#x%02x;");
+  return encode_all_except_alnum (input, "&#x%02X;");
 }
 
 char *
@@ -79,7 +79,7 @@ ephy_encode_for_js_quoted_data_value (const char *input)
   /* \u - JavaScript escape
    * { } - represent entire Unicode codepoint (not a single UTF-16 character, so no need to think about surrogate pairs)
    * % - printf format begins
-   * x - format as hex
+   * X - format as hex
    */
-  return encode_all_except_alnum (input, "\\u{%x}");
+  return encode_all_except_alnum (input, "\\u{%X}");
 }
