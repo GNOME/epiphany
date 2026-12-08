@@ -2590,6 +2590,7 @@ window_cmd_screenshot (GSimpleAction *action,
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
 
   suggested_filename = get_suggested_filename (embed, ".png");
+  gtk_file_dialog_set_initial_name (dialog, suggested_filename);
 
   gtk_file_dialog_save (dialog,
                         GTK_WINDOW (window),
