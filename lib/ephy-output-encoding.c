@@ -49,14 +49,14 @@ encode_all_except_alnum (const char *input,
     return g_strdup ("");
 
   str = g_string_new (NULL);
-  do {
+  while (*c) {
     gunichar u = g_utf8_get_char (c);
     if (g_unichar_isalnum (u))
       g_string_append_unichar (str, u);
     else
       g_string_append_printf (str, format, u);
     c = g_utf8_next_char (c);
-  } while (*c);
+  }
 
   return g_string_free_and_steal (str);
 }
