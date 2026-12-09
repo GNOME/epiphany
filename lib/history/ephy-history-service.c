@@ -560,6 +560,16 @@ signal_emission_context_new (EphyHistoryService *service,
 }
 
 static gboolean
+visit_url_signal_emit (SignalEmissionContext *ctx)
+{
+  EphyHistoryURL *url = (EphyHistoryURL *)ctx->user_data;
+
+  g_signal_emit (ctx->service, signals[VISIT_URL], 0, url);
+
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
 ephy_history_service_execute_add_visit_helper (EphyHistoryService   *self,
                                                EphyHistoryPageVisit *visit)
 {
@@ -606,8 +616,14 @@ ephy_history_service_execute_add_visit_helper (EphyHistoryService   *self,
     ephy_history_service_update_url_row (self, visit->url);
   }
 
-  if (visit->url->notify_visit)
-    g_signal_emit (self, signals[VISIT_URL], 0, visit->url);
+  if (visit->url->notify_visit) {
+    SignalEmissionContext *ctx = signal_emission_context_new (self,
+                                                              ephy_history_url_copy (visit->url),
+                                                              (GDestroyNotify)ephy_history_url_free);
+    g_idle_add_full (G_PRIORITY_DEFAULT_IDLE,
+                     (GSourceFunc)visit_url_signal_emit,
+                     ctx, (GDestroyNotify)signal_emission_context_free);
+  }
 
   ephy_history_service_add_visit_row (self, visit);
   return visit->id != -1;
