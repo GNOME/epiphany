@@ -257,7 +257,20 @@ typedef struct {
 
 static const SanitizeFilenameTest sanitize_filename_tests[] = {
   { "Normal Filename", "Normal Filename" },
-  { "filename/with/slashes", "filename_with_slashes" }
+  { "filename/with/slashes", "filename_with_slashes" },
+  { "../", ".._" },
+  { "./", "._" },
+  { "./..", "._.." },
+  { "../.", ".._." },
+  { "/.", "_." },
+  { "/..", "_.." },
+  { "/", "_" },
+  { "//", "__" },
+  { "///", "___" },
+  { "..", "Unnamed Download" },
+  { ".", "Unnamed Download" },
+  { "", "Unnamed Download" },
+  { NULL, "Unnamed Download" },
 };
 
 static void
