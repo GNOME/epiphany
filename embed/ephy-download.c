@@ -226,13 +226,7 @@ set_destination_for_suggested_filename (EphyDownload *download,
     return FALSE;
   }
 
-  if (suggested_filename && *suggested_filename) {
-    dest_name = ephy_sanitize_filename (suggested_filename);
-  } else {
-    /* TRANSLATORS: Your translation must contain the "XXXXXX" template. */
-    dest_name = ephy_file_tmp_filename (_("Unnamed Download XXXXXX"), NULL);
-  }
-
+  dest_name = ephy_sanitize_filename (suggested_filename);
   destination_filename = g_build_filename (dest_dir, dest_name, NULL);
 
   if (strlen (destination_filename) > NAME_MAX) {

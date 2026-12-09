@@ -754,16 +754,27 @@ ephy_file_delete_dir_recursively (const char  *directory,
   return !failed;
 }
 
+/* Useful for preventing directory traversal. The result must not contain any
+ * path separators ('/'), must not be '.' or '..' or anything clever like './',
+ * and must not be an empty string.
+ */
 char *
 ephy_sanitize_filename (const char *filename)
 {
-  char *result;
+  const char *fallback = N_("Unnamed Download");
+  g_autofree char *result = NULL;
 
-  g_assert (filename);
+  if (!filename || !*filename)
+    return g_strdup (_(fallback));
 
-  result = g_strdup (filename);
+  result = g_path_get_basename (filename);
+  if (strcmp (result, G_DIR_SEPARATOR_S) == 0)
+    return g_strdup (_(fallback));
 
-  return g_strdelimit (result, G_DIR_SEPARATOR_S, '_');
+  if (strcmp (result, ".") == 0 || strcmp (result, "..") == 0)
+    return g_strdup (_(fallback));
+
+  return g_steal_pointer (&result);
 }
 
 void
