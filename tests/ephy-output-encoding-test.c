@@ -42,8 +42,8 @@ test_encode_for_html_attribute (void)
 {
   g_autofree char *result = NULL;
 
-  result = ephy_encode_for_html_attribute ("Hello, World!");
-  g_assert_cmpstr (result, ==, "Hello&#x2C;&#x20;World&#x21;");
+  result = ephy_encode_for_html_attribute ("Hello, World! 😀");
+  g_assert_cmpstr (result, ==, "Hello&#x2C;&#x20;World&#x21;&#x20;&#x1F600;");
   g_free (result);
 
   result = ephy_encode_for_html_attribute ("");
