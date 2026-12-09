@@ -1,9 +1,23 @@
---- Readability.js.orig	2025-05-07 21:45:49.710343570 +0200
-+++ Readability.js	2025-05-08 06:50:13.641779085 +0200
-@@ -2206,6 +2206,81 @@
+diff --git a/third-party/readability/Readability-readerable.js b/third-party/readability/Readability-readerable.js
+index e50a6e8a9..c67dac479 100644
+--- a/third-party/readability/Readability-readerable.js
++++ b/third-party/readability/Readability-readerable.js
+@@ -120,3 +120,6 @@ if (typeof module === "object") {
+   /* global module */
+   module.exports = isProbablyReaderable;
+ }
++
++// Added for Epiphany
++isProbablyReaderable(document, false);
+diff --git a/third-party/readability/Readability.js b/third-party/readability/Readability.js
+index ad32a65c6..0a5497603 100644
+--- a/third-party/readability/Readability.js
++++ b/third-party/readability/Readability.js
+@@ -2706,6 +2706,81 @@ Readability.prototype = {
+     );
    },
  
-   /**
++  /**
 +  /* getReadingSpeedForLanguage and _get_reading_time from Firefox mobile/android/android-components/components/feature/readerview/src/main/assets/extensions/readerview/readerview.js
 +   *
 +   * This Source Code Form is subject to the terms of the Mozilla Public
@@ -78,17 +92,23 @@
 +    return "";
 +  },
 +
-+  /**
+   /**
     * Runs readability.
     *
-    * Workflow:
-@@ -2267,7 +2342,8 @@
-       textContent: textContent,
-       length: textContent.length,
+@@ -2775,6 +2850,7 @@ Readability.prototype = {
        excerpt: metadata.excerpt,
--      siteName: metadata.siteName || this._articleSiteName
-+      siteName: metadata.siteName || this._articleSiteName,
+       siteName: metadata.siteName || this._articleSiteName,
+       publishedTime: metadata.publishedTime,
 +      reading_time: this._get_reading_time(textContent.length, this._doc.lang),
      };
-   }
+   },
  };
+@@ -2784,3 +2860,8 @@ if (typeof module === "object") {
+   /* global module */
+   module.exports = Readability;
+ }
++
++// Added for Epiphany
++var documentClone = document.cloneNode(true);
++reader = new Readability(documentClone);
++reader.parse();
