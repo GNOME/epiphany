@@ -2368,7 +2368,7 @@ get_suggested_filename (EphyEmbed  *embed,
 
   if (g_ascii_strncasecmp (mimetype, "text/html", 9) == 0 && g_strcmp0 (g_uri_get_scheme (uri), EPHY_VIEW_SOURCE_SCHEME) != 0) {
     /* Web Title will be used as suggested filename */
-    return g_steal_pointer (&filename);
+    return ephy_sanitize_filename (filename);
   }
 
   suggested_filename = webkit_uri_response_get_suggested_filename (response);
@@ -2379,10 +2379,10 @@ get_suggested_filename (EphyEmbed  *embed,
       path = last_slash + 1;
 
     if (path[0] != '\0')
-      return g_strdup (path);
+      return ephy_sanitize_filename (path);
   }
 
-  return suggested_filename ? g_strdup (suggested_filename) : g_steal_pointer (&filename);
+  return suggested_filename ? ephy_sanitize_filename (suggested_filename) : ephy_sanitize_filename (filename);
 }
 
 
