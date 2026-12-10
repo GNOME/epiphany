@@ -484,6 +484,20 @@ sidecar_saved_cb (GObject      *source_object,
 }
 
 static void
+set_filter (EphyFiltersManager      *manager,
+            FilterInfo              *filter_info,
+            WebKitUserContentFilter *filter)
+{
+  g_assert (filter_info->index < manager->num_filters);
+
+  g_clear_pointer (&manager->filters[filter_info->index], webkit_user_content_filter_unref);
+  manager->filters[filter_info->index] = filter;
+
+  if (filter_info->is_hush)
+    manager->hush_filter = filter;
+}
+
+static void
 filter_saved_cb (WebKitUserContentFilterStore *store,
                  GAsyncResult                 *result,
                  FilterInfo                   *self)
@@ -502,9 +516,7 @@ filter_saved_cb (WebKitUserContentFilterStore *store,
                               self->manager->cancellable,
                               (GAsyncReadyCallback)sidecar_saved_cb,
                               self);
-    if (self->is_hush)
-      self->manager->hush_filter = filter;
-    self->manager->filters[self->index] = g_steal_pointer (&filter);
+    set_filter (self->manager, self, g_steal_pointer (&filter));
   } else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
     g_warning ("Filter %s <%s> cannot be compiled: %s.",
                filter_info_get_identifier (self), self->source_uri,
@@ -716,9 +728,7 @@ filter_load_cb (WebKitUserContentFilterStore *store,
          filter_info_get_identifier (self),
          (self->manager->update_time - self->last_update),
          self->manager->metered ? ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED : ADBLOCK_FILTER_UPDATE_FREQUENCY);
-    if (self->is_hush)
-      self->manager->hush_filter = filter;
-    self->manager->filters[self->index] = g_steal_pointer (&filter);
+    set_filter (self->manager, self, g_steal_pointer (&filter));
   } else if (g_error_matches (error,
                               WEBKIT_USER_CONTENT_FILTER_ERROR,
                               WEBKIT_USER_CONTENT_FILTER_ERROR_NOT_FOUND)) {
