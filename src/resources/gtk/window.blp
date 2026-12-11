@@ -28,8 +28,8 @@ menu overview_menu {
 }
 
 template $EphyWindow: Adw.ApplicationWindow {
-  width-request: 360;
-  height-request: 200;
+  default-width: 1024;
+  default-height: 768;
   notify::fullscreened => $notify_fullscreen_cb();
 
   Adw.Breakpoint {
