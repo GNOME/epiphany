@@ -1752,7 +1752,58 @@ extension_installed_cb (GObject      *source_object,
       adw_toast_set_priority (toast, ADW_TOAST_PRIORITY_HIGH);
       ephy_window_add_toast (window, toast);
     }
+    return;
   }
+
+  shell = ephy_shell_get_default ();
+  window = EPHY_WINDOW (gtk_application_get_active_window (GTK_APPLICATION (shell)));
+  if (window) {
+    g_autofree char *file_name = g_file_get_basename (extension_file);
+    g_autofree char *message = g_strdup_printf (_("Extension %s installed"), file_name);
+
+    ephy_window_add_toast (window, adw_toast_new (message));
+  }
+}
+
+static void
+xpi_install_response_cb (AdwAlertDialog *dialog,
+                         const char     *response,
+                         GFile          *xpi_file)
+{
+  if (g_strcmp0 (response, "install") != 0)
+    return;
+
+  ephy_web_extension_manager_install_async (ephy_web_extension_manager_get_default (),
+                                            xpi_file,
+                                            NULL,
+                                            extension_installed_cb,
+                                            g_object_ref (xpi_file));
+}
+
+static void
+ask_for_xpi_installation (EphyWindow *window,
+                          GFile      *xpi_file)
+{
+  g_autofree char *basename = g_file_get_basename (xpi_file);
+  AdwDialog *dialog;
+
+  dialog = adw_alert_dialog_new (_("Install WebExtension?"), NULL);
+  adw_alert_dialog_format_body (ADW_ALERT_DIALOG (dialog), _("Do you want to install `%s`?"), basename);
+  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
+                                  "cancel", _("Cancel"),
+                                  "install", _("Install"),
+                                  NULL);
+  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "install", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "install");
+  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
+
+  g_signal_connect_data (dialog, "response",
+                         G_CALLBACK (xpi_install_response_cb),
+                         g_object_ref (xpi_file),
+                         (GClosureNotify)g_object_unref,
+                         G_CONNECT_DEFAULT);
+
+  adw_dialog_present (dialog, GTK_WIDGET (window));
 }
 
 static gboolean
@@ -1800,11 +1851,15 @@ ephy_shell_open_uris_idle (OpenURIsData *data)
 
   if (url_is_xpi) {
     g_autoptr (GFile) xpi_file = g_file_new_for_uri (url);
-    ephy_web_extension_manager_install_async (ephy_web_extension_manager_get_default (),
-                                              xpi_file,
-                                              NULL,
-                                              extension_installed_cb,
-                                              g_steal_pointer (&xpi_file));
+
+    /* Don't leave a newly created window empty behind the dialog */
+    if (ephy_embed_container_get_n_children (EPHY_EMBED_CONTAINER (data->window)) == 0) {
+      embed = ephy_shell_new_tab_full (data->shell, NULL, NULL, data->window, NULL, data->flags);
+      ephy_web_view_load_new_tab_page (ephy_embed_get_web_view (embed));
+    }
+
+    gtk_window_present (GTK_WINDOW (data->window));
+    ask_for_xpi_installation (data->window, xpi_file);
   } else if (url && url[0] != '\0' && ephy_embed_utils_address_is_valid (url)) {
     ephy_web_view_load_url (ephy_embed_get_web_view (embed), url);
 
