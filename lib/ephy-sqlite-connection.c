@@ -145,30 +145,32 @@ ephy_sqlite_connection_open (EphySQLiteConnection  *self,
                        self->mode == EPHY_SQLITE_CONNECTION_MODE_MEMORY ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_MEMORY
                                                                         : SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
                        NULL) != SQLITE_OK) {
-    ephy_sqlite_connection_get_error (self, error);
-    ephy_sqlite_connection_close (self);
-    return FALSE;
+    goto err;
   }
 
   /* Create a local copy of current database for in memory usage */
   if (self->mode == EPHY_SQLITE_CONNECTION_MODE_MEMORY) {
     sqlite3 *init_db;
     int rc;
+    int ret;
 
     rc = sqlite3_open_v2 (self->database_path, &init_db, SQLITE_OPEN_READONLY, 0);
     if (rc == SQLITE_OK) {
       sqlite3_backup *backup;
 
       backup = sqlite3_backup_init (self->database, "main", init_db, "main");
-      rc = sqlite3_backup_step (backup, -1);
+      if (!backup)
+        goto err;
 
+      rc = sqlite3_backup_step (backup, -1);
       if (rc != SQLITE_DONE)
         g_warning ("Failed to copy history to in-memory database: %s", sqlite3_errstr (rc));
 
       sqlite3_backup_finish (backup);
     }
 
-    sqlite3_close (init_db);
+    ret = sqlite3_close (init_db);
+    g_assert (ret == SQLITE_OK);
   } else {
     ephy_sqlite_connection_execute (self, "PRAGMA main.journal_mode=WAL", error);
     ephy_sqlite_connection_execute (self, "PRAGMA main.synchronous=NORMAL", error);
@@ -176,13 +178,24 @@ ephy_sqlite_connection_open (EphySQLiteConnection  *self,
   }
 
   return TRUE;
+
+err:
+  ephy_sqlite_connection_get_error (self, error);
+  ephy_sqlite_connection_close (self);
+  return FALSE;
 }
 
 void
 ephy_sqlite_connection_close (EphySQLiteConnection *self)
 {
   g_clear_object (&self->connection_table_exists_statement);
-  g_clear_pointer (&self->database, sqlite3_close);
+
+  if (self->database) {
+    int ret = sqlite3_close (self->database);
+    /* There must be no remaining EphySQLiteStatements still alive! */
+    g_assert (ret == SQLITE_OK);
+    self->database = NULL;
+  }
 }
 
 void
