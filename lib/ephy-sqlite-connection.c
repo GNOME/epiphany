@@ -52,9 +52,10 @@ static void
 ephy_sqlite_connection_finalize (GObject *object)
 {
   EphySQLiteConnection *self = EPHY_SQLITE_CONNECTION (object);
-  g_clear_object (&self->connection_table_exists_statement);
+
   g_free (EPHY_SQLITE_CONNECTION (self)->database_path);
   ephy_sqlite_connection_close (EPHY_SQLITE_CONNECTION (self));
+
   G_OBJECT_CLASS (ephy_sqlite_connection_parent_class)->finalize (object);
 }
 
@@ -180,6 +181,7 @@ ephy_sqlite_connection_open (EphySQLiteConnection  *self,
 void
 ephy_sqlite_connection_close (EphySQLiteConnection *self)
 {
+  g_clear_object (&self->connection_table_exists_statement);
   g_clear_pointer (&self->database, sqlite3_close);
 }
 
