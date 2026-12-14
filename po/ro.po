@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany.HEAD.ro\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-11-23 16:42+0000\n"
-"PO-Revision-Date: 2026-11-25 21:49+0200\n"
+"POT-Creation-Date: 2026-12-13 22:07+0000\n"
+"PO-Revision-Date: 2026-12-14 11:33+0200\n"
 "Last-Translator: Antonio Marin <gnmer.6qxyg@slmail.me>\n"
 "Language-Team: Romanian <gnomero-list@lists.sourceforge.net>\n"
 "Language: ro\n"
@@ -1265,9 +1265,9 @@ msgid "Please enter PIN for %s, to authenticate at %s:%d."
 msgstr "Introdu PIN-ul pentru %s, pentru autentificarea la %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:331
-#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:780
-#: embed/ephy-web-view.c:1359 src/ephy-history-dialog.c:837
-#: src/ephy-passwords-view.c:180 src/ephy-shell.c:418 src/ephy-window.c:288
+#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:773
+#: embed/ephy-web-view.c:1387 src/ephy-history-dialog.c:837
+#: src/ephy-passwords-view.c:237 src/ephy-shell.c:418 src/ephy-window.c:288
 #: src/ephy-window.c:2392 src/preferences/autofill-view.c:365
 #: src/preferences/extension-view.c:115
 #: src/resources/gtk/bookmark-properties.blp:29
@@ -1326,47 +1326,47 @@ msgstr "Pentru sesiune"
 msgid "Permanently"
 msgstr "Definitiv"
 
-#: embed/ephy-download.c:728 src/preferences/prefs-general-page.c:590
+#: embed/ephy-download.c:721 src/preferences/prefs-general-page.c:590
 msgid "Select a Directory"
 msgstr "Alege un dosar"
 
-#: embed/ephy-download.c:736
+#: embed/ephy-download.c:729
 msgid "Select the Destination"
 msgstr "Alege destinația"
 
-#: embed/ephy-download.c:778
+#: embed/ephy-download.c:771
 msgid "Download Requested"
 msgstr "Descărcare cerută"
 
-#: embed/ephy-download.c:781
+#: embed/ephy-download.c:774
 msgid "_Download"
 msgstr "_Descarcă"
 
 #. Type
-#: embed/ephy-download.c:809
+#: embed/ephy-download.c:802
 #, c-format
 msgid "Type: %s (%s)"
 msgstr "Tip: %s (%s)"
 
 #. Source
-#: embed/ephy-download.c:815
+#: embed/ephy-download.c:808
 #, c-format
 msgid "Source: %s"
 msgstr "Sursa: %s"
 
 #. Question
-#: embed/ephy-download.c:821
+#: embed/ephy-download.c:814
 msgid "Where do you want to save the file?"
 msgstr "Unde se salvează fișierul?"
 
 #. Translators: a desktop notification when a download finishes.
-#: embed/ephy-download.c:981
+#: embed/ephy-download.c:974
 #, c-format
 msgid "Finished downloading %s"
 msgstr "S-a descărcat %s"
 
 #. Translators: the title of the notification.
-#: embed/ephy-download.c:983 src/ephy-window.c:4195
+#: embed/ephy-download.c:976 src/ephy-window.c:4195
 msgid "Download finished"
 msgstr "Descărcare terminată"
 
@@ -1405,7 +1405,7 @@ msgstr "Completează acest spațiu gol"
 msgid "Do Not Autofill"
 msgstr "Nu completa automat"
 
-#: embed/ephy-embed-shell.c:722
+#: embed/ephy-embed-shell.c:797
 #, c-format
 msgid "URI %s not authorized to access Epiphany resource %s"
 msgstr "URI-ul %s nu este autorizat pentru accesarea resursei Epiphany %s"
@@ -1807,58 +1807,58 @@ msgid "All supported types"
 msgstr "Toate tipurile acceptate"
 
 #. Translators: Message appears when insecure password form is focused.
-#: embed/ephy-web-view.c:604
+#: embed/ephy-web-view.c:632
 msgid "This form is not secure ‒ passwords will not be kept private"
 msgstr "Acest formular este nesigur ‒ parola nu va fi ținută privată"
 
-#: embed/ephy-web-view.c:605 embed/ephy-web-view.c:3651
+#: embed/ephy-web-view.c:633 embed/ephy-web-view.c:3713
 msgid "_Dismiss"
 msgstr "Î_nlătură"
 
-#: embed/ephy-web-view.c:781
+#: embed/ephy-web-view.c:809
 msgid "Web process crashed"
 msgstr "Procesul web s-a oprit"
 
-#: embed/ephy-web-view.c:784
+#: embed/ephy-web-view.c:812
 msgid "Web process terminated due to exceeding memory limit"
 msgstr "Procesul web a fost terminat din cauza depășirii limitei de memorie"
 
-#: embed/ephy-web-view.c:787
+#: embed/ephy-web-view.c:815
 msgid "Web process terminated by API request"
 msgstr "Proces web terminat prin cerere API"
 
-#: embed/ephy-web-view.c:836
+#: embed/ephy-web-view.c:864
 msgid "Page Unresponsive"
 msgstr "Pagina nu răspunde"
 
-#: embed/ephy-web-view.c:839
+#: embed/ephy-web-view.c:867
 #, c-format
 msgid "The current page “%s” is not responding"
 msgstr "Pagina actuală „%s” nu răspunde"
 
-#: embed/ephy-web-view.c:843
+#: embed/ephy-web-view.c:871
 msgid "_Wait"
 msgstr "_Așteaptă"
 
-#: embed/ephy-web-view.c:844
+#: embed/ephy-web-view.c:872
 msgid "Force _Stop"
 msgstr "_Oprire forțată"
 
 #. translators: %s here is the address of the web page
-#: embed/ephy-web-view.c:1113
+#: embed/ephy-web-view.c:1141
 #, c-format
 msgid "Loading “%s”…"
 msgstr "Se încarcă „%s”…"
 
-#: embed/ephy-web-view.c:1115 embed/ephy-web-view.c:1121
+#: embed/ephy-web-view.c:1143 embed/ephy-web-view.c:1149
 msgid "Loading…"
 msgstr "Se încarcă…"
 
-#: embed/ephy-web-view.c:1352
+#: embed/ephy-web-view.c:1380
 msgid "Delete Web App?"
 msgstr "Se șterge aplicația web?"
 
-#: embed/ephy-web-view.c:1355
+#: embed/ephy-web-view.c:1383
 #, c-format
 msgid ""
 "“%s” will be removed. You will have to re-install the website as an app from "
@@ -1867,13 +1867,13 @@ msgstr ""
 "„%s” va fi eliminată. Pentru a-l utiliza din nou, situl web va trebui "
 "reinstalat ca aplicație."
 
-#: embed/ephy-web-view.c:1360 src/ephy-passwords-view.c:181
+#: embed/ephy-web-view.c:1388 src/ephy-passwords-view.c:238
 #: src/preferences/autofill-view.c:366 src/resources/gtk/history-dialog.blp:145
 msgid "_Delete"
 msgstr "Șt_erge"
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1822
+#: embed/ephy-web-view.c:1850
 msgid ""
 "This website presented identification that belongs to a different website."
 msgstr ""
@@ -1881,7 +1881,7 @@ msgstr ""
 "web."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1827
+#: embed/ephy-web-view.c:1855
 msgid ""
 "This website’s identification is too old to trust. Check the date on your "
 "computer’s calendar."
@@ -1890,20 +1890,20 @@ msgstr ""
 "data în calendarul calculatorului."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1832
+#: embed/ephy-web-view.c:1860
 msgid "This website’s identification was not issued by a trusted organization."
 msgstr ""
 "Identificarea sitului web nu a fost emisă de o organizație de încredere."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1837
+#: embed/ephy-web-view.c:1865
 msgid ""
 "This website’s identification could not be processed. It may be corrupted."
 msgstr ""
 "Identificarea sitului web nu a putut fi procesată. Poate fi deteriorată."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1842
+#: embed/ephy-web-view.c:1870
 msgid ""
 "This website’s identification has been revoked by the trusted organization "
 "that issued it."
@@ -1912,7 +1912,7 @@ msgstr ""
 "emis-o."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1847
+#: embed/ephy-web-view.c:1875
 msgid ""
 "This website’s identification cannot be trusted because it uses very weak "
 "encryption."
@@ -1921,7 +1921,7 @@ msgstr ""
 "cifrare foarte slabă."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1852
+#: embed/ephy-web-view.c:1880
 msgid ""
 "This website’s identification is only valid for future dates. Check the date "
 "on your computer’s calendar."
@@ -1931,24 +1931,24 @@ msgstr ""
 
 #. Page title when a site cannot be loaded due to a network error.
 #. Page title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1918 embed/ephy-web-view.c:1975
+#: embed/ephy-web-view.c:1946 embed/ephy-web-view.c:2003
 #, c-format
 msgid "Problem Loading Page"
 msgstr "Problemă la încărcarea paginii"
 
 #. Message title when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1921
+#: embed/ephy-web-view.c:1949
 msgid "Unable to display this website"
 msgstr "Nu s-a putut afișa acest sit web"
 
 #. Error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1926
+#: embed/ephy-web-view.c:1954
 #, c-format
 msgid "The site at %s seems to be unavailable."
 msgstr "Situl de la %s nu pare a fi disponibil."
 
 #. Further error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1930
+#: embed/ephy-web-view.c:1958
 msgid ""
 "It may be temporarily inaccessible or moved to a new address. You may wish "
 "to verify that your internet connection is working correctly."
@@ -1957,7 +1957,7 @@ msgstr ""
 "verificat dacă conexiunea la internet funcționează corespunzător."
 
 #. Technical details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1941
+#: embed/ephy-web-view.c:1969
 #, c-format
 msgid "The precise error was: %s"
 msgstr "Eroarea precisă a fost: %s"
@@ -1967,33 +1967,33 @@ msgstr "Eroarea precisă a fost: %s"
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
 #. Translators: tooltip for the refresh button
-#: embed/ephy-web-view.c:1946 embed/ephy-web-view.c:1999
-#: embed/ephy-web-view.c:2035 embed/ephy-web-view.c:2071
+#: embed/ephy-web-view.c:1974 embed/ephy-web-view.c:2027
+#: embed/ephy-web-view.c:2063 embed/ephy-web-view.c:2099
 #: src/ephy-action-bar-start.c:37 src/ephy-location-entry.c:1602
 msgid "Reload"
 msgstr "Reîncarcă"
 
 #. Mnemonic for the Reload button on browser error pages.
-#: embed/ephy-web-view.c:1950 embed/ephy-web-view.c:2003
-#: embed/ephy-web-view.c:2039 embed/ephy-web-view.c:2075
+#: embed/ephy-web-view.c:1978 embed/ephy-web-view.c:2031
+#: embed/ephy-web-view.c:2067 embed/ephy-web-view.c:2103
 msgctxt "reload-access-key"
 msgid "R"
 msgstr "R"
 
 #. Message title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1978
+#: embed/ephy-web-view.c:2006
 msgid "Oops! There may be a problem"
 msgstr "Oh, nu! A apărut o problemă"
 
 #. Error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1983
+#: embed/ephy-web-view.c:2011
 #, c-format
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr ""
 "Este posibil ca pagina %s să fi cauzat închiderea neașteptată a aplicației."
 
 #. Further error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1990
+#: embed/ephy-web-view.c:2018
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
 msgstr ""
@@ -2001,18 +2001,18 @@ msgstr ""
 "programează %s."
 
 #. Page title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2024
+#: embed/ephy-web-view.c:2052
 #, c-format
 msgid "Problem Displaying Page"
 msgstr "Problemă la afișarea paginii"
 
 #. Message title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2027
+#: embed/ephy-web-view.c:2055
 msgid "Oops!"
 msgstr "Eroare!"
 
 #. Error details when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2030
+#: embed/ephy-web-view.c:2058
 msgid ""
 "Something went wrong while displaying this page. Please reload or visit a "
 "different page to continue."
@@ -2021,18 +2021,18 @@ msgstr ""
 "accesează altă pagină pentru a continua."
 
 #. Page title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2060
+#: embed/ephy-web-view.c:2088
 #, c-format
 msgid "Unresponsive Page"
 msgstr "Pagină care nu răspunde"
 
 #. Message title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2063
+#: embed/ephy-web-view.c:2091
 msgid "Uh-oh!"
 msgstr "Probleme!"
 
 #. Error details when web content has become unresponsive.
-#: embed/ephy-web-view.c:2066
+#: embed/ephy-web-view.c:2094
 msgid ""
 "This page has been unresponsive for too long. Please reload or visit a "
 "different page to continue."
@@ -2041,18 +2041,18 @@ msgstr ""
 "pagină pentru a continua."
 
 #. Page title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2102
+#: embed/ephy-web-view.c:2130
 #, c-format
 msgid "Security Violation"
 msgstr "Încălcare a securității"
 
 #. Message title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2105
+#: embed/ephy-web-view.c:2133
 msgid "This Connection is Not Secure"
 msgstr "Această conexiune nu este sigură"
 
 #. Error details when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2110
+#: embed/ephy-web-view.c:2138
 #, c-format
 msgid ""
 "This does not look like the real %s. Attackers might be trying to steal or "
@@ -2063,41 +2063,41 @@ msgstr ""
 
 #. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
-#: embed/ephy-web-view.c:2120 embed/ephy-web-view.c:2170
+#: embed/ephy-web-view.c:2148 embed/ephy-web-view.c:2198
 msgid "Go Back"
 msgstr "Înapoi"
 
 #. Mnemonic for the Go Back button on the invalid TLS certificate error page.
 #. Mnemonic for the Go Back button on the no such file error page.
-#: embed/ephy-web-view.c:2123 embed/ephy-web-view.c:2173
+#: embed/ephy-web-view.c:2151 embed/ephy-web-view.c:2201
 msgctxt "back-access-key"
 msgid "B"
 msgstr "B"
 
 #. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
-#: embed/ephy-web-view.c:2126
+#: embed/ephy-web-view.c:2154
 msgid "Accept Risk and Proceed"
 msgstr "Acceptă riscul și continuă"
 
 #. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
-#: embed/ephy-web-view.c:2130
+#: embed/ephy-web-view.c:2158
 msgctxt "proceed-anyway-access-key"
 msgid "P"
 msgstr "P"
 
 #. Page title on no such file error page
 #. Message title on the no such file error page.
-#: embed/ephy-web-view.c:2153 embed/ephy-web-view.c:2156
+#: embed/ephy-web-view.c:2181 embed/ephy-web-view.c:2184
 #, c-format
 msgid "File not found"
 msgstr "Nu s-a găsit fișierul"
 
-#: embed/ephy-web-view.c:2161
+#: embed/ephy-web-view.c:2189
 #, c-format
 msgid "%s could not be found."
 msgstr "%s nu s-a găsit."
 
-#: embed/ephy-web-view.c:2163
+#: embed/ephy-web-view.c:2191
 #, c-format
 msgid ""
 "Please check the file name for capitalization or other typing errors. Also "
@@ -2106,21 +2106,13 @@ msgstr ""
 "Trebuie verificat dacă numele fișierului conține erori de majuscule sau alte "
 "greșeli de tastare și dacă fișierul a fost mutat, redenumit sau șters."
 
-#: embed/ephy-web-view.c:2224
+#: embed/ephy-web-view.c:2252
 msgid "None specified"
 msgstr "Nespecificat"
 
-#: embed/ephy-web-view.c:2338
+#: embed/ephy-web-view.c:2366
 msgid "Technical information"
 msgstr "Informații tehnice"
-
-#: embed/web-process-extension/resources/js/ephy.js:182
-msgid "Use and Save Suggested Password"
-msgstr "Folosește și salvează parola propusă"
-
-#: embed/web-process-extension/resources/js/ephy.js:196
-msgid "Generate new password"
-msgstr "Generează parola nouă"
 
 #: lib/contrib/gnome-languages.c:719
 msgid "Unspecified"
@@ -2175,6 +2167,10 @@ msgstr "Eroare la eliminarea fișierului %s: %s"
 #, c-format
 msgid "Error removing directory %s: %s"
 msgstr "Eroare la eliminarea dosarului %s: %s"
+
+#: lib/ephy-file-helpers.c:764
+msgid "Unnamed Download"
+msgstr "Descărcare fără nume"
 
 #: lib/ephy-opensearch-engine.c:99 lib/ephy-opensearch-engine.c:118
 #, c-format
@@ -2403,17 +2399,21 @@ msgstr "Eroare la citirea fișierului CSV"
 #. Translators: The first %s is the username and the second one is the
 #. * security origin where this is happening. Example: gnome@gmail.com and
 #. * https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:501
+#: lib/sync/ephy-password-manager.c:515
 #, c-format
 msgid "Password for %s in a form in %s"
 msgstr "Parola pentru %s într-un formular în %s"
 
 #. Translators: The %s is the security origin where this is happening.
 #. * Example: https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:505
+#: lib/sync/ephy-password-manager.c:519
 #, c-format
 msgid "Password in a form in %s"
 msgstr "Parola într-un formular în %s"
+
+#: lib/sync/ephy-password-manager.c:981
+msgid "Password record not found"
+msgstr "Parola nu a fost găsită"
 
 #: lib/sync/ephy-sync-service.c:807 lib/sync/ephy-sync-service.c:813
 msgid "Response body is empty, do you need to install glib-networking?"
@@ -2830,36 +2830,36 @@ msgstr "URL …"
 msgid "Web options"
 msgstr "Opțiuni Web"
 
-#: src/ephy-passwords-view.c:124
+#: src/ephy-passwords-view.c:144
 msgid "Password copied"
 msgstr "Parolă copiată"
 
-#: src/ephy-passwords-view.c:176
+#: src/ephy-passwords-view.c:233
 msgid "Delete All Passwords?"
 msgstr "Se elimină toate parolele?"
 
-#: src/ephy-passwords-view.c:177
+#: src/ephy-passwords-view.c:234
 msgid "This will clear all locally stored passwords, and can not be undone."
 msgstr ""
 "Aceasta va șterge toate parolele stocate local, și nu poate fi anulată."
 
-#: src/ephy-passwords-view.c:259
+#: src/ephy-passwords-view.c:344
 msgid "Copy password"
 msgstr "Copiază parola"
 
-#: src/ephy-passwords-view.c:266 src/ephy-window.c:4299
+#: src/ephy-passwords-view.c:351 src/ephy-window.c:4299
 msgid "Username"
 msgstr "Nume de utilizator"
 
-#: src/ephy-passwords-view.c:277
+#: src/ephy-passwords-view.c:362
 msgid "Copy username"
 msgstr "Copiază numele de utilizator"
 
-#: src/ephy-passwords-view.c:284 src/ephy-window.c:4306
+#: src/ephy-passwords-view.c:369 src/ephy-window.c:4306
 msgid "Password"
 msgstr "Parola"
 
-#: src/ephy-passwords-view.c:297
+#: src/ephy-passwords-view.c:382
 msgid "Remove Password"
 msgstr "Elimină parola"
 
@@ -2985,6 +2985,28 @@ msgstr "Autentificare"
 msgid "Failed to load extension %s: %s"
 msgstr "Nu s-a putut încărca extensia %s: %s"
 
+#: src/ephy-shell.c:1762
+#, c-format
+msgid "Extension %s installed"
+msgstr "Extensia %s a fost instalată"
+
+#: src/ephy-shell.c:1790 src/preferences/prefs-extensions-page.c:128
+msgid "Install WebExtension?"
+msgstr "Se instalează WebExtension?"
+
+#: src/ephy-shell.c:1791 src/preferences/prefs-extensions-page.c:130
+#, c-format
+msgid "Do you want to install `%s`?"
+msgstr "Se instalează „%s”?"
+
+#: src/ephy-shell.c:1793 src/preferences/prefs-extensions-page.c:132
+msgid "Cancel"
+msgstr "Anulează"
+
+#: src/ephy-shell.c:1794 src/preferences/prefs-extensions-page.c:133
+msgid "Install"
+msgstr "Instalează"
+
 #: src/ephy-site-menu-button.c:276 src/resources/gtk/site-menu-button.blp:40
 msgid "Edit _Bookmark…"
 msgstr "Modifică _preferata…"
@@ -3003,16 +3025,16 @@ msgstr "Nu s-au putut încărca sugestiile motorului de căutare: %s"
 msgid "Open a new tab"
 msgstr "Deschide o filă nouă"
 
-#: src/ephy-window.c:369 src/ephy-window.c:3533 src/ephy-window.c:5144
+#: src/ephy-window.c:369 src/ephy-window.c:3533 src/ephy-window.c:5142
 msgid "Leave Website?"
 msgstr "Se părăsește situl?"
 
-#: src/ephy-window.c:370 src/ephy-window.c:3534 src/ephy-window.c:5145
+#: src/ephy-window.c:370 src/ephy-window.c:3534 src/ephy-window.c:5143
 #: src/window-commands.c:1395
 msgid "A form was modified and has not been submitted"
 msgstr "Un formular a fost modificat și nu a fost trimis"
 
-#: src/ephy-window.c:371 src/ephy-window.c:3535 src/ephy-window.c:5146
+#: src/ephy-window.c:371 src/ephy-window.c:3535 src/ephy-window.c:5144
 #: src/window-commands.c:1399
 msgid "_Discard Form"
 msgstr "I_gnoră formularul"
@@ -3399,28 +3421,28 @@ msgctxt "shortcuts dialog"
 msgid "Install Site as Web App"
 msgstr "Instalează ca aplicație web"
 
-#: src/ephy-window.c:4934
+#: src/ephy-window.c:4932
 msgid "Page URL copied"
 msgstr "URL-ul a fost copiat"
 
-#: src/ephy-window.c:5259
+#: src/ephy-window.c:5257
 msgid "Close Multiple Tabs?"
 msgstr "Se închid mai multe file?"
 
-#: src/ephy-window.c:5260
+#: src/ephy-window.c:5258
 msgid "If this window is closed, all open tabs will be lost"
 msgstr ""
 "Dacă se închide această fereastră, toate filele deschise vor fi pierdute"
 
-#: src/ephy-window.c:5261
+#: src/ephy-window.c:5259
 msgid "C_lose Tabs"
 msgstr "Î_nchide filele"
 
-#: src/ephy-window.c:5384
+#: src/ephy-window.c:5382
 msgid "New tab opened"
 msgstr "Filă nouă deschisă"
 
-#: src/ephy-window.c:5388
+#: src/ephy-window.c:5386
 msgid "Switch"
 msgstr "Schimbă"
 
@@ -3521,23 +3543,6 @@ msgstr "Întunecos"
 #, c-format
 msgid "Failed to load extension: %s"
 msgstr "Nu s-a putut încărca extensia: %s"
-
-#: src/preferences/prefs-extensions-page.c:128
-msgid "Install WebExtension?"
-msgstr "Se instalează WebExtension?"
-
-#: src/preferences/prefs-extensions-page.c:130
-#, c-format
-msgid "Do you want to install `%s`?"
-msgstr "Se instalează „%s”?"
-
-#: src/preferences/prefs-extensions-page.c:132
-msgid "Cancel"
-msgstr "Anulează"
-
-#: src/preferences/prefs-extensions-page.c:133
-msgid "Install"
-msgstr "Instalează"
 
 #. Translators: this is the title of a file chooser dialog.
 #: src/preferences/prefs-extensions-page.c:174
@@ -3698,7 +3703,7 @@ msgstr "Completează automat datele"
 
 #: src/resources/gtk/autofill-view.blp:13
 #: src/resources/gtk/downloads-popover.blp:23
-#: src/resources/gtk/passwords-view.blp:55
+#: src/resources/gtk/passwords-view.blp:112
 msgid "_Clear All"
 msgstr "Șt_erge tot"
 
@@ -4141,6 +4146,22 @@ msgstr "Dezi_nstalează aplicația web"
 msgid "_Quit"
 msgstr "În_chide"
 
+#: src/resources/gtk/password-popover.blp:22
+msgid "Saved Passwords"
+msgstr "Parole salvate"
+
+#: src/resources/gtk/password-popover.blp:56
+msgid "Manage Passwords…"
+msgstr "Gestionare parole…"
+
+#: src/resources/gtk/password-popover.blp:95
+msgid "Use and Save Suggested Password"
+msgstr "Folosește și salvează parola propusă"
+
+#: src/resources/gtk/password-popover.blp:119
+msgid "Generate new password"
+msgstr "Generează parola nouă"
+
 #: src/resources/gtk/passwords-view.blp:7
 #: src/resources/gtk/prefs-privacy-page.blp:52
 msgid "Passwords"
@@ -4156,25 +4177,33 @@ msgstr "Nicio parolă"
 
 #: src/resources/gtk/passwords-view.blp:12
 msgid "Saved passwords will be listed here"
-msgstr "Parolele salvate vor fi listate aici"
+msgstr "Aici vor apărea parolele salvate"
 
-#: src/resources/gtk/passwords-view.blp:57
+#: src/resources/gtk/passwords-view.blp:50
+msgid "Current Website"
+msgstr "Situl web actual"
+
+#: src/resources/gtk/passwords-view.blp:80
+msgid "Other Passwords"
+msgstr "Alte parole"
+
+#: src/resources/gtk/passwords-view.blp:114
 msgid "Remove All Passwords"
 msgstr "Elimină toate parolele"
 
-#: src/resources/gtk/passwords-view.blp:70
+#: src/resources/gtk/passwords-view.blp:127
 msgid "_Copy Password"
 msgstr "_Copiază parola"
 
-#: src/resources/gtk/passwords-view.blp:75
+#: src/resources/gtk/passwords-view.blp:132
 msgid "C_opy Username"
 msgstr "C_opiză numele de utilizator"
 
-#: src/resources/gtk/passwords-view.blp:84
+#: src/resources/gtk/passwords-view.blp:141
 msgid "_Import…"
 msgstr "_Importă…"
 
-#: src/resources/gtk/passwords-view.blp:89
+#: src/resources/gtk/passwords-view.blp:146
 msgid "_Export…"
 msgstr "_Exportă…"
 
