@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-12-07 16:15+0000\n"
-"PO-Revision-Date: 2026-12-07 21:30+0100\n"
+"POT-Creation-Date: 2026-12-13 22:07+0000\n"
+"PO-Revision-Date: 2026-12-14 11:15+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -1160,14 +1160,14 @@ msgid "Please enter PIN for %s, to authenticate at %s:%d."
 msgstr "Vpisati je treba kodo PIN za %s, za overitev dostopa do %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:331
-#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:779
+#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:773
 #: embed/ephy-web-view.c:1387 src/ephy-history-dialog.c:837 src/ephy-passwords-view.c:237
 #: src/ephy-shell.c:418 src/ephy-window.c:288 src/ephy-window.c:2392
 #: src/preferences/autofill-view.c:365 src/preferences/extension-view.c:115
 #: src/resources/gtk/bookmark-properties.blp:29 src/resources/gtk/history-dialog.blp:55
 #: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:364
 #: src/window-commands.c:569 src/window-commands.c:935 src/window-commands.c:1398
-#: src/window-commands.c:2106 src/window-commands.c:3221
+#: src/window-commands.c:2106 src/window-commands.c:3222
 msgid "_Cancel"
 msgstr "_Prekliči"
 
@@ -1216,55 +1216,50 @@ msgstr "Za sejo"
 msgid "Permanently"
 msgstr "Trajno"
 
-#. TRANSLATORS: Your translation must contain the "XXXXXX" template.
-#: embed/ephy-download.c:233
-msgid "Unnamed Download XXXXXX"
-msgstr "Neimenovan prenos XXXXXX"
-
-#: embed/ephy-download.c:727 src/preferences/prefs-general-page.c:590
+#: embed/ephy-download.c:721 src/preferences/prefs-general-page.c:590
 msgid "Select a Directory"
 msgstr "Izbor mape"
 
-#: embed/ephy-download.c:735
+#: embed/ephy-download.c:729
 msgid "Select the Destination"
 msgstr "Izbor ciljnega mesta"
 
 # G:6 K:0 O:0
-#: embed/ephy-download.c:777
+#: embed/ephy-download.c:771
 msgid "Download Requested"
 msgstr "Zahtevan je prejem datoteke"
 
 # G:6 K:0 O:0
-#: embed/ephy-download.c:780
+#: embed/ephy-download.c:774
 msgid "_Download"
 msgstr "_Prejmi"
 
 #. Type
-#: embed/ephy-download.c:808
+#: embed/ephy-download.c:802
 #, c-format
 msgid "Type: %s (%s)"
 msgstr "Vrsta: %s (%s)"
 
 #. Source
-#: embed/ephy-download.c:814
+#: embed/ephy-download.c:808
 #, c-format
 msgid "Source: %s"
 msgstr "Vir: %s"
 
 #. Question
-#: embed/ephy-download.c:820
+#: embed/ephy-download.c:814
 msgid "Where do you want to save the file?"
 msgstr "Kam želite shraniti datoteko?"
 
 #. Translators: a desktop notification when a download finishes.
-#: embed/ephy-download.c:980
+#: embed/ephy-download.c:974
 #, c-format
 msgid "Finished downloading %s"
 msgstr "Prejemanje %s je končano."
 
 # G:6 K:0 O:0
 #. Translators: the title of the notification.
-#: embed/ephy-download.c:982 src/ephy-window.c:4195
+#: embed/ephy-download.c:976 src/ephy-window.c:4195
 msgid "Download finished"
 msgstr "Prejem je končan"
 
@@ -2130,6 +2125,10 @@ msgstr "Napaka pri odstranjevanju datoteke %s: %s"
 msgid "Error removing directory %s: %s"
 msgstr "Napaka pri odstranjevanju mape %s: %s"
 
+#: lib/ephy-file-helpers.c:764
+msgid "Unnamed Download"
+msgstr "Neimenovan prenos"
+
 #: lib/ephy-opensearch-engine.c:99 lib/ephy-opensearch-engine.c:118
 #, c-format
 msgid "The %s search engine template URL can't be valid."
@@ -2931,6 +2930,28 @@ msgstr "Prijava"
 msgid "Failed to load extension %s: %s"
 msgstr "Nalaganje razširitve %s ni uspelo: %s"
 
+#: src/ephy-shell.c:1762
+#, c-format
+msgid "Extension %s installed"
+msgstr "Razširitev %s je nameščena"
+
+#: src/ephy-shell.c:1790 src/preferences/prefs-extensions-page.c:128
+msgid "Install WebExtension?"
+msgstr "Želite namestiti WebExtension?"
+
+#: src/ephy-shell.c:1791 src/preferences/prefs-extensions-page.c:130
+#, c-format
+msgid "Do you want to install `%s`?"
+msgstr "Ali želite namestiti »%s«?"
+
+#: src/ephy-shell.c:1793 src/preferences/prefs-extensions-page.c:132
+msgid "Cancel"
+msgstr "Prekliči"
+
+#: src/ephy-shell.c:1794 src/preferences/prefs-extensions-page.c:133
+msgid "Install"
+msgstr "Namesti"
+
 # G:1 K:0 O:0
 #: src/ephy-site-menu-button.c:276 src/resources/gtk/site-menu-button.blp:40
 msgid "Edit _Bookmark…"
@@ -2950,16 +2971,16 @@ msgstr "Predlogov iskalnikov ni mogoče naložiti: %s"
 msgid "Open a new tab"
 msgstr "Odpri nov zavihek"
 
-#: src/ephy-window.c:369 src/ephy-window.c:3533 src/ephy-window.c:5144
+#: src/ephy-window.c:369 src/ephy-window.c:3533 src/ephy-window.c:5142
 msgid "Leave Website?"
 msgstr "Ali želite zapustiti so spletišče?"
 
-#: src/ephy-window.c:370 src/ephy-window.c:3534 src/ephy-window.c:5145
+#: src/ephy-window.c:370 src/ephy-window.c:3534 src/ephy-window.c:5143
 #: src/window-commands.c:1395
 msgid "A form was modified and has not been submitted"
 msgstr "Podatki obrazca so spremenjeni in niso bili poslani."
 
-#: src/ephy-window.c:371 src/ephy-window.c:3535 src/ephy-window.c:5146
+#: src/ephy-window.c:371 src/ephy-window.c:3535 src/ephy-window.c:5144
 #: src/window-commands.c:1399
 msgid "_Discard Form"
 msgstr "_Zavrzi obrazec"
@@ -3365,28 +3386,28 @@ msgctxt "shortcuts dialog"
 msgid "Install Site as Web App"
 msgstr "Namesti kot spletni program"
 
-#: src/ephy-window.c:4934
+#: src/ephy-window.c:4932
 msgid "Page URL copied"
 msgstr "Naslov URL strani je kopiran"
 
-#: src/ephy-window.c:5259
+#: src/ephy-window.c:5257
 msgid "Close Multiple Tabs?"
 msgstr "Ali res želite zapreti več zavihkov?"
 
-#: src/ephy-window.c:5260
+#: src/ephy-window.c:5258
 msgid "If this window is closed, all open tabs will be lost"
 msgstr "Če okno zaprete, bodo izgubljeni vsi odprti zavihki."
 
-#: src/ephy-window.c:5261
+#: src/ephy-window.c:5259
 msgid "C_lose Tabs"
 msgstr "Zapri _zavihke"
 
 # G:1 K:0 O:0
-#: src/ephy-window.c:5384
+#: src/ephy-window.c:5382
 msgid "New tab opened"
 msgstr "Odprt je nov zavihek"
 
-#: src/ephy-window.c:5388
+#: src/ephy-window.c:5386
 msgid "Switch"
 msgstr "Preklopi"
 
@@ -3487,23 +3508,6 @@ msgstr "Temna"
 #, c-format
 msgid "Failed to load extension: %s"
 msgstr "Nalaganje razširitve ni uspelo: %s"
-
-#: src/preferences/prefs-extensions-page.c:128
-msgid "Install WebExtension?"
-msgstr "Želite namestiti WebExtension?"
-
-#: src/preferences/prefs-extensions-page.c:130
-#, c-format
-msgid "Do you want to install `%s`?"
-msgstr "Ali želite namestiti »%s«?"
-
-#: src/preferences/prefs-extensions-page.c:132
-msgid "Cancel"
-msgstr "Prekliči"
-
-#: src/preferences/prefs-extensions-page.c:133
-msgid "Install"
-msgstr "Namesti"
 
 #. Translators: this is the title of a file chooser dialog.
 #: src/preferences/prefs-extensions-page.c:174
@@ -5153,31 +5157,31 @@ msgstr "MHTML"
 msgid "PNG"
 msgstr "PNG"
 
-#: src/window-commands.c:2632
+#: src/window-commands.c:2633
 msgid "Item removed from overview"
 msgstr "Element odstranjen iz pregleda"
 
 # G:5 K:1 O:2
-#: src/window-commands.c:2634
+#: src/window-commands.c:2635
 msgid "Undo"
 msgstr "Razveljavi"
 
 # G:1 K:2 O:0
-#: src/window-commands.c:2953
+#: src/window-commands.c:2954
 #, c-format
 msgid "Search engine “%s” added"
 msgstr "Dodan spletni iskalnik »%s«"
 
-#: src/window-commands.c:2979
+#: src/window-commands.c:2980
 msgid "Show"
 msgstr "Pokaži"
 
 # G:1 K:0 O:0
-#: src/window-commands.c:3216
+#: src/window-commands.c:3217
 msgid "Enable Caret Browsing Mode?"
 msgstr "Ali naj se omogoči kazalni način brskanja?"
 
-#: src/window-commands.c:3217
+#: src/window-commands.c:3218
 msgid ""
 "Pressing F7 turns caret browsing on or off. This feature places a moveable cursor in "
 "web pages, allowing you to move around with your keyboard. Do you want to enable caret "
@@ -5187,6 +5191,6 @@ msgstr ""
 "možnost omogoči premakljivo kazalko na spletnih straneh, s katero se je mogoče "
 "premikati po strani s pomočjo tipkovnice. Ali želite omogočiti kazalni način brskanja?"
 
-#: src/window-commands.c:3222
+#: src/window-commands.c:3223
 msgid "_Enable"
 msgstr "_Omogoči"
