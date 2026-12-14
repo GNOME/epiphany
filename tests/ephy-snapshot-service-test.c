@@ -30,6 +30,7 @@
 #include "ephy-snapshot-service.h"
 #include "ephy-test-utils.h"
 
+static WebKitNetworkSession *network_session;
 static char *base_uri;
 
 typedef struct {
@@ -79,7 +80,9 @@ on_snapshot_path_ready (GObject      *source,
 static WebKitWebView *
 create_web_view (void)
 {
-  return WEBKIT_WEB_VIEW (g_object_ref_sink (G_OBJECT (webkit_web_view_new ())));
+  return WEBKIT_WEB_VIEW (g_object_ref_sink (g_object_new (WEBKIT_TYPE_WEB_VIEW,
+                                                           "network-session", network_session,
+                                                           NULL)));
 }
 
 static void
@@ -330,6 +333,8 @@ main (int   argc,
   base_uri = g_uri_to_string ((GUri *)uris->data);
   g_slist_free_full (uris, (GDestroyNotify)g_uri_unref);
 
+  network_session = webkit_network_session_new (ephy_profile_dir (), ephy_cache_dir ());
+
   g_test_add_func ("/lib/ephy-snapshot-service/test_snapshot",
                    test_snapshot);
   g_test_add_func ("/lib/ephy-snapshot-service/test_cached_snapshot",
@@ -346,6 +351,7 @@ main (int   argc,
   ret = g_test_run ();
 
   soup_server_disconnect (server);
+  g_object_unref (network_session);
   g_free (base_uri);
   ephy_file_helpers_shutdown ();
 
