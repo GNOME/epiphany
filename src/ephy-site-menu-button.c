@@ -153,8 +153,7 @@ ephy_site_menu_button_dispose (GObject *object)
 
   g_clear_handle_id (&self->timeout_id, g_source_remove);
 
-  g_array_free (self->queued_states, TRUE);
-  self->queued_states = NULL;
+  g_clear_pointer (&self->queued_states, g_array_unref);
 
   gtk_widget_unparent (self->popover_menu);
 
@@ -203,6 +202,8 @@ ephy_site_menu_button_init (EphySiteMenuButton *self)
 
   gtk_widget_init_template (GTK_WIDGET (self));
 
+  self->queued_states = g_array_new (FALSE, FALSE, sizeof (int));
+
   g_menu_append_section (self->menu_model, NULL, self->items_section);
 
   gtk_widget_set_parent (self->popover_menu, GTK_WIDGET (self));
@@ -223,8 +224,6 @@ ephy_site_menu_button_init (EphySiteMenuButton *self)
   g_signal_connect_object (manager, "bookmark-removed",
                            G_CALLBACK (on_bookmark_removed), self,
                            G_CONNECT_SWAPPED);
-
-  self->queued_states = g_array_new (FALSE, FALSE, sizeof (int));
 }
 
 void
