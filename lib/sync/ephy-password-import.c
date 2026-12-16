@@ -283,67 +283,146 @@ ephy_password_import_from_chrome_finish (GObject       *object,
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
+typedef enum {
+  FIELD_START,
+  UNQUOTED,
+  QUOTED,
+  AFTER_QUOTE
+} CsvState;
+
 char **
-parse_csv_row (char *row_string)
+parse_csv_row (const char *row_string)
 {
-  g_autoptr (GString) token = NULL;
-  GPtrArray *fields = NULL;
-  gboolean quotes_opened = FALSE;
-  gboolean quotes_closed = FALSE;
+  g_autoptr (GString) token = g_string_new ("");
+  GPtrArray *fields = g_ptr_array_new_with_free_func (g_free);
+  CsvState state = FIELD_START;
 
-  fields = g_ptr_array_new ();
-  token = g_string_new ("");
+  for (gsize j = 0; ; j++) {
+    char c = row_string[j];
 
-  for (guint j = 0; row_string[j] != '\0'; j++) {
-    if (row_string[j] == ',' && (!quotes_opened || (quotes_opened && quotes_closed))) {
-      g_ptr_array_add (fields, g_strdup (token->str));
-      g_string_truncate (token, 0);
-      quotes_opened = FALSE;
-      quotes_closed = FALSE;
-    } else {
-      if (row_string[j] == '\"') {
-        if (!quotes_opened) {
-          quotes_opened = TRUE;
-          quotes_closed = FALSE;
-        } else {
-          quotes_closed = !quotes_closed;
-          if (!quotes_closed)
-            g_string_append_c (token, row_string[j]);
-        }
-      } else if (row_string[j] != ' ' || (row_string[j] == ' ' && quotes_opened && !quotes_closed)) {
-        g_string_append_c (token, row_string[j]);
+    if (c == '\0') {
+      if (state == QUOTED) {
+        g_warning ("Dropping unterminated quoted CSV field");
+        break;
       }
+
+      g_ptr_array_add (fields, g_string_free_and_steal (token));
+      token = NULL;
+      break;
+    }
+
+    switch (state) {
+      case FIELD_START:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_strdup (""));
+        } else if (c == '"') {
+          state = QUOTED;
+        } else {
+          g_string_append_c (token, c);
+          state = UNQUOTED;
+        }
+        break;
+
+      case UNQUOTED:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_string_free_and_steal (token));
+          token = g_string_new ("");
+          state = FIELD_START;
+        } else if (c == '"') {
+          g_warning ("Dropping CSV field containing a quote in an unquoted value");
+
+          while (row_string[j] != '\0' && row_string[j] != ',')
+            j++;
+
+          if (row_string[j] == '\0')
+            goto done;
+
+          g_string_truncate (token, 0);
+          state = FIELD_START;
+        } else {
+          g_string_append_c (token, c);
+        }
+        break;
+
+      case QUOTED:
+        if (c == '"') {
+          if (row_string[j + 1] == '"') {
+            g_string_append_c (token, '"');
+            j++;
+          } else {
+            state = AFTER_QUOTE;
+          }
+        } else {
+          g_string_append_c (token, c);
+        }
+        break;
+
+      case AFTER_QUOTE:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_string_free_and_steal (token));
+          token = g_string_new ("");
+          state = FIELD_START;
+        } else {
+          g_warning ("Dropping CSV field with characters after its closing quote");
+
+          while (row_string[j] != '\0' && row_string[j] != ',')
+            j++;
+
+          if (row_string[j] == '\0')
+            goto done;
+
+          g_string_truncate (token, 0);
+          state = FIELD_START;
+        }
+        break;
     }
   }
 
-  g_ptr_array_add (fields, g_strdup (token->str));
+done:
   g_ptr_array_add (fields, NULL);
-
   return (char **)g_ptr_array_free (fields, FALSE);
 }
 
 char ***
-parse_csv (char *csv)
+parse_csv (const char *csv)
 {
-  g_auto (GStrv) rows = NULL;
-  GPtrArray *parsed_rows = NULL;
+  g_autoptr (GString) row = g_string_new ("");
+  GPtrArray *parsed_rows = g_ptr_array_new ();
+  gboolean in_quotes = FALSE;
 
-  parsed_rows = g_ptr_array_new ();
+  for (gsize i = 0; ; i++) {
+    char c = csv[i];
 
-  /* FIXME: This is not quite right, because it's legal to use \r\n inside a
-   * quoted field, and in that case it should not be interpreted as a line
-   * terminator.
-   */
-  rows = g_strsplit (csv, "\r\n", -1);
+    if (c == '\0') {
+      if (row->len > 0) {
+        g_ptr_array_add (parsed_rows, parse_csv_row (row->str));
+      }
+      break;
+    }
 
-  for (guint i = 0; rows[i]; i++) {
-    char **parsed_row = NULL;
+    if (c == '"') {
+      if (in_quotes && csv[i + 1] == '"') {
+        /* Escaped quote: keep both bytes for parse_csv_row(). */
+        g_string_append_c (row, c);
+        g_string_append_c (row, csv[++i]);
+        continue;
+      }
 
-    if (g_strcmp0 (rows[i], "") == 0)
+      in_quotes = !in_quotes;
+      g_string_append_c (row, c);
       continue;
+    }
 
-    parsed_row = parse_csv_row (rows[i]);
-    g_ptr_array_add (parsed_rows, parsed_row);
+    if (!in_quotes && c == '\r' && csv[i + 1] == '\n') {
+      if (row->len > 0) {
+        g_ptr_array_add (parsed_rows, parse_csv_row (row->str));
+        g_string_truncate (row, 0);
+      }
+      i++; /* Consume the LF. */
+      continue;
+    }
+
+    g_string_append_c (row, c);
   }
 
   g_ptr_array_add (parsed_rows, NULL);
