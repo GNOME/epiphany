@@ -563,6 +563,7 @@ ephy_bookmarks_import_from_html (EphyBookmarksManager  *manager,
   g_autoptr (GError) my_error = NULL;
   g_autoptr (GMappedFile) mapped = NULL;
   g_autoptr (GSequence) bookmarks = NULL;
+  gsize mapped_length;
   ParserData *data;
 
   mapped = g_mapped_file_new (filename, FALSE, &my_error);
@@ -576,7 +577,9 @@ ephy_bookmarks_import_from_html (EphyBookmarksManager  *manager,
     return FALSE;
   }
 
-  buf = g_strdup (g_mapped_file_get_contents (mapped));
+  mapped_length = g_mapped_file_get_length (mapped);
+  buf = g_malloc0 (mapped_length + 1); /* Guarantee nul-termination */
+  memcpy (buf, g_mapped_file_get_contents (mapped), mapped_length);
 
   if (!buf) {
     g_set_error_literal (error,
