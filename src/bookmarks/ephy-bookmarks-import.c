@@ -378,12 +378,12 @@ ephy_bookmarks_import_from_firefox (EphyBookmarksManager  *manager,
 
 out:
   g_free (filename);
+  if (statement)
+    g_object_unref (statement);
   if (connection) {
     ephy_sqlite_connection_close (connection);
     g_object_unref (connection);
   }
-  if (statement)
-    g_object_unref (statement);
   if (bookmarks)
     g_sequence_free (bookmarks);
 

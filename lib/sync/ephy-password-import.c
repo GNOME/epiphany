@@ -214,6 +214,7 @@ ephy_password_import_from_chrome (EphyPasswordManager  *manager,
                                 !exists);
   }
 
+  g_clear_object (&statement);
   ephy_sqlite_connection_close (connection);
 
   return TRUE;
