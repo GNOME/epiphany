@@ -438,6 +438,7 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
   g_autofree char *file_string = NULL;
   char ***rows = NULL;
   char **header_row = NULL;
+  guint header_row_length;
 
   g_file_get_contents (filename, &file_string, NULL, error);
 
@@ -448,6 +449,7 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
 
   rows = parse_csv (file_string);
   header_row = rows[0];
+  header_row_length = g_strv_length (header_row);
 
   for (guint i = 0; rows[i]; i++) {
     char **row = NULL;
@@ -469,7 +471,7 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
     if (i == 0)
       continue;
 
-    for (guint j = 0; row[j]; j++) {
+    for (guint j = 0; row[j] && j < header_row_length; j++) {
       const char *field_value;
       const char *field_name;
 
