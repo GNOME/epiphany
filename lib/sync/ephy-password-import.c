@@ -329,7 +329,12 @@ parse_csv (char *csv)
   GPtrArray *parsed_rows = NULL;
 
   parsed_rows = g_ptr_array_new ();
-  rows = g_strsplit (csv, "\n", -1);
+
+  /* FIXME: This is not quite right, because it's legal to use \r\n inside a
+   * quoted field, and in that case it should not be interpreted as a line
+   * terminator.
+   */
+  rows = g_strsplit (csv, "\r\n", -1);
 
   for (guint i = 0; rows[i]; i++) {
     char **parsed_row = NULL;
