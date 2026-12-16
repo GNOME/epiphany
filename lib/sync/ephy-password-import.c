@@ -38,7 +38,8 @@ GQuark passwords_import_error_quark (void);
 G_DEFINE_QUARK (EphyPasswordsImportErrorQuark, passwords_import_error)
 
 typedef enum {
-  PASSWORDS_IMPORT_ERROR_PASSWORDS = 1001
+  PASSWORDS_IMPORT_ERROR_PASSWORD_DATABASE_UNREADABLE = 1001,
+  PASSWORDS_IMPORT_ERROR_CSV_FILE_MALFORMED = 1002
 } PasswordsImportErrorCode;
 
 const SecretSchema *
@@ -129,7 +130,7 @@ ephy_password_import_from_chrome (EphyPasswordManager  *manager,
   if (!connection) {
     g_set_error (error,
                  PASSWORDS_IMPORT_ERROR,
-                 PASSWORDS_IMPORT_ERROR_PASSWORDS,
+                 PASSWORDS_IMPORT_ERROR_PASSWORD_DATABASE_UNREADABLE,
                  _("Cannot create SQLite connection. Close browser and try again."));
     return FALSE;
   }
@@ -138,7 +139,7 @@ ephy_password_import_from_chrome (EphyPasswordManager  *manager,
     g_warning ("Error during opening connection: %s", my_error->message);
     g_set_error (error,
                  PASSWORDS_IMPORT_ERROR,
-                 PASSWORDS_IMPORT_ERROR_PASSWORDS,
+                 PASSWORDS_IMPORT_ERROR_PASSWORD_DATABASE_UNREADABLE,
                  _("Browser password database could not be opened. Close browser and try again."));
     return FALSE;
   }
@@ -148,7 +149,7 @@ ephy_password_import_from_chrome (EphyPasswordManager  *manager,
     g_warning ("Could not build password query statement: %s", my_error->message);
     g_set_error (error,
                  PASSWORDS_IMPORT_ERROR,
-                 PASSWORDS_IMPORT_ERROR_PASSWORDS,
+                 PASSWORDS_IMPORT_ERROR_PASSWORD_DATABASE_UNREADABLE,
                  _("Browser password database could not be opened. Close browser and try again."));
 
     ephy_sqlite_connection_close (connection);
@@ -283,67 +284,136 @@ ephy_password_import_from_chrome_finish (GObject       *object,
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-char **
-parse_csv_row (char *row_string)
+typedef enum {
+  FIELD_START,
+  UNQUOTED,
+  QUOTED,
+  AFTER_QUOTE
+} CsvState;
+
+char ***
+parse_csv (const char  *csv,
+           GError     **error)
 {
-  g_autoptr (GString) token = NULL;
-  GPtrArray *fields = NULL;
-  gboolean quotes_opened = FALSE;
-  gboolean quotes_closed = FALSE;
+  g_autoptr (GString) token = g_string_new ("");
+  g_autoptr (GPtrArray) fields = g_ptr_array_new_with_free_func (g_free);
+  GPtrArray *rows = g_ptr_array_new_with_free_func ((GDestroyNotify) g_strfreev);
+  CsvState state = FIELD_START;
+  gboolean row_has_content = FALSE;
 
-  fields = g_ptr_array_new ();
-  token = g_string_new ("");
+  for (gsize i = 0; ; i++) {
+    char c = csv[i];
 
-  for (guint j = 0; row_string[j] != '\0'; j++) {
-    if (row_string[j] == ',' && (!quotes_opened || (quotes_opened && quotes_closed))) {
-      g_ptr_array_add (fields, g_strdup (token->str));
-      g_string_truncate (token, 0);
-      quotes_opened = FALSE;
-      quotes_closed = FALSE;
-    } else {
-      if (row_string[j] == '\"') {
-        if (!quotes_opened) {
-          quotes_opened = TRUE;
-          quotes_closed = FALSE;
-        } else {
-          quotes_closed = !quotes_closed;
-          if (!quotes_closed)
-            g_string_append_c (token, row_string[j]);
-        }
-      } else if (row_string[j] != ' ' || (row_string[j] == ' ' && quotes_opened && !quotes_closed)) {
-        g_string_append_c (token, row_string[j]);
+    if (c == '\0') {
+      if (state == QUOTED) {
+        g_set_error_literal (error,
+                             PASSWORDS_IMPORT_ERROR,
+                             PASSWORDS_IMPORT_ERROR_CSV_FILE_MALFORMED,
+                             _("Malformed CSV quoted field does not have a terminating quote"));
+        goto err;
       }
+
+      if (row_has_content) {
+        g_ptr_array_add (fields, g_string_free_and_steal (token));
+        token = NULL;
+        g_ptr_array_add (fields, NULL);
+        g_ptr_array_add (rows, (char **) g_ptr_array_free (fields, FALSE));
+        fields = NULL;
+      }
+
+      break;
+    }
+
+    /* RFC 4180 says rows end in CRLF, and Firefox follows this. But sadly,
+     * Chrome instead uses LF, so we have to accept that too. */
+    if (state != QUOTED &&
+        (c == '\n' || (c == '\r' && csv[i + 1] == '\n'))) {
+      if (row_has_content) {
+        g_ptr_array_add (fields, g_string_free_and_steal (token));
+        token = NULL;
+        g_ptr_array_add (fields, NULL);
+        g_ptr_array_add (rows, (char **) g_ptr_array_free (fields, FALSE));
+
+        fields = g_ptr_array_new_with_free_func (g_free);
+        token = g_string_new ("");
+        state = FIELD_START;
+        row_has_content = FALSE;
+      }
+
+      if (c == '\r')
+        i++; /* Consume the \n. */
+
+      continue;
+    }
+
+    row_has_content = TRUE;
+
+    switch (state) {
+      case FIELD_START:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_string_free_and_steal (token));
+          token = g_string_new ("");
+        } else if (c == '"') {
+          state = QUOTED;
+        } else {
+          g_string_append_c (token, c);
+          state = UNQUOTED;
+        }
+        break;
+
+      case UNQUOTED:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_string_free_and_steal (token));
+          token = g_string_new ("");
+          state = FIELD_START;
+        } else if (c == '"') {
+          g_set_error_literal (error,
+                               PASSWORDS_IMPORT_ERROR,
+                               PASSWORDS_IMPORT_ERROR_CSV_FILE_MALFORMED,
+                               _("Malformed CSV unquoted field contains a quote"));
+          goto err;
+        } else {
+          g_string_append_c (token, c);
+        }
+        break;
+
+      case QUOTED:
+        if (c == '"') {
+          /* "" inside a quoted field is an escaped quotation mark. Unescape it
+           * by ignoring one of them. */
+          if (csv[i + 1] == '"') {
+            g_string_append_c (token, '"');
+            i++;
+          } else {
+            state = AFTER_QUOTE;
+          }
+        } else {
+          g_string_append_c (token, c);
+        }
+        break;
+
+      case AFTER_QUOTE:
+        if (c == ',') {
+          g_ptr_array_add (fields, g_string_free_and_steal (token));
+          token = g_string_new ("");
+          state = FIELD_START;
+        } else {
+          g_set_error_literal (error,
+                               PASSWORDS_IMPORT_ERROR,
+                               PASSWORDS_IMPORT_ERROR_CSV_FILE_MALFORMED,
+                               _("Malformed CSV quoted field has characters after its closing quote"));
+          goto err;
+        }
+        break;
     }
   }
 
-  g_ptr_array_add (fields, g_strdup (token->str));
-  g_ptr_array_add (fields, NULL);
+  g_ptr_array_add (rows, NULL);
+  return (char ***) g_ptr_array_free (rows, FALSE);
 
-  return (char **)g_ptr_array_free (fields, FALSE);
-}
-
-char ***
-parse_csv (char *csv)
-{
-  g_auto (GStrv) rows = NULL;
-  GPtrArray *parsed_rows = NULL;
-
-  parsed_rows = g_ptr_array_new ();
-  rows = g_strsplit (csv, "\n", -1);
-
-  for (guint i = 0; rows[i]; i++) {
-    char **parsed_row = NULL;
-
-    if (g_strcmp0 (rows[i], "") == 0)
-      continue;
-
-    parsed_row = parse_csv_row (rows[i]);
-    g_ptr_array_add (parsed_rows, parsed_row);
-  }
-
-  g_ptr_array_add (parsed_rows, NULL);
-
-  return (char ***)g_ptr_array_free (parsed_rows, FALSE);
+err:
+  g_ptr_array_free (rows, TRUE);
+  return NULL;
 }
 
 gboolean
@@ -354,16 +424,27 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
   g_autofree char *file_string = NULL;
   char ***rows = NULL;
   char **header_row = NULL;
+  guint header_row_length;
 
   g_file_get_contents (filename, &file_string, NULL, error);
-
   if (!file_string) {
-    g_prefix_error (error, _("Error in reading CSV file"));
+    g_prefix_error_literal (error, _("Error in reading CSV file: "));
     return FALSE;
   }
 
-  rows = parse_csv (file_string);
+  rows = parse_csv (file_string, error);
+  if (!rows) {
+    g_prefix_error_literal (error, _("Error in reading CSV file: "));
+    return FALSE;
+  }
+
   header_row = rows[0];
+  if (!header_row) {
+    g_set_error_literal (error, PASSWORDS_IMPORT_ERROR, PASSWORDS_IMPORT_ERROR_CSV_FILE_MALFORMED, _("CSV file is empty"));
+    return FALSE;
+  }
+
+  header_row_length = g_strv_length (header_row);
 
   for (guint i = 0; rows[i]; i++) {
     char **row = NULL;
@@ -385,7 +466,7 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
     if (i == 0)
       continue;
 
-    for (guint j = 0; row[j]; j++) {
+    for (guint j = 0; row[j] && j < header_row_length; j++) {
       const char *field_value;
       const char *field_name;
 
