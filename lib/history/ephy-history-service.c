@@ -448,8 +448,10 @@ ephy_history_service_close_database_connections (EphyHistoryService *self)
 {
   g_assert (self->history_thread == g_thread_self ());
 
+  for (size_t i = 0; i < EPHY_HISTORY_STATEMENT_LEN; ++i)
+    g_clear_object (&self->statements[i]);
+
   ephy_sqlite_connection_close (self->history_database);
-  g_clear_object (&self->history_database);
 }
 
 static gboolean
@@ -501,6 +503,7 @@ run_history_service_thread (EphyHistoryService *self)
   } while (!self->scheduled_to_quit);
 
   ephy_history_service_close_database_connections (self);
+  g_clear_object (&self->history_database);
 
   return NULL;
 }
@@ -1265,7 +1268,7 @@ ephy_history_service_execute_clear (EphyHistoryService *self,
     return FALSE;
 
   ephy_history_service_commit_transaction (self);
-  ephy_sqlite_connection_close (self->history_database);
+  ephy_history_service_close_database_connections (self);
   ephy_sqlite_connection_delete_database (self->history_database);
 
   ephy_history_service_open_database_connections (self);
