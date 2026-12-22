@@ -199,6 +199,9 @@ struct _EphyWindow {
 
   AdwDialog *modified_forms_dialog;
   AdwDialog *close_multiple_tabs_dialog;
+  AdwDialog *external_app_dialog;
+  GtkWidget *always_allow_group;
+  GtkWidget *always_allow_switch;
 
   GListModel *search_engine_model;
 
@@ -2320,8 +2323,6 @@ typedef struct {
   EphyWindow *window;
   char *target_scheme;
   char *opener_origin;
-
-  GtkWidget *always_allow_switch;
 } OpenURLPermissionData;
 
 static OpenURLPermissionData *
@@ -2345,7 +2346,6 @@ open_url_permission_data_new (const char       *opener_origin,
   data->target_scheme = g_strdup (g_uri_get_scheme (navigation_uri));
   data->request = g_object_ref (request);
   data->window = g_object_ref (window);
-  data->always_allow_switch = NULL;
 
   return data;
 }
@@ -2356,7 +2356,6 @@ open_url_permission_data_new_free (OpenURLPermissionData *data)
   g_clear_pointer (&data->opener_origin, g_free);
   g_clear_pointer (&data->target_scheme, g_free);
   g_clear_object (&data->request);
-  g_clear_object (&data->always_allow_switch);
   g_clear_object (&data->window);
 }
 
@@ -2397,10 +2396,11 @@ on_open (AdwAlertDialog *self,
   if (g_strcmp0 (response, "open") == 0) {
     const char *uri = webkit_uri_request_get_uri (data->request);
     g_autoptr (GFile) file = g_file_new_for_uri (uri);
-    gboolean always_allow = data->always_allow_switch ? adw_switch_row_get_active (ADW_SWITCH_ROW (data->always_allow_switch)) : FALSE;
 
-    if (always_allow)
-      add_auto_open_scheme (data->opener_origin, data->target_scheme);
+    if (adw_alert_dialog_get_extra_child (self)) {
+      if (adw_switch_row_get_active (ADW_SWITCH_ROW (data->window->always_allow_switch)))
+        add_auto_open_scheme (data->opener_origin, data->target_scheme);
+    }
 
     ephy_file_launch_uri_handler (file,
                                   NULL,
@@ -2408,6 +2408,7 @@ on_open (AdwAlertDialog *self,
                                   EPHY_FILE_LAUNCH_URI_HANDLER_FILE);
   }
 
+  g_signal_handlers_disconnect_by_data (self, data);
   g_clear_pointer (&data, open_url_permission_data_new_free);
 }
 
@@ -2416,11 +2417,9 @@ ask_for_permission (gpointer user_data)
 {
   OpenURLPermissionData *data = user_data;
   g_autofree char *body = NULL;
-  AdwDialog *dialog;
-  GtkWidget *always_allow_switch;
-  GtkWidget *group;
   EphyEmbedShell *shell = ephy_embed_shell_get_default ();
   EphyEmbedShellMode mode = ephy_embed_shell_get_mode (shell);
+  AdwDialog *dialog = data->window->external_app_dialog;
 
   /* Additional user interaction is required to prevent malicious websites
    * from launching URL handler application's on the user's computer without
@@ -2429,19 +2428,12 @@ ask_for_permission (gpointer user_data)
    * without user interaction.
    */
   body = g_strdup_printf (_("Allow “%s” to open the “%s” link in an external app"), data->opener_origin, data->target_scheme);
-  dialog = adw_alert_dialog_new (_("Open in External App?"), body);
-  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "cancel", _("_Cancel"));
-  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "open", _("_Open Link"));
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "open", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_body (ADW_ALERT_DIALOG (dialog), body);
 
-  if (mode != EPHY_EMBED_SHELL_MODE_INCOGNITO) {
-    group = adw_preferences_group_new ();
-    always_allow_switch = adw_switch_row_new ();
-    data->always_allow_switch = g_object_ref (always_allow_switch);
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (always_allow_switch), _("Always Allow"));
-    adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), always_allow_switch);
-    adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), group);
-  }
+  if (mode != EPHY_EMBED_SHELL_MODE_INCOGNITO)
+    adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), data->window->always_allow_group);
+  else
+    adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), NULL);
 
   adw_dialog_present (dialog, GTK_WIDGET (data->window));
 
@@ -4859,6 +4851,9 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, bubble_shortcut_controller);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, modified_forms_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, close_multiple_tabs_dialog);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, external_app_dialog);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_group);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_switch);
 
   gtk_widget_class_bind_template_callback (widget_class, notify_fullscreen_cb);
   gtk_widget_class_bind_template_callback (widget_class, show_sidebar_cb);

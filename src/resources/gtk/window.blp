@@ -122,3 +122,18 @@ Adw.AlertDialog close_multiple_tabs_dialog {
     accept: _("C_lose Tabs") destructive,
   ]
 }
+
+Adw.AlertDialog external_app_dialog {
+  heading: _("Open in External App?");
+
+  extra-child: Adw.PreferencesGroup always_allow_group {
+    Adw.SwitchRow always_allow_switch {
+      title: _("Always Allow");
+    }
+  };
+
+  responses [
+    cancel: _("_Cancel"),
+    open: _("_Open Link") suggested,
+  ]
+}
