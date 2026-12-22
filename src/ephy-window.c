@@ -199,6 +199,7 @@ struct _EphyWindow {
 
   AdwDialog *modified_forms_dialog;
   AdwDialog *close_multiple_tabs_dialog;
+  AdwDialog *permission_request_dialog;
   AdwDialog *external_app_dialog;
   GtkWidget *always_allow_group;
   GtkWidget *always_allow_switch;
@@ -3274,6 +3275,8 @@ on_permission_response (AdwAlertDialog            *self,
     webkit_permission_request_deny (data->request);
     set_permission (data, FALSE);
   }
+
+  g_signal_handlers_disconnect_by_data (self, data);
 }
 
 static void
@@ -3387,6 +3390,7 @@ on_popup_permission_response (AdwAlertDialog *self,
     }
 
     g_hash_table_remove (window->pending_popup_requests, origin);
+    g_signal_handlers_disconnect_by_data (self, (gpointer)origin);
   }
 }
 
@@ -3398,7 +3402,6 @@ permission_requested_cb (EphyWebView             *view,
                          EphyWindow              *window)
 {
   EphyPermissionRequestData *data;
-  AdwDialog *dialog;
   g_autofree char *title = NULL;
   g_autofree char *message = NULL;
 
@@ -3425,21 +3428,10 @@ permission_requested_cb (EphyWebView             *view,
     bold_origin = g_markup_printf_escaped ("<b>%s</b>", origin);
     title = g_strdup (_("Pop-up Request"));
     message = g_strdup_printf (_("The page at “%s” would like to show pop-up windows"), bold_origin);
-    dialog = adw_alert_dialog_new (title, message);
+    adw_alert_dialog_set_heading (ADW_ALERT_DIALOG (window->permission_request_dialog), title);
+    adw_alert_dialog_set_body (ADW_ALERT_DIALOG (window->permission_request_dialog), message);
 
-    adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                    "close", _("_Ask Later"),
-                                    "deny", _("_Deny"),
-                                    "allow", _("_Allow"),
-                                    NULL);
-
-    adw_alert_dialog_set_body_use_markup (ADW_ALERT_DIALOG (dialog), TRUE);
-    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "deny", ADW_RESPONSE_DESTRUCTIVE);
-    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "allow", ADW_RESPONSE_SUGGESTED);
-    adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "close");
-    adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "close");
-
-    g_signal_connect_data (dialog,
+    g_signal_connect_data (window->permission_request_dialog,
                            "response",
                            G_CALLBACK (on_popup_permission_response),
                            g_strdup (origin),
@@ -3449,21 +3441,10 @@ permission_requested_cb (EphyWebView             *view,
     data = ephy_permission_request_data_new (request, permission_type, origin);
 
     permission_dialog_get_text (data, &title, &message);
-    dialog = adw_alert_dialog_new (title, message);
+    adw_alert_dialog_set_heading (ADW_ALERT_DIALOG (window->permission_request_dialog), title);
+    adw_alert_dialog_set_body (ADW_ALERT_DIALOG (window->permission_request_dialog), message);
 
-    adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                    "close", _("_Ask Later"),
-                                    "deny", _("_Deny"),
-                                    "allow", _("_Allow"),
-                                    NULL);
-
-    adw_alert_dialog_set_body_use_markup (ADW_ALERT_DIALOG (dialog), TRUE);
-    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "deny", ADW_RESPONSE_DESTRUCTIVE);
-    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "allow", ADW_RESPONSE_SUGGESTED);
-    adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "close");
-    adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "close");
-
-    g_signal_connect_data (dialog,
+    g_signal_connect_data (window->permission_request_dialog,
                            "response",
                            G_CALLBACK (on_permission_response),
                            data,
@@ -3471,7 +3452,7 @@ permission_requested_cb (EphyWebView             *view,
                            G_CONNECT_DEFAULT);
   }
 
-  adw_dialog_present (dialog, GTK_WIDGET (window));
+  adw_dialog_present (window->permission_request_dialog, GTK_WIDGET (window));
 }
 
 static void
@@ -4851,6 +4832,7 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, bubble_shortcut_controller);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, modified_forms_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, close_multiple_tabs_dialog);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, permission_request_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, external_app_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_group);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_switch);
