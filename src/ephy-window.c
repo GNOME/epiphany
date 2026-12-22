@@ -197,6 +197,9 @@ struct _EphyWindow {
   GtkShortcutController *bubble_shortcut_controller;
   GCancellable *cancellable;
 
+  AdwDialog *modified_forms_dialog;
+  AdwDialog *close_multiple_tabs_dialog;
+
   GListModel *search_engine_model;
 
   GList *pending_decisions;
@@ -281,29 +284,6 @@ impl_set_active_child (EphyEmbedContainer *container,
   ephy_tab_view_select_page (window->tab_view, GTK_WIDGET (child));
 }
 
-static AdwDialog *
-construct_confirm_close_dialog (EphyWindow *window,
-                                const char *title,
-                                const char *info,
-                                const char *action)
-{
-  AdwDialog *dialog;
-
-  dialog = adw_alert_dialog_new (title, info);
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("_Cancel"),
-                                  "accept", action,
-                                  NULL);
-
-  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog),
-                                            "accept",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-
-  return dialog;
-}
-
 typedef struct {
   EphyWindow *window;
   char *address;
@@ -356,6 +336,7 @@ open_link_dialog_cb (AdwAlertDialog          *dialog,
       ephy_location_entry_reset (EPHY_LOCATION_ENTRY (title_widget));
   }
 
+  g_signal_handlers_disconnect_by_data (dialog, data->window);
   open_link_with_confirm_data_free (data);
 }
 
@@ -370,16 +351,10 @@ open_link_has_modified_forms_cb (EphyWebView             *view,
 
   if (data->window && data->embed) {
     if (has_modified_forms) {
-      AdwDialog *dialog;
-
-      dialog = construct_confirm_close_dialog (data->window,
-                                               _("Leave Website?"),
-                                               _("A form was modified and has not been submitted"),
-                                               _("_Discard Form"));
-      g_signal_connect (dialog, "response",
+      g_signal_connect (data->window->modified_forms_dialog, "response",
                         G_CALLBACK (open_link_dialog_cb),
                         data);
-      adw_dialog_present (dialog, GTK_WIDGET (data->window));
+      adw_dialog_present (data->window->modified_forms_dialog, GTK_WIDGET (data->window));
       return;
     }
 
@@ -3673,6 +3648,7 @@ tab_has_modified_forms_dialog_cb (AdwAlertDialog          *dialog,
     adw_tab_view_close_page_finish (tab_view, data->page, FALSE);
   }
 
+  g_signal_handlers_disconnect_by_data (dialog, data->window);
   tab_has_modified_forms_data_free (data);
 }
 
@@ -3697,17 +3673,10 @@ tab_has_modified_forms_cb (EphyWebView             *view,
       data->window->checking_tab_modified_forms = FALSE;
       ephy_window_close_tab (data->window, data->embed);
     } else {
-      AdwDialog *dialog;
-
-      dialog = construct_confirm_close_dialog (data->window,
-                                               _("Leave Website?"),
-                                               _("A form was modified and has not been submitted"),
-                                               _("_Discard Form"));
-
-      g_signal_connect (dialog, "response",
+      g_signal_connect (data->window->modified_forms_dialog, "response",
                         G_CALLBACK (tab_has_modified_forms_dialog_cb),
                         data);
-      adw_dialog_present (dialog, GTK_WIDGET (data->window));
+      adw_dialog_present (data->window->modified_forms_dialog, GTK_WIDGET (data->window));
 
       return;
     }
@@ -4648,6 +4617,13 @@ pan_cb (EphyWindow      *self,
 }
 
 static void
+window_close_with_multiple_tabs_cb (EphyWindow *window)
+{
+  window->confirmed_close_with_multiple_tabs = TRUE;
+  gtk_window_close (GTK_WINDOW (window));
+}
+
+static void
 shortcuts_action_cb (EphyWindow *window)
 {
   AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (window));
@@ -4881,6 +4857,8 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, action_bar);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, bookmarks_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, bubble_shortcut_controller);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, modified_forms_dialog);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, close_multiple_tabs_dialog);
 
   gtk_widget_class_bind_template_callback (widget_class, notify_fullscreen_cb);
   gtk_widget_class_bind_template_callback (widget_class, show_sidebar_cb);
@@ -4888,6 +4866,7 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, create_tab_cb);
   gtk_widget_class_bind_template_callback (widget_class, pan_cb);
   gtk_widget_class_bind_template_callback (widget_class, scroll_cb);
+  gtk_widget_class_bind_template_callback (widget_class, window_close_with_multiple_tabs_cb);
 
   props[PROP_ACTIVE_CHILD] = g_param_spec_override ("active-child",
                                                     g_object_interface_find_property (g_type_default_interface_get (EPHY_TYPE_EMBED_CONTAINER), "active-child"));
@@ -5281,6 +5260,7 @@ finish_window_close_after_modified_forms_check (WindowHasModifiedFormsData *data
    */
   g_idle_add_once ((GSourceOnceFunc)force_close_window_cb, g_object_ref (data->window));
   data->window->has_modified_forms = FALSE;
+  g_signal_handlers_disconnect_by_data (data->window->modified_forms_dialog, data->window);
   window_has_modified_forms_data_free (data);
 }
 
@@ -5292,6 +5272,7 @@ stop_window_close_after_modified_forms_check (WindowHasModifiedFormsData *data)
   data->window->has_modified_forms = FALSE;
   ephy_shell_set_checking_modified_forms (shell, FALSE);
   ephy_shell_set_num_windows_with_modified_forms (shell, 0);
+  g_signal_handlers_disconnect_by_data (data->window->modified_forms_dialog, data->window);
   window_has_modified_forms_data_free (data);
 }
 
@@ -5302,25 +5283,19 @@ continue_window_close_after_modified_forms_check (WindowHasModifiedFormsData *da
   g_clear_handle_id (&data->window->modified_forms_timeout_id, g_source_remove);
 
   if (data->modified_embeds) {
-    AdwDialog *dialog;
-
     /* Jump to the current tab with modified forms */
     impl_set_active_child (EPHY_EMBED_CONTAINER (data->window),
                            data->modified_embeds->data);
 
     data->modified_embeds = data->modified_embeds->next;
 
-    dialog = construct_confirm_close_dialog (data->window,
-                                             _("Leave Website?"),
-                                             _("A form was modified and has not been submitted"),
-                                             _("_Discard Form"));
-    g_signal_connect_swapped (dialog, "response::accept",
+    g_signal_connect_swapped (data->window->modified_forms_dialog, "response::accept",
                               G_CALLBACK (continue_window_close_after_modified_forms_check),
                               data);
-    g_signal_connect_swapped (dialog, "response::cancel",
+    g_signal_connect_swapped (data->window->modified_forms_dialog, "response::cancel",
                               G_CALLBACK (stop_window_close_after_modified_forms_check),
                               data);
-    adw_dialog_present (dialog, GTK_WIDGET (data->window));
+    adw_dialog_present (data->window->modified_forms_dialog, GTK_WIDGET (data->window));
 
     return;
   }
@@ -5383,13 +5358,6 @@ ephy_window_check_modified_forms (EphyWindow *window)
   g_list_free (tabs);
 }
 
-static void
-window_close_with_multiple_tabs_cb (EphyWindow *window)
-{
-  window->confirmed_close_with_multiple_tabs = TRUE;
-  gtk_window_close (GTK_WINDOW (window));
-}
-
 gboolean
 ephy_window_can_close (EphyWindow *window)
 {
@@ -5423,17 +5391,7 @@ ephy_window_can_close (EphyWindow *window)
       ephy_tab_view_get_n_pages (window->tab_view) > 1 &&
       !(session && ephy_session_is_closing (session)) &&
       !window->confirmed_close_with_multiple_tabs) {
-    AdwDialog *dialog;
-
-    dialog = construct_confirm_close_dialog (window,
-                                             _("Close Multiple Tabs?"),
-                                             _("If this window is closed, all open tabs will be lost"),
-                                             _("C_lose Tabs"));
-
-    g_signal_connect_swapped (dialog, "response::accept",
-                              G_CALLBACK (window_close_with_multiple_tabs_cb),
-                              window);
-    adw_dialog_present (dialog, GTK_WIDGET (window));
+    adw_dialog_present (window->close_multiple_tabs_dialog, GTK_WIDGET (window));
 
     /* stop window close */
     return FALSE;

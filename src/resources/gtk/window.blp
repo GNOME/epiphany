@@ -99,3 +99,26 @@ template $EphyWindow: Adw.ApplicationWindow {
     scope: local;
   }
 }
+
+Adw.AlertDialog modified_forms_dialog {
+  heading: _("Leave Website?");
+  body: _("A form was modified and has not been submitted");
+  close-response: "cancel";
+
+  responses [
+    cancel: _("_Cancel"),
+    accept: _("_Discard Form") destructive,
+  ]
+}
+
+Adw.AlertDialog close_multiple_tabs_dialog {
+  heading: _("Close Multiple Tabs?");
+  body: _("If this window is closed, all open tabs will be lost");
+  close-response: "cancel";
+  response::accept => $window_close_with_multiple_tabs_cb() swapped;
+
+  responses [
+    cancel: _("_Cancel"),
+    accept: _("C_lose Tabs") destructive,
+  ]
+}
