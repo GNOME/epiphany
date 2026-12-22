@@ -161,3 +161,26 @@ Adw.AlertDialog external_app_dialog {
     open: _("_Open Link") suggested,
   ]
 }
+
+Adw.AlertDialog save_password_dialog {
+  heading: _("Save Password?");
+  body: _("Passwords are saved only on your device and can be removed at any time.");
+  default-response: "close";
+  close-response: "close";
+
+  extra-child: Adw.PreferencesGroup {
+    Adw.EntryRow username_entry {
+      title: _("Username");
+    }
+
+    Adw.PasswordEntryRow password_entry {
+      title: _("Password");
+    }
+  };
+
+  responses [
+    close: _("Not Now"),
+    never: _("Never Save") destructive,
+    save: _("Save") suggested,
+  ]
+}
