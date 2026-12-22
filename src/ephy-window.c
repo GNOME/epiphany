@@ -200,6 +200,7 @@ struct _EphyWindow {
   AdwDialog *modified_forms_dialog;
   AdwDialog *close_multiple_tabs_dialog;
   AdwDialog *permission_request_dialog;
+  AdwDialog *default_browser_dialog;
   AdwDialog *external_app_dialog;
   GtkWidget *always_allow_group;
   GtkWidget *always_allow_switch;
@@ -3901,64 +3902,24 @@ ignore_default_browser (void)
   g_settings_set_boolean (EPHY_SETTINGS_MAIN, EPHY_PREFS_ASK_FOR_DEFAULT, FALSE);
 }
 
-typedef struct {
-  AdwDialog *dialog;
-  GtkWidget *window;
-} SetAsDefaultBrowserDialogData;
-
-static SetAsDefaultBrowserDialogData *
-set_as_default_browser_dialog_data_new (AdwDialog *dialog,
-                                        GtkWidget *window)
-{
-  SetAsDefaultBrowserDialogData *data = g_new (SetAsDefaultBrowserDialogData, 1);
-  data->dialog = dialog;
-  data->window = window;
-  return data;
-}
-
 static void
-set_as_default_browser_dialog_data_free (SetAsDefaultBrowserDialogData *data)
+show_default_browser_dialog (EphyWindow *window)
 {
-  g_free (data);
-}
-
-static void
-show_default_browser_dialog (SetAsDefaultBrowserDialogData *data)
-{
-  adw_dialog_present (data->dialog, data->window);
-  set_as_default_browser_dialog_data_free (data);
+  adw_dialog_present (window->permission_request_dialog, GTK_WIDGET (window));
 }
 
 static void
 add_default_browser_question (EphyWindow *window)
 {
-  AdwDialog *dialog;
-  SetAsDefaultBrowserDialogData *data;
-
-  dialog = adw_alert_dialog_new (NULL, NULL);
-
-  adw_alert_dialog_set_heading (ADW_ALERT_DIALOG (dialog), _("Set as Default Browser?"));
 #if !TECH_PREVIEW
-  adw_alert_dialog_set_body (ADW_ALERT_DIALOG (dialog), _("Use Web as your default web browser and for opening external links"));
+  adw_alert_dialog_set_body (ADW_ALERT_DIALOG (window->default_browser_dialog), _("Use Web as your default web browser and for opening external links"));
 #else
-  adw_alert_dialog_set_body (ADW_ALERT_DIALOG (dialog), _("Use Epiphany Technology Preview as your default web browser and for opening external links"));
+  adw_alert_dialog_set_body (ADW_ALERT_DIALOG (window->default_browser_dialog), _("Use Epiphany Technology Preview as your default web browser and for opening external links"));
 #endif
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "close", _("_Ask Again Later"),
-                                  "no", _("_No"),
-                                  "yes", _("_Yes"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "no", ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "yes", ADW_RESPONSE_SUGGESTED);
-
-  g_signal_connect (dialog, "response::yes", G_CALLBACK (set_as_default_browser), NULL);
-  g_signal_connect (dialog, "response::no", G_CALLBACK (ignore_default_browser), NULL);
 
   /* Ensure the main window is already mapped as otherwise the dialog
    * might show below the main window */
-  data = set_as_default_browser_dialog_data_new (dialog, GTK_WIDGET (window));
-  g_idle_add_once ((GSourceOnceFunc)show_default_browser_dialog, g_steal_pointer (&data));
+  g_idle_add_once ((GSourceOnceFunc)show_default_browser_dialog, window);
 }
 
 static gboolean
@@ -4833,6 +4794,7 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, modified_forms_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, close_multiple_tabs_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, permission_request_dialog);
+  gtk_widget_class_bind_template_child (widget_class, EphyWindow, default_browser_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, external_app_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_group);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_switch);
@@ -4844,6 +4806,8 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, pan_cb);
   gtk_widget_class_bind_template_callback (widget_class, scroll_cb);
   gtk_widget_class_bind_template_callback (widget_class, window_close_with_multiple_tabs_cb);
+  gtk_widget_class_bind_template_callback (widget_class, set_as_default_browser);
+  gtk_widget_class_bind_template_callback (widget_class, ignore_default_browser);
 
   props[PROP_ACTIVE_CHILD] = g_param_spec_override ("active-child",
                                                     g_object_interface_find_property (g_type_default_interface_get (EPHY_TYPE_EMBED_CONTAINER), "active-child"));

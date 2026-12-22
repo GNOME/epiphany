@@ -135,6 +135,18 @@ Adw.AlertDialog permission_request_dialog {
   ]
 }
 
+Adw.AlertDialog default_browser_dialog {
+  heading: _("Set as Default Browser?");
+  response::yes => $set_as_default_browser();
+  response::no => $ignore_default_browser();
+
+  responses [
+    close: _("_Ask Again Later"),
+    no: _("_No") destructive,
+    yes: _("_Yes") suggested,
+  ]
+}
+
 Adw.AlertDialog external_app_dialog {
   heading: _("Open in External App?");
 
