@@ -37,6 +37,8 @@ struct _EphyExtensionView {
 
   AdwSwitchRow *enabled_row;
 
+  AdwDialog *confirmation_dialog;
+
   GMenuModel *menu_model;
 
   EphyWebExtension *web_extension;
@@ -106,25 +108,8 @@ on_remove_row_activated (GtkWidget *box,
                          gpointer   user_data)
 {
   EphyExtensionView *self = EPHY_EXTENSION_VIEW (user_data);
-  AdwDialog *dialog;
 
-  dialog = adw_alert_dialog_new (_("Remove Extension"),
-                                 _("Do you really want to remove this extension?"));
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("_Cancel"),
-                                  "remove", _("_Remove"),
-                                  NULL);
-
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "remove",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-
-  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "cancel");
-  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
-
-  g_signal_connect_swapped (dialog, "response::remove", G_CALLBACK (on_remove_confirmed), self);
-
-  adw_dialog_present (dialog, GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
+  adw_dialog_present (self->confirmation_dialog, GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
 }
 
 static void
@@ -234,10 +219,12 @@ ephy_extension_view_class_init (EphyExtensionViewClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyExtensionView, version_label);
   gtk_widget_class_bind_template_child (widget_class, EphyExtensionView, homepage_row);
   gtk_widget_class_bind_template_child (widget_class, EphyExtensionView, enabled_row);
+  gtk_widget_class_bind_template_child (widget_class, EphyExtensionView, confirmation_dialog);
 
   gtk_widget_class_bind_template_callback (widget_class, on_remove_row_activated);
   gtk_widget_class_bind_template_callback (widget_class, on_homepage_activated);
   gtk_widget_class_bind_template_callback (widget_class, on_toggle_extension_enabled);
+  gtk_widget_class_bind_template_callback (widget_class, on_remove_confirmed);
 }
 
 static void
