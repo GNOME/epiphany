@@ -100,3 +100,14 @@ template $EphyAutoFillView: Adw.NavigationPage {
     };
   };
 }
+
+Adw.AlertDialog confirmation_dialog {
+  heading: _("Delete All Entries?");
+  body: _("This will clear all locally stored entries, and can not be undone");
+  response::delete => $confirmation_dialog_response_cb() swapped;
+
+  responses [
+    cancel: _("_Cancel"),
+    delete: _("_Delete") destructive,
+  ]
+}

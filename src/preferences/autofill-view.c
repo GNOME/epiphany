@@ -353,29 +353,6 @@ confirmation_dialog_response_cb (EphyAutoFillView *self)
   adw_combo_row_set_selected (ADW_COMBO_ROW (self->card_type), 0);
 }
 
-static GtkWidget *
-confirmation_dialog_construct (EphyAutoFillView *self)
-{
-  AdwDialog *dialog;
-
-  dialog = adw_alert_dialog_new (_("Delete All Entries?"),
-                                 _("This will clear all locally stored entries, and can not be undone."));
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("_Cancel"),
-                                  "delete", _("_Delete"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog),
-                                            "delete",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-
-  g_signal_connect_swapped (dialog, "response::delete",
-                            G_CALLBACK (confirmation_dialog_response_cb),
-                            self);
-
-  return GTK_WIDGET (dialog);
-}
-
 static void
 on_clear_all (GtkWidget *widget,
               gpointer   user_data)
@@ -384,7 +361,6 @@ on_clear_all (GtkWidget *widget,
   EphyAutoFillView *self = EPHY_AUTOFILL_VIEW (user_data);
   GtkWidget *window = gtk_widget_get_parent (GTK_WIDGET (self));
 
-  self->confirmation_dialog = confirmation_dialog_construct (self);
   adw_dialog_present (ADW_DIALOG (self->confirmation_dialog), window);
 }
 
@@ -413,6 +389,7 @@ ephy_autofill_view_class_init (EphyAutoFillViewClass *klass)
   object_class->dispose = ephy_autofill_view_dispose;
 
   gtk_widget_class_bind_template_callback (widget_class, on_clear_all);
+  gtk_widget_class_bind_template_callback (widget_class, confirmation_dialog_response_cb);
 
   gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, first_name);
   gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, last_name);
@@ -429,6 +406,7 @@ ephy_autofill_view_class_init (EphyAutoFillViewClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, card_type);
   gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, card_owner);
   gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, card_number);
+  gtk_widget_class_bind_template_child (widget_class, EphyAutoFillView, confirmation_dialog);
 }
 
 void
