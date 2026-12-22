@@ -66,3 +66,14 @@ template $PrefsExtensionsPage: Adw.PreferencesPage {
     }
   }
 }
+
+Adw.AlertDialog confirmation_dialog {
+  heading: _("Install WebExtension?");
+  default-response: "install";
+  close-response: "cancel";
+
+  responses [
+    cancel: _("_Cancel"),
+    install: _("_Install") suggested,
+  ]
+}

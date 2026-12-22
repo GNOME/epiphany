@@ -39,6 +39,7 @@ struct _PrefsExtensionsPage {
 
   GtkWidget *stack;
   GtkWidget *listbox;
+  AdwDialog *confirmation_dialog;
   GCancellable *cancellable;
 };
 
@@ -115,6 +116,7 @@ on_install_extension (AdwAlertDialog *self,
                                               on_extension_installed_cb,
                                               data->page);
 
+  g_signal_handlers_disconnect_by_data (self, data);
   g_clear_pointer (&data, ask_for_installation_data_free);
 }
 
@@ -123,18 +125,9 @@ ask_for_extension_installation (gpointer user_data)
 {
   AskForExtensionInstallationData *data = user_data;
   g_autofree char *basename = g_file_get_basename (data->file);
-  AdwDialog *dialog;
-
-  dialog = adw_alert_dialog_new (_("Install WebExtension?"), NULL);
+  AdwDialog *dialog = data->page->confirmation_dialog;
 
   adw_alert_dialog_format_body (ADW_ALERT_DIALOG (dialog), _("Do you want to install `%s`?"), basename);
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("Cancel"),
-                                  "install", _("Install"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "install", ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "install");
-  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
 
   g_signal_connect (dialog, "response", G_CALLBACK (on_install_extension), data);
 
@@ -316,6 +309,7 @@ prefs_extensions_page_class_init (PrefsExtensionsPageClass *klass)
 
   gtk_widget_class_bind_template_child (widget_class, PrefsExtensionsPage, stack);
   gtk_widget_class_bind_template_child (widget_class, PrefsExtensionsPage, listbox);
+  gtk_widget_class_bind_template_child (widget_class, PrefsExtensionsPage, confirmation_dialog);
 
   gtk_widget_class_bind_template_callback (widget_class, on_add_button_clicked);
 }
