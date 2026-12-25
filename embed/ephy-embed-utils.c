@@ -231,7 +231,7 @@ is_host_with_port (const char *address)
 gboolean
 ephy_embed_utils_address_is_valid (const char *address)
 {
-  char *scheme;
+  g_autofree char *scheme = NULL;
   gboolean retval;
   GAppInfo *info = NULL;
 
@@ -241,8 +241,12 @@ ephy_embed_utils_address_is_valid (const char *address)
   scheme = g_uri_parse_scheme (address);
 
   if (scheme) {
+    /* Warning: see https://gitlab.gnome.org/GNOME/epiphany/-/work_items/3022
+     * before changing this. */
+    if (strcmp (scheme, "blob") == 0 || strcmp (scheme, "javascript") == 0)
+      return FALSE;
+
     info = g_app_info_get_default_for_uri_scheme (scheme);
-    g_free (scheme);
   }
 
   retval = info ||
