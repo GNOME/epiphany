@@ -1557,8 +1557,8 @@ window_cmd_open (GSimpleAction *action,
 
 typedef struct {
   EphyWebView *view;
-  const char *display_address;
-  const char *url;
+  char *display_address;
+  char *url;
   char *manifest_url;
   char *icon_href;
   char *title;
@@ -1640,6 +1640,8 @@ ephy_application_dialog_data_free (EphyApplicationDialogData *data)
     g_object_unref (data->framed_pixbuf);
   if (data->icon_v)
     g_variant_unref (data->icon_v);
+  g_free (data->display_address);
+  g_free (data->url);
   g_free (data->manifest_url);
   g_free (data->icon_href);
   g_free (data->title);
@@ -2335,8 +2337,8 @@ window_cmd_save_as_application (GSimpleAction *action,
   data = g_new0 (EphyApplicationDialogData, 1);
   data->window = g_object_ref (window);
   data->view = EPHY_WEB_VIEW (EPHY_GET_WEBKIT_WEB_VIEW_FROM_EMBED (embed));
-  data->display_address = ephy_web_view_get_display_address (data->view);
-  data->url = webkit_web_view_get_uri (WEBKIT_WEB_VIEW (data->view));
+  data->display_address = g_strdup (ephy_web_view_get_display_address (data->view));
+  data->url = g_strdup (webkit_web_view_get_uri (WEBKIT_WEB_VIEW (data->view)));
   data->cancellable = g_cancellable_new ();
 
   ephy_web_view_get_web_app_manifest_url (data->view, data->cancellable, got_manifest_url_cb, data);
