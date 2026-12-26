@@ -40,7 +40,7 @@ struct _EphyPasswordsView {
   GtkWidget *other_section;
   GtkWidget *other_heading;
   GtkWidget *listbox;
-  GtkWidget *confirmation_dialog;
+  AdwDialog *confirmation_dialog;
 
   char *current_origin;
   GCancellable *cancellable;
@@ -52,7 +52,6 @@ struct _EphyPasswordsView {
 G_DEFINE_FINAL_TYPE (EphyPasswordsView, ephy_passwords_view, ADW_TYPE_DIALOG)
 
 static void populate_model (EphyPasswordsView *passwords_view);
-static GtkWidget *confirmation_dialog_construct (EphyPasswordsView *self);
 static void schedule_passwords_refresh (EphyPasswordsView *self);
 static void ephy_passwords_view_dispose (GObject *object);
 
@@ -70,18 +69,24 @@ on_clear_button_clicked (EphyPasswordsView *self)
   if (!ephy_data_view_get_has_data (EPHY_DATA_VIEW (self->data_view)))
     return GDK_EVENT_PROPAGATE;
 
-  if (!self->confirmation_dialog) {
-    GtkWidget **confirmation_dialog;
-
-    self->confirmation_dialog = confirmation_dialog_construct (self);
-    confirmation_dialog = &self->confirmation_dialog;
-    g_object_add_weak_pointer (G_OBJECT (self->confirmation_dialog),
-                               (gpointer *)confirmation_dialog);
-  }
-
-  adw_dialog_present (ADW_DIALOG (self->confirmation_dialog), GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
+  adw_dialog_present (self->confirmation_dialog, GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
 
   return GDK_EVENT_STOP;
+}
+
+static void
+on_confirmation_dialog_delete (EphyPasswordsView *self)
+{
+  ephy_password_manager_forget_all (self->manager);
+
+  gtk_list_box_remove_all (GTK_LIST_BOX (self->current_listbox));
+  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
+  gtk_widget_set_visible (self->current_section, FALSE);
+  gtk_widget_set_visible (self->other_heading, FALSE);
+  gtk_widget_set_visible (self->other_section, TRUE);
+  ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
+
+  g_clear_list (&self->records, g_object_unref);
 }
 
 static void
@@ -187,9 +192,11 @@ ephy_passwords_view_class_init (EphyPasswordsViewClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyPasswordsView, other_heading);
   gtk_widget_class_bind_template_child (widget_class, EphyPasswordsView, listbox);
   gtk_widget_class_bind_template_child (widget_class, EphyPasswordsView, data_view);
+  gtk_widget_class_bind_template_child (widget_class, EphyPasswordsView, confirmation_dialog);
 
   gtk_widget_class_bind_template_callback (widget_class, on_search_text_changed);
   gtk_widget_class_bind_template_callback (widget_class, on_clear_button_clicked);
+  gtk_widget_class_bind_template_callback (widget_class, on_confirmation_dialog_delete);
 
   gtk_widget_class_add_binding (widget_class, GDK_KEY_Delete, GDK_SHIFT_MASK,
                                 (GtkShortcutFunc)on_clear_button_clicked,
@@ -208,44 +215,6 @@ ephy_passwords_view_dispose (GObject *object)
   g_clear_list (&self->records, g_object_unref);
 
   G_OBJECT_CLASS (ephy_passwords_view_parent_class)->dispose (object);
-}
-
-static void
-confirmation_dialog_response_cb (EphyPasswordsView *self)
-{
-  ephy_password_manager_forget_all (self->manager);
-
-  gtk_list_box_remove_all (GTK_LIST_BOX (self->current_listbox));
-  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
-  gtk_widget_set_visible (self->current_section, FALSE);
-  gtk_widget_set_visible (self->other_heading, FALSE);
-  gtk_widget_set_visible (self->other_section, TRUE);
-  ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
-
-  g_clear_list (&self->records, g_object_unref);
-}
-
-static GtkWidget *
-confirmation_dialog_construct (EphyPasswordsView *self)
-{
-  AdwDialog *dialog;
-
-  dialog = adw_alert_dialog_new (_("Delete All Passwords?"),
-                                 _("This will clear all locally stored passwords, and can not be undone."));
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("_Cancel"),
-                                  "delete", _("_Delete"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog),
-                                            "delete",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-
-  g_signal_connect_swapped (dialog, "response::delete",
-                            G_CALLBACK (confirmation_dialog_response_cb),
-                            self);
-
-  return GTK_WIDGET (dialog);
 }
 
 static void
