@@ -72,7 +72,7 @@ struct _EphyHistoryDialog {
   GtkWidget *selection_delete_button;
   GtkWidget *selection_open_button;
 
-  GtkWidget *confirmation_dialog;
+  AdwDialog *confirmation_dialog;
 
   GActionGroup *action_group;
 
@@ -828,24 +828,7 @@ static void
 on_clear_button_clicked (GtkButton         *button,
                          EphyHistoryDialog *self)
 {
-  AdwDialog *dialog;
-
-  dialog = adw_alert_dialog_new (_("Clear Browsing History?"),
-                                 _("All visible links will be permanently deleted"));
-
-  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
-                                  "cancel", _("_Cancel"),
-                                  "clear", _("Cl_ear"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog),
-                                            "clear",
-                                            ADW_RESPONSE_DESTRUCTIVE);
-
-  g_signal_connect_swapped (dialog, "response::clear",
-                            G_CALLBACK (confirmation_dialog_response_cb),
-                            self);
-
-  adw_dialog_present (dialog, GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
+  adw_dialog_present (self->confirmation_dialog, GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (self))));
 }
 
 static void
@@ -977,6 +960,7 @@ ephy_history_dialog_class_init (EphyHistoryDialogClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyHistoryDialog, select_all_button);
   gtk_widget_class_bind_template_child (widget_class, EphyHistoryDialog, selection_delete_button);
   gtk_widget_class_bind_template_child (widget_class, EphyHistoryDialog, selection_open_button);
+  gtk_widget_class_bind_template_child (widget_class, EphyHistoryDialog, confirmation_dialog);
 
   gtk_widget_class_bind_template_callback (widget_class, key_pressed_cb);
   gtk_widget_class_bind_template_callback (widget_class, key_released_cb);
@@ -990,6 +974,7 @@ ephy_history_dialog_class_init (EphyHistoryDialogClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, on_select_all_button_clicked);
   gtk_widget_class_bind_template_callback (widget_class, on_selection_delete_button_clicked);
   gtk_widget_class_bind_template_callback (widget_class, on_selection_open_button_clicked);
+  gtk_widget_class_bind_template_callback (widget_class, confirmation_dialog_response_cb);
 
   gtk_widget_class_add_binding (widget_class, GDK_KEY_Return, GDK_SHIFT_MASK,
                                 (GtkShortcutFunc)shift_activate_cb,

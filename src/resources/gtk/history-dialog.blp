@@ -167,3 +167,14 @@ template $EphyHistoryDialog: Adw.Dialog {
     key-released => $key_released_cb() swapped;
   }
 }
+
+Adw.AlertDialog confirmation_dialog {
+  heading: _("Clear Browsing History?");
+  body: _("All visible links will be permanently deleted");
+  response::clear => $confirmation_dialog_response_cb() swapped;
+
+  responses [
+    cancel: _("_Cancel"),
+    clear: _("Cl_ear") destructive,
+  ]
+}
