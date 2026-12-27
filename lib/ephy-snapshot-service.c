@@ -361,6 +361,15 @@ save_snapshot (GdkTexture *texture,
 {
   SnapshotAsyncData *data = g_task_get_task_data (task);
 
+  if (g_strcmp0 (webkit_web_view_get_uri (data->web_view), data->url) != 0) {
+    g_task_return_new_error (task,
+                             EPHY_SNAPSHOT_SERVICE_ERROR,
+                             EPHY_SNAPSHOT_SERVICE_ERROR_WEB_VIEW,
+                             "WebView URI changed while taking snapshot for \"%s\"", data->url);
+    g_object_unref (task);
+    return;
+  }
+
   data->snapshot = ephy_snapshot_service_prepare_snapshot (texture);
   if (!data->snapshot) {
     g_task_return_new_error (task,
@@ -373,7 +382,7 @@ save_snapshot (GdkTexture *texture,
 
   ephy_snapshot_service_save_snapshot_async (g_task_get_source_object (task),
                                              data->snapshot,
-                                             webkit_web_view_get_uri (data->web_view),
+                                             data->url,
                                              g_task_get_cancellable (task),
                                              (GAsyncReadyCallback)snapshot_saved,
                                              task);
