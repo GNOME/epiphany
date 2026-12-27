@@ -1017,7 +1017,13 @@ permission_request_cb (WebKitWebView           *web_view,
     return FALSE;
   }
 
-  address = ephy_web_view_get_address (EPHY_WEB_VIEW (web_view));
+  /* The current address may belong to a page that has not been committed yet,
+   * while the previous page is still running and making this request.
+   */
+  address = EPHY_WEB_VIEW (web_view)->last_committed_address;
+  if (!address)
+    return FALSE;
+
   origin = ephy_uri_to_security_origin (address);
   if (!origin)
     return FALSE;
