@@ -716,9 +716,21 @@ title_changed_cb (WebKitWebView *web_view,
   char *title_from_address = NULL;
   EphyWebView *webview = EPHY_WEB_VIEW (web_view);
   EphyHistoryService *history = webview->history_service;
+  g_autofree char *origin = NULL;
+  g_autofree char *committed_origin = NULL;
 
   uri = webkit_web_view_get_uri (web_view);
   title = webkit_web_view_get_title (web_view);
+
+  /* The URI may belong to a page that has not been committed yet, while the
+   * title still comes from the previous page.
+   */
+  if (uri)
+    origin = ephy_uri_to_security_origin (uri);
+  if (webview->last_committed_address)
+    committed_origin = ephy_uri_to_security_origin (webview->last_committed_address);
+  if (g_strcmp0 (origin, committed_origin) != 0)
+    return;
 
   if (!title && uri)
     title = title_from_address = ephy_embed_utils_get_title_from_address (uri);
