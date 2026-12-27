@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany gnome-47\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-04-23 18:29+0000\n"
-"PO-Revision-Date: 2026-04-30 11:34+0200\n"
+"POT-Creation-Date: 2026-11-22 17:19+0000\n"
+"PO-Revision-Date: 2026-12-27 05:04+0100\n"
 "Last-Translator: Peter Mráz <etkinator@gmail.com>\n"
 "Language-Team: slovenčina <>\n"
 "Language: sk\n"
@@ -21,9 +21,9 @@ msgstr ""
 "X-Generator: Poedit 3.9\n"
 
 #: data/org.gnome.Epiphany.desktop.in.in:2
-#: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:205
-#: embed/ephy-about-handler.c:237 src/ephy-main.c:104 src/ephy-main.c:268
-#: src/ephy-main.c:429 src/window-commands.c:1230
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:6 embed/ephy-about-handler.c:206
+#: embed/ephy-about-handler.c:238 src/ephy-main.c:104 src/ephy-main.c:268
+#: src/ephy-main.c:429 src/window-commands.c:1231
 msgid "Web"
 msgstr "Web"
 
@@ -1065,7 +1065,8 @@ msgid "A browser window"
 msgstr "Nové okno prehliadača"
 
 #. developer_name tag deprecated with Appstream 1.0
-#: data/org.gnome.Epiphany.metainfo.xml.in.in:36 src/window-commands.c:1240
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:36
+#: data/org.gnome.Epiphany.metainfo.xml.in.in:38 src/window-commands.c:1241
 msgid "The GNOME Project"
 msgstr "Projekt GNOME"
 
@@ -1073,48 +1074,48 @@ msgstr "Projekt GNOME"
 msgid "Memory usage"
 msgstr "Využitie pamäte"
 
-#: embed/ephy-about-handler.c:171
+#: embed/ephy-about-handler.c:172
 #, c-format
 msgid "Version %s"
 msgstr "Verzia %s"
 
-#: embed/ephy-about-handler.c:202
+#: embed/ephy-about-handler.c:203
 msgid "About Web"
 msgstr "O prehliadači Web"
 
-#: embed/ephy-about-handler.c:207 src/window-commands.c:1232
+#: embed/ephy-about-handler.c:208 src/window-commands.c:1233
 msgid "Epiphany Technology Preview"
 msgstr "Ukážka technológie Epiphany"
 
-#: embed/ephy-about-handler.c:210
+#: embed/ephy-about-handler.c:211
 msgid "A simple, clean, beautiful view of the web"
 msgstr "Jednoduchý, čistý a krásny pohľad na web"
 
 #. Displayed when opening applications without any installed web apps.
-#: embed/ephy-about-handler.c:274 embed/ephy-about-handler.c:277
-#: embed/ephy-about-handler.c:345 embed/ephy-about-handler.c:371
+#: embed/ephy-about-handler.c:275 embed/ephy-about-handler.c:278
+#: embed/ephy-about-handler.c:346 embed/ephy-about-handler.c:372
 msgid "Apps"
 msgstr "Aplikácie"
 
-#: embed/ephy-about-handler.c:278
+#: embed/ephy-about-handler.c:279
 msgid "List of installed web apps"
 msgstr "Zoznam nainštalovaných webových aplikácií"
 
 #. Translators: Desktop notification when a new web app is created.
-#: embed/ephy-about-handler.c:330 src/window-commands.c:2024
+#: embed/ephy-about-handler.c:331 src/window-commands.c:2026
 msgid "Launch"
 msgstr "Spustiť"
 
-#: embed/ephy-about-handler.c:330
+#: embed/ephy-about-handler.c:331
 msgid "Delete"
 msgstr "Odstrániť"
 
 #. Note for translators: this refers to the installation date.
-#: embed/ephy-about-handler.c:332
+#: embed/ephy-about-handler.c:333
 msgid "Installed on:"
 msgstr "Nainštalované dňa:"
 
-#: embed/ephy-about-handler.c:371
+#: embed/ephy-about-handler.c:372
 msgid ""
 "You can add your favorite website by clicking <b>Install as Web App…</b> "
 "within the page menu."
@@ -1123,24 +1124,36 @@ msgstr ""
 "webovú aplikáciu…</b> v ponuke stránky."
 
 #. Displayed when opening the browser for the first time.
-#: embed/ephy-about-handler.c:476
+#: embed/ephy-about-handler.c:478
 msgid "Welcome to Web"
 msgstr "Vitajte v prehliadači Web"
 
-#: embed/ephy-about-handler.c:476
+#: embed/ephy-about-handler.c:478
 msgid "Start browsing and your most-visited sites will appear here."
 msgstr "Začnite prehliadať a vaše najnavštevovanejšie stránky sa zobrazia tu."
 
-#: embed/ephy-about-handler.c:510
-#: embed/web-process-extension/resources/js/overview.js:151
+#: embed/ephy-about-handler.c:514
+#: embed/web-process-extension/resources/js/overview.js:165
 msgid "Remove from overview"
 msgstr "Odstrániť z prehľadu"
 
-#: embed/ephy-about-handler.c:599 embed/ephy-about-handler.c:600
+#: embed/ephy-about-handler.c:515
+#: embed/web-process-extension/resources/js/overview.js:174
+#: embed/web-process-extension/resources/js/overview.js:313
+msgid "Unpin from overview"
+msgstr "Odopne stránku z prehľadu"
+
+#: embed/ephy-about-handler.c:515
+#: embed/web-process-extension/resources/js/overview.js:174
+#: embed/web-process-extension/resources/js/overview.js:317
+msgid "Pin to overview"
+msgstr "Pripne stránku na prehľad"
+
+#: embed/ephy-about-handler.c:604 embed/ephy-about-handler.c:605
 msgid "Private Browsing"
 msgstr "Súkromné prehliadanie"
 
-#: embed/ephy-about-handler.c:601
+#: embed/ephy-about-handler.c:606
 msgid ""
 "You are currently browsing incognito. Pages viewed in this mode will not "
 "show up in your browsing history and all stored information will be cleared "
@@ -1150,14 +1163,14 @@ msgstr ""
 "sa nezobrazia v histórii prehliadania a všetky uložené informácie sa vymažú "
 "po zatvorení okna. Stiahnuté súbory sa zachovajú."
 
-#: embed/ephy-about-handler.c:605
+#: embed/ephy-about-handler.c:610
 msgid ""
 "Incognito mode hides your activity only from people using this computer."
 msgstr ""
 "Anonymný režim skryje vašu aktivitu iba pred ľuďmi, ktorí používajú tento "
 "počítač."
 
-#: embed/ephy-about-handler.c:607
+#: embed/ephy-about-handler.c:612
 msgid ""
 "It will not hide your activity from your employer if you are at work. Your "
 "internet service provider, your government, other governments, the websites "
@@ -1168,40 +1181,44 @@ msgstr ""
 "ktoré navštevujete, a inzerenti na týchto webových stránkach vás môžu stále "
 "sledovať."
 
-#: embed/ephy-client-certificate-manager.c:310
+#: embed/ephy-client-certificate-manager.c:320
 msgid "PIN required"
 msgstr "Vyžaduje sa PIN"
 
-#: embed/ephy-client-certificate-manager.c:313
+#: embed/ephy-client-certificate-manager.c:323
 #, c-format
 msgid "Please enter PIN for %s, to authenticate at %s:%d."
 msgstr "Zadajte prosím PIN pre %s, na overenie na %s:%d."
 
-#: embed/ephy-client-certificate-manager.c:321
-#: embed/ephy-client-certificate-manager.c:446 embed/ephy-download.c:771
-#: embed/ephy-web-view.c:1356 src/ephy-history-dialog.c:867
-#: src/ephy-passwords-view.c:158 src/ephy-shell.c:417 src/ephy-window.c:272
-#: src/ephy-window.c:2317 src/preferences/autofill-view.c:363
-#: src/preferences/extension-view.c:117
-#: src/resources/gtk/bookmark-properties.blp:20
-#: src/resources/gtk/firefox-sync-dialog.blp:100
+#: embed/ephy-client-certificate-manager.c:331
+#: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:765
+#: embed/ephy-web-view.c:1338 src/ephy-history-dialog.c:860
+#: src/ephy-passwords-view.c:156 src/ephy-shell.c:418 src/ephy-window.c:276
+#: src/ephy-window.c:2349 src/preferences/autofill-view.c:365
+#: src/preferences/extension-view.c:115
+#: src/resources/gtk/bookmark-properties.blp:29
+#: src/resources/gtk/firefox-sync-dialog.blp:101
 #: src/resources/gtk/history-dialog.blp:55
-#: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:363
-#: src/window-commands.c:568 src/window-commands.c:934
-#: src/window-commands.c:1410 src/window-commands.c:2117
-#: src/window-commands.c:3176
+#: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:364
+#: src/window-commands.c:569 src/window-commands.c:935
+#: src/window-commands.c:1411 src/window-commands.c:2119
+#: src/window-commands.c:3229
 msgid "_Cancel"
 msgstr "_Zrušiť"
 
-#: embed/ephy-client-certificate-manager.c:322
+#: embed/ephy-client-certificate-manager.c:332
 msgid "_Login"
 msgstr "_Prihlásiť sa"
 
-#: embed/ephy-client-certificate-manager.c:431
+#: embed/ephy-client-certificate-manager.c:344
+msgid "PIN"
+msgstr "PIN"
+
+#: embed/ephy-client-certificate-manager.c:440
 msgid "Select certificate"
 msgstr "Vyberte certifikát"
 
-#: embed/ephy-client-certificate-manager.c:435
+#: embed/ephy-client-certificate-manager.c:444
 #, c-format
 msgid ""
 "The website %s:%d requests that you provide a certificate for authentication "
@@ -1210,118 +1227,118 @@ msgstr ""
 "Webová stránka %s:%d požaduje, aby ste poskytli certifikát na overenie pre "
 "%s."
 
-#: embed/ephy-client-certificate-manager.c:440
+#: embed/ephy-client-certificate-manager.c:449
 #, c-format
 msgid ""
 "The website %s:%d requests that you provide a certificate for authentication."
 msgstr ""
 "Webová stránka %s:%d požaduje, aby ste poskytli certifikát na overenie."
 
-#: embed/ephy-client-certificate-manager.c:447 src/window-commands.c:367
+#: embed/ephy-client-certificate-manager.c:456 src/window-commands.c:368
 msgid "_Select"
 msgstr "_Vybrať"
 
-#: embed/ephy-client-certificate-manager.c:489
+#: embed/ephy-client-certificate-manager.c:498
 msgid "Remember Decision"
 msgstr "Pamätať si rozhodnutie"
 
-#: embed/ephy-client-certificate-manager.c:492
+#: embed/ephy-client-certificate-manager.c:501
 msgid "Never"
 msgstr "Nikdy"
 
-#: embed/ephy-client-certificate-manager.c:493
+#: embed/ephy-client-certificate-manager.c:502
 msgid "For Session"
 msgstr "Pre reláciu"
 
-#: embed/ephy-client-certificate-manager.c:494
+#: embed/ephy-client-certificate-manager.c:503
 msgid "Permanently"
 msgstr "Trvale"
 
-#: embed/ephy-download.c:719 src/preferences/prefs-general-page.c:589
+#: embed/ephy-download.c:713 src/preferences/prefs-general-page.c:590
 msgid "Select a Directory"
 msgstr "Vyberte priečinok"
 
-#: embed/ephy-download.c:727
+#: embed/ephy-download.c:721
 msgid "Select the Destination"
 msgstr "Vyberte cieľ"
 
-#: embed/ephy-download.c:769
+#: embed/ephy-download.c:763
 msgid "Download Requested"
 msgstr "Požadované stiahnutie"
 
-#: embed/ephy-download.c:772
+#: embed/ephy-download.c:766
 msgid "_Download"
 msgstr "_Stiahnuť"
 
 #. Type
-#: embed/ephy-download.c:800
+#: embed/ephy-download.c:794
 #, c-format
 msgid "Type: %s (%s)"
 msgstr "Typ: %s (%s)"
 
 #. Source
-#: embed/ephy-download.c:806
+#: embed/ephy-download.c:800
 #, c-format
 msgid "Source: %s"
 msgstr "Zdroj: %s"
 
 #. Question
-#: embed/ephy-download.c:812
+#: embed/ephy-download.c:806
 msgid "Where do you want to save the file?"
 msgstr "Kam chcete uložiť súbor?"
 
 #. Translators: a desktop notification when a download finishes.
-#: embed/ephy-download.c:971
+#: embed/ephy-download.c:965
 #, c-format
 msgid "Finished downloading %s"
 msgstr "Sťahovanie %s bolo dokončené"
 
 #. Translators: the title of the notification.
-#: embed/ephy-download.c:973 src/ephy-window.c:4123
+#: embed/ephy-download.c:967 src/ephy-window.c:4144
 msgid "Download finished"
 msgstr "Sťahovanie dokončené"
 
 #. Translators: 'ESC' and 'F11' are keyboard keys.
-#: embed/ephy-embed.c:566
+#: embed/ephy-embed.c:554
 #, c-format
 msgid "Press %s to exit fullscreen"
 msgstr "Stlačte %s na ukončenie režimu celej obrazovky"
 
-#: embed/ephy-embed.c:566
+#: embed/ephy-embed.c:554
 msgid "ESC"
 msgstr "ESC"
 
-#: embed/ephy-embed.c:566
+#: embed/ephy-embed.c:554
 msgid "F11"
 msgstr "F11"
 
 #. Translators: this means WebDriver control.
-#: embed/ephy-embed.c:843
+#: embed/ephy-embed.c:828
 msgid "Web is being controlled by automation"
 msgstr "Web je ovládaný automatizáciou"
 
-#: embed/ephy-embed-autofill.c:115
+#: embed/ephy-embed-autofill.c:116
 msgid "Autofill All Fields"
 msgstr "Automaticky vyplniť všetky polia"
 
-#: embed/ephy-embed-autofill.c:124
+#: embed/ephy-embed-autofill.c:125
 msgid "Autofill Personal Fields"
 msgstr "Automaticky vyplniť osobné polia"
 
-#: embed/ephy-embed-autofill.c:132
+#: embed/ephy-embed-autofill.c:133
 msgid "Fill This Field"
 msgstr "Vyplniť toto pole"
 
-#: embed/ephy-embed-autofill.c:140
+#: embed/ephy-embed-autofill.c:141
 msgid "Do Not Autofill"
 msgstr "Nevyplňovať automaticky"
 
-#: embed/ephy-embed-shell.c:671
+#: embed/ephy-embed-shell.c:708
 #, c-format
 msgid "URI %s not authorized to access Epiphany resource %s"
 msgstr "URI %s nemá povolenie na prístup k zdroju Epiphany %s"
 
-#: embed/ephy-embed-utils.c:72
+#: embed/ephy-embed-utils.c:74
 #, c-format
 msgid "Send an email message to “%s”"
 msgstr "Odoslať e-mailovú správu na „%s“"
@@ -1334,309 +1351,309 @@ msgstr "Odoslať e-mailovú správu na „%s“"
 #. * when you hover such link, at the same place as regular URLs when you hover
 #. * a link in a web page.
 #.
-#: embed/ephy-embed-utils.c:84
+#: embed/ephy-embed-utils.c:86
 #, c-format
 msgid ", “%s”"
 msgstr ", „%s“"
 
-#: embed/ephy-embed-utils.h:31
+#: embed/ephy-embed-utils.h:32
 msgid "Blank page"
 msgstr "Prázdna stránka"
 
 #. Title for the blank page
-#: embed/ephy-embed-utils.h:32 src/resources/gtk/action-bar-start.blp:104
+#: embed/ephy-embed-utils.h:33 src/resources/gtk/action-bar-start.blp:104
 msgid "New Tab"
 msgstr "Nová karta"
 
-#: embed/ephy-encodings.c:58
+#: embed/ephy-encodings.c:59
 msgid "Arabic (_IBM-864)"
 msgstr "Arabčina (_IBM-864)"
 
-#: embed/ephy-encodings.c:59
+#: embed/ephy-encodings.c:60
 msgid "Arabic (ISO-_8859-6)"
 msgstr "Arabčina (ISO-_8859-6)"
 
-#: embed/ephy-encodings.c:60
+#: embed/ephy-encodings.c:61
 msgid "Arabic (_MacArabic)"
 msgstr "Arabčina (_MacArabic)"
 
-#: embed/ephy-encodings.c:61
+#: embed/ephy-encodings.c:62
 msgid "Arabic (_Windows-1256)"
 msgstr "Arabčina (_Windows-1256)"
 
-#: embed/ephy-encodings.c:62
+#: embed/ephy-encodings.c:63
 msgid "Baltic (_ISO-8859-13)"
 msgstr "Baltické jazyky (_ISO-8859-13)"
 
-#: embed/ephy-encodings.c:63
+#: embed/ephy-encodings.c:64
 msgid "Baltic (I_SO-8859-4)"
 msgstr "Baltické jazyky (I_SO-8859-4)"
 
-#: embed/ephy-encodings.c:64
+#: embed/ephy-encodings.c:65
 msgid "Baltic (_Windows-1257)"
 msgstr "Baltické jazyky (_Windows-1257)"
 
-#: embed/ephy-encodings.c:65
+#: embed/ephy-encodings.c:66
 msgid "_Armenian (ARMSCII-8)"
 msgstr "_Arménčina (ARMSCII-8)"
 
-#: embed/ephy-encodings.c:66
+#: embed/ephy-encodings.c:67
 msgid "_Georgian (GEOSTD8)"
 msgstr "_Gruzínčina (GEOSTD8)"
 
-#: embed/ephy-encodings.c:67
+#: embed/ephy-encodings.c:68
 msgid "Central European (_IBM-852)"
 msgstr "Stredoeurópske jazyky (_IBM-852)"
 
-#: embed/ephy-encodings.c:68
+#: embed/ephy-encodings.c:69
 msgid "Central European (I_SO-8859-2)"
 msgstr "Stredoeurópske jazyky (I_SO-8859-2)"
 
-#: embed/ephy-encodings.c:69
+#: embed/ephy-encodings.c:70
 msgid "Central European (_MacCE)"
 msgstr "Stredoeurópske jazyky (_MacCE)"
 
-#: embed/ephy-encodings.c:70
+#: embed/ephy-encodings.c:71
 msgid "Central European (_Windows-1250)"
 msgstr "Stredoeurópske jazyky (_Windows-1250)"
 
-#: embed/ephy-encodings.c:71
+#: embed/ephy-encodings.c:72
 msgid "Chinese Simplified (_GB18030)"
 msgstr "Zjednodušená čínština (_GB18030)"
 
-#: embed/ephy-encodings.c:72
+#: embed/ephy-encodings.c:73
 msgid "Chinese Simplified (G_B2312)"
 msgstr "Zjednodušená čínština (G_B2312)"
 
-#: embed/ephy-encodings.c:73
+#: embed/ephy-encodings.c:74
 msgid "Chinese Simplified (GB_K)"
 msgstr "Zjednodušená čínština (GB_K)"
 
-#: embed/ephy-encodings.c:74
+#: embed/ephy-encodings.c:75
 msgid "Chinese Simplified (_HZ)"
 msgstr "Zjednodušená čínština (_HZ)"
 
-#: embed/ephy-encodings.c:75
+#: embed/ephy-encodings.c:76
 msgid "Chinese Simplified (_ISO-2022-CN)"
 msgstr "Zjednodušená čínština (_ISO-2022-CN)"
 
-#: embed/ephy-encodings.c:76
+#: embed/ephy-encodings.c:77
 msgid "Chinese Traditional (Big_5)"
 msgstr "Tradičná čínština (Big_5)"
 
-#: embed/ephy-encodings.c:77
+#: embed/ephy-encodings.c:78
 msgid "Chinese Traditional (Big5-HK_SCS)"
 msgstr "Tradičná čínština (Big5-HK_SCS)"
 
-#: embed/ephy-encodings.c:78
+#: embed/ephy-encodings.c:79
 msgid "Chinese Traditional (_EUC-TW)"
 msgstr "Tradičná čínština (_EUC-TW)"
 
-#: embed/ephy-encodings.c:79
+#: embed/ephy-encodings.c:80
 msgid "Cyrillic (_IBM-855)"
 msgstr "Cyrilika (_IBM-855)"
 
-#: embed/ephy-encodings.c:80
+#: embed/ephy-encodings.c:81
 msgid "Cyrillic (I_SO-8859-5)"
 msgstr "Cyrilika (I_SO-8859-5)"
 
-#: embed/ephy-encodings.c:81
+#: embed/ephy-encodings.c:82
 msgid "Cyrillic (IS_O-IR-111)"
 msgstr "Cyrilika (IS_O-IR-111)"
 
-#: embed/ephy-encodings.c:82
+#: embed/ephy-encodings.c:83
 msgid "Cyrillic (_KOI8-R)"
 msgstr "Cyrilika (_KOI8-R)"
 
-#: embed/ephy-encodings.c:83
+#: embed/ephy-encodings.c:84
 msgid "Cyrillic (_MacCyrillic)"
 msgstr "Cyrilika (_MacCyrillic)"
 
-#: embed/ephy-encodings.c:84
+#: embed/ephy-encodings.c:85
 msgid "Cyrillic (_Windows-1251)"
 msgstr "Cyrilika (_Windows-1251)"
 
-#: embed/ephy-encodings.c:85
+#: embed/ephy-encodings.c:86
 msgid "Cyrillic/_Russian (IBM-866)"
 msgstr "Cyrilika/Ruština (_IBM-866)"
 
-#: embed/ephy-encodings.c:86
+#: embed/ephy-encodings.c:87
 msgid "Greek (_ISO-8859-7)"
 msgstr "Gréčtina (_ISO-8859-7)"
 
-#: embed/ephy-encodings.c:87
+#: embed/ephy-encodings.c:88
 msgid "Greek (_MacGreek)"
 msgstr "Gréčtina (_MacGreek)"
 
-#: embed/ephy-encodings.c:88
+#: embed/ephy-encodings.c:89
 msgid "Greek (_Windows-1253)"
 msgstr "Gréčtina (_Windows-1253)"
 
-#: embed/ephy-encodings.c:89
+#: embed/ephy-encodings.c:90
 msgid "Gujarati (_MacGujarati)"
 msgstr "Gudžarátčina (_MacGujarati)"
 
-#: embed/ephy-encodings.c:90
+#: embed/ephy-encodings.c:91
 msgid "Gurmukhi (Mac_Gurmukhi)"
 msgstr "Gurmukhi (_MacGurmukhi)"
 
-#: embed/ephy-encodings.c:91
+#: embed/ephy-encodings.c:92
 msgid "Hindi (Mac_Devanagari)"
 msgstr "Hindčina (_MacDevanagari)"
 
-#: embed/ephy-encodings.c:92
+#: embed/ephy-encodings.c:93
 msgid "Hebrew (_IBM-862)"
 msgstr "Hebrejčina (_IBM-862)"
 
-#: embed/ephy-encodings.c:93
+#: embed/ephy-encodings.c:94
 msgid "Hebrew (IS_O-8859-8-I)"
 msgstr "Hebrejčina (IS_O-8859-8-I)"
 
-#: embed/ephy-encodings.c:94
+#: embed/ephy-encodings.c:95
 msgid "Hebrew (_MacHebrew)"
 msgstr "Hebrejčina (_MacHebrew)"
 
-#: embed/ephy-encodings.c:95
+#: embed/ephy-encodings.c:96
 msgid "Hebrew (_Windows-1255)"
 msgstr "Hebrejčina (_Windows-1255)"
 
-#: embed/ephy-encodings.c:96
+#: embed/ephy-encodings.c:97
 msgid "_Visual Hebrew (ISO-8859-8)"
 msgstr "_Vizuálna hebrejčina (ISO-8859-8)"
 
-#: embed/ephy-encodings.c:97
+#: embed/ephy-encodings.c:98
 msgid "Japanese (_EUC-JP)"
 msgstr "Japončina (_EUC-JP)"
 
-#: embed/ephy-encodings.c:98
+#: embed/ephy-encodings.c:99
 msgid "Japanese (_ISO-2022-JP)"
 msgstr "Japončina (_ISO-2022-JP)"
 
-#: embed/ephy-encodings.c:99
+#: embed/ephy-encodings.c:100
 msgid "Japanese (_Shift-JIS)"
 msgstr "Japončina (_Shift-JIS)"
 
-#: embed/ephy-encodings.c:100
+#: embed/ephy-encodings.c:101
 msgid "Korean (_EUC-KR)"
 msgstr "Kórejčina (_EUC-KR)"
 
-#: embed/ephy-encodings.c:101
+#: embed/ephy-encodings.c:102
 msgid "Korean (_ISO-2022-KR)"
 msgstr "Kórejčina (_ISO-2022-KR)"
 
-#: embed/ephy-encodings.c:102
+#: embed/ephy-encodings.c:103
 msgid "Korean (_JOHAB)"
 msgstr "Kórejčina (_JOHAB)"
 
-#: embed/ephy-encodings.c:103
+#: embed/ephy-encodings.c:104
 msgid "Korean (_UHC)"
 msgstr "Kórejčina (_UHC)"
 
-#: embed/ephy-encodings.c:104
+#: embed/ephy-encodings.c:105
 msgid "_Celtic (ISO-8859-14)"
 msgstr "_Keltské jazyky (ISO-8859-14)"
 
-#: embed/ephy-encodings.c:105
+#: embed/ephy-encodings.c:106
 msgid "_Icelandic (MacIcelandic)"
 msgstr "_Islandčina (_MacIcelandic)"
 
-#: embed/ephy-encodings.c:106
+#: embed/ephy-encodings.c:107
 msgid "_Nordic (ISO-8859-10)"
 msgstr "_Severské jazyky (ISO-8859-10)"
 
-#: embed/ephy-encodings.c:107
+#: embed/ephy-encodings.c:108
 msgid "_Persian (MacFarsi)"
 msgstr "_Perzština (_MacFarsi)"
 
-#: embed/ephy-encodings.c:108
+#: embed/ephy-encodings.c:109
 msgid "Croatian (Mac_Croatian)"
 msgstr "Chorvátčina (_MacCroatian)"
 
-#: embed/ephy-encodings.c:109
+#: embed/ephy-encodings.c:110
 msgid "_Romanian (MacRomanian)"
 msgstr "_Rumunčina (_MacRomanian)"
 
-#: embed/ephy-encodings.c:110
+#: embed/ephy-encodings.c:111
 msgid "R_omanian (ISO-8859-16)"
 msgstr "Rumunčina (ISO-8859-16)"
 
-#: embed/ephy-encodings.c:111
+#: embed/ephy-encodings.c:112
 msgid "South _European (ISO-8859-3)"
 msgstr "Juhoeurópske jazyky (_ISO-8859-3)"
 
-#: embed/ephy-encodings.c:112
+#: embed/ephy-encodings.c:113
 msgid "Thai (TIS-_620)"
 msgstr "Thajčina (TIS-_620)"
 
-#: embed/ephy-encodings.c:113
+#: embed/ephy-encodings.c:114
 msgid "Thai (IS_O-8859-11)"
 msgstr "Thajčina (IS_O-8859-11)"
 
-#: embed/ephy-encodings.c:114
+#: embed/ephy-encodings.c:115
 msgid "_Thai (Windows-874)"
 msgstr "_Thajčina (_Windows-874)"
 
-#: embed/ephy-encodings.c:115
+#: embed/ephy-encodings.c:116
 msgid "Turkish (_IBM-857)"
 msgstr "Turečtina (_IBM-857)"
 
-#: embed/ephy-encodings.c:116
+#: embed/ephy-encodings.c:117
 msgid "Turkish (I_SO-8859-9)"
 msgstr "Turečtina (I_SO-8859-9)"
 
-#: embed/ephy-encodings.c:117
+#: embed/ephy-encodings.c:118
 msgid "Turkish (_MacTurkish)"
 msgstr "Turečtina (_MacTurkish)"
 
-#: embed/ephy-encodings.c:118
+#: embed/ephy-encodings.c:119
 msgid "Turkish (_Windows-1254)"
 msgstr "Turečtina (_Windows-1254)"
 
-#: embed/ephy-encodings.c:119
+#: embed/ephy-encodings.c:120
 msgid "Unicode (UTF-_8)"
 msgstr "Unicode (UTF-_8)"
 
-#: embed/ephy-encodings.c:120
+#: embed/ephy-encodings.c:121
 msgid "Cyrillic/Ukrainian (_KOI8-U)"
 msgstr "Cyrilika/Ukrajinčina (_KOI8-U)"
 
-#: embed/ephy-encodings.c:121
+#: embed/ephy-encodings.c:122
 msgid "Cyrillic/Ukrainian (Mac_Ukrainian)"
 msgstr "Cyrilika/Ukrajinčina (_MacUkrainian)"
 
-#: embed/ephy-encodings.c:122
+#: embed/ephy-encodings.c:123
 msgid "Vietnamese (_TCVN)"
 msgstr "Vietnamčina (_TCVN)"
 
-#: embed/ephy-encodings.c:123
+#: embed/ephy-encodings.c:124
 msgid "Vietnamese (_VISCII)"
 msgstr "Vietnamčina (_VISCII)"
 
-#: embed/ephy-encodings.c:124
+#: embed/ephy-encodings.c:125
 msgid "Vietnamese (V_PS)"
 msgstr "Vietnamčina (_VPS)"
 
-#: embed/ephy-encodings.c:125
+#: embed/ephy-encodings.c:126
 msgid "Vietnamese (_Windows-1258)"
 msgstr "Vietnamčina (_Windows-1258)"
 
-#: embed/ephy-encodings.c:126
+#: embed/ephy-encodings.c:127
 msgid "Western (_IBM-850)"
 msgstr "Západné jazyky (_IBM-850)"
 
-#: embed/ephy-encodings.c:127
+#: embed/ephy-encodings.c:128
 msgid "Western (_ISO-8859-1)"
 msgstr "Západné jazyky (_ISO-8859-1)"
 
-#: embed/ephy-encodings.c:128
+#: embed/ephy-encodings.c:129
 msgid "Western (IS_O-8859-15)"
 msgstr "Západné jazyky (IS_O-8859-15)"
 
-#: embed/ephy-encodings.c:129
+#: embed/ephy-encodings.c:130
 msgid "Western (_MacRoman)"
 msgstr "Západné jazyky (_MacRoman)"
 
-#: embed/ephy-encodings.c:130
+#: embed/ephy-encodings.c:131
 msgid "Western (_Windows-1252)"
 msgstr "Západné jazyky (_Windows-1252)"
 
@@ -1644,132 +1661,132 @@ msgstr "Západné jazyky (_Windows-1252)"
 #. * pollute the "related" part of the encodings menu with them, so we
 #. * set the language group to 0 here.
 #.
-#: embed/ephy-encodings.c:136
+#: embed/ephy-encodings.c:137
 msgid "English (_US-ASCII)"
 msgstr "Angličtina (_US-ASCII)"
 
-#: embed/ephy-encodings.c:137
+#: embed/ephy-encodings.c:138
 msgid "Unicode (UTF-_16 BE)"
 msgstr "Unicode (UTF-_16 BE)"
 
-#: embed/ephy-encodings.c:138
+#: embed/ephy-encodings.c:139
 msgid "Unicode (UTF-1_6 LE)"
 msgstr "Unicode (UTF-1_6 LE)"
 
-#: embed/ephy-encodings.c:139
+#: embed/ephy-encodings.c:140
 msgid "Unicode (UTF-_32 BE)"
 msgstr "Unicode (UTF-_32 BE)"
 
-#: embed/ephy-encodings.c:140
+#: embed/ephy-encodings.c:141
 msgid "Unicode (UTF-3_2 LE)"
 msgstr "Unicode (UTF-3_2 LE)"
 
 #. Translators: this is the title that an unknown encoding will
 #. * be displayed as.
 #.
-#: embed/ephy-encodings.c:219
+#: embed/ephy-encodings.c:220
 #, c-format
 msgid "Unknown (%s)"
 msgstr "Neznáme (%s)"
 
-#: embed/ephy-find-toolbar.c:290
+#: embed/ephy-find-toolbar.c:286
 msgid "Type to search…"
 msgstr "Píšte pre vyhľadávanie…"
 
-#: embed/ephy-find-toolbar.c:296
+#: embed/ephy-find-toolbar.c:292
 msgid "Find previous occurrence of the search string"
 msgstr "Nájsť predchádzajúci výskyt hľadaného reťazca"
 
-#: embed/ephy-find-toolbar.c:303
+#: embed/ephy-find-toolbar.c:299
 msgid "Find next occurrence of the search string"
 msgstr "Nájsť nasledujúci výskyt hľadaného reťazca"
 
-#: embed/ephy-find-toolbar.c:323
+#: embed/ephy-find-toolbar.c:319
 msgid "_Case Sensitive"
 msgstr "_Zohľadniť veľkosť písmen"
 
-#: embed/ephy-find-toolbar.c:324
+#: embed/ephy-find-toolbar.c:320
 msgid "Match Whole _Word Only"
 msgstr "Porovnávať iba celé slová"
 
-#: embed/ephy-find-toolbar.c:327
+#: embed/ephy-find-toolbar.c:323
 msgid "Search Options"
 msgstr "Možnosti vyhľadávania"
 
-#: embed/ephy-reader-handler.c:315
+#: embed/ephy-reader-handler.c:319 embed/ephy-view-source-handler.c:261
 #, c-format
 msgid "%s is not a valid URI"
 msgstr "%s nie je platná URI"
 
-#: embed/ephy-search-entry.c:495
+#: embed/ephy-search-entry.c:491
 msgid "Text not found"
 msgstr "Text nebol nájdený"
 
-#: embed/ephy-search-entry.c:499
+#: embed/ephy-search-entry.c:495
 msgid "Search wrapped back to the top"
 msgstr "Vyhľadávanie sa preklopilo späť na začiatok"
 
-#: embed/ephy-web-view.c:248 lib/ephy-file-dialog-utils.c:76
+#: embed/ephy-web-view.c:247 lib/ephy-file-dialog-utils.c:76
 msgid "All files"
 msgstr "Všetky súbory"
 
-#: embed/ephy-web-view.c:257 lib/ephy-file-dialog-utils.c:64
+#: embed/ephy-web-view.c:256 lib/ephy-file-dialog-utils.c:64
 msgid "All supported types"
 msgstr "Všetky podporované typy"
 
 #. Translators: Message appears when insecure password form is focused.
-#: embed/ephy-web-view.c:628
+#: embed/ephy-web-view.c:594
 msgid "This form is not secure ‒ passwords will not be kept private"
 msgstr "Tento formulár nie je zabezpečený – heslá nebudú uchované v súkromí"
 
-#: embed/ephy-web-view.c:629 embed/ephy-web-view.c:3623
+#: embed/ephy-web-view.c:595 embed/ephy-web-view.c:3643
 msgid "_Dismiss"
 msgstr "_Zavrieť"
 
-#: embed/ephy-web-view.c:805
+#: embed/ephy-web-view.c:771
 msgid "Web process crashed"
 msgstr "Webový proces sa zrútil"
 
-#: embed/ephy-web-view.c:808
+#: embed/ephy-web-view.c:774
 msgid "Web process terminated due to exceeding memory limit"
 msgstr "Webový proces bol ukončený z dôvodu prekročenia limitu pamäte"
 
-#: embed/ephy-web-view.c:811
+#: embed/ephy-web-view.c:777
 msgid "Web process terminated by API request"
 msgstr "Webový proces bol ukončený požiadavkou API"
 
-#: embed/ephy-web-view.c:856
+#: embed/ephy-web-view.c:824
 msgid "Page Unresponsive"
 msgstr "Stránka nereaguje"
 
-#: embed/ephy-web-view.c:859
+#: embed/ephy-web-view.c:827
 #, c-format
 msgid "The current page “%s” is not responding"
 msgstr "Aktuálna stránka „%s“ nereaguje"
 
-#: embed/ephy-web-view.c:863
+#: embed/ephy-web-view.c:831
 msgid "_Wait"
 msgstr "_Počkať"
 
-#: embed/ephy-web-view.c:864
+#: embed/ephy-web-view.c:832
 msgid "Force _Stop"
 msgstr "_Násilne zastaviť"
 
 #. translators: %s here is the address of the web page
-#: embed/ephy-web-view.c:1110
+#: embed/ephy-web-view.c:1092
 #, c-format
 msgid "Loading “%s”…"
 msgstr "Načítava sa „%s“…"
 
-#: embed/ephy-web-view.c:1112 embed/ephy-web-view.c:1118
+#: embed/ephy-web-view.c:1094 embed/ephy-web-view.c:1100
 msgid "Loading…"
 msgstr "Načítava sa…"
 
-#: embed/ephy-web-view.c:1349
+#: embed/ephy-web-view.c:1331
 msgid "Delete Web App?"
 msgstr "Odstrániť webovú aplikáciu?"
 
-#: embed/ephy-web-view.c:1352
+#: embed/ephy-web-view.c:1334
 #, c-format
 msgid ""
 "“%s” will be removed. You will have to re-install the website as an app from "
@@ -1778,13 +1795,13 @@ msgstr ""
 "„%s“ bude odstránená. Ak ju budete chcieť znova použiť, budete musieť webovú "
 "stránku znova nainštalovať ako aplikáciu prostredníctvom ponuky."
 
-#: embed/ephy-web-view.c:1357 src/ephy-passwords-view.c:159
-#: src/preferences/autofill-view.c:364 src/resources/gtk/history-dialog.blp:144
+#: embed/ephy-web-view.c:1339 src/ephy-passwords-view.c:157
+#: src/preferences/autofill-view.c:366 src/resources/gtk/history-dialog.blp:144
 msgid "_Delete"
 msgstr "_Odstrániť"
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1786
+#: embed/ephy-web-view.c:1801
 msgid ""
 "This website presented identification that belongs to a different website."
 msgstr ""
@@ -1792,7 +1809,7 @@ msgstr ""
 "stránke."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1791
+#: embed/ephy-web-view.c:1806
 msgid ""
 "This website’s identification is too old to trust. Check the date on your "
 "computer’s calendar."
@@ -1801,12 +1818,12 @@ msgstr ""
 "možné dôverovať. Skontrolujte dátum v kalendári vášho počítača."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1796
+#: embed/ephy-web-view.c:1811
 msgid "This website’s identification was not issued by a trusted organization."
 msgstr "Identifikáciu tejto webovej stránky nevydala dôveryhodná organizácia."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1801
+#: embed/ephy-web-view.c:1816
 msgid ""
 "This website’s identification could not be processed. It may be corrupted."
 msgstr ""
@@ -1814,7 +1831,7 @@ msgstr ""
 "poškodená."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1806
+#: embed/ephy-web-view.c:1821
 msgid ""
 "This website’s identification has been revoked by the trusted organization "
 "that issued it."
@@ -1823,7 +1840,7 @@ msgstr ""
 "organizáciou, ktorá ju vydala."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1811
+#: embed/ephy-web-view.c:1826
 msgid ""
 "This website’s identification cannot be trusted because it uses very weak "
 "encryption."
@@ -1832,7 +1849,7 @@ msgstr ""
 "slabé šifrovanie."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1816
+#: embed/ephy-web-view.c:1831
 msgid ""
 "This website’s identification is only valid for future dates. Check the date "
 "on your computer’s calendar."
@@ -1842,24 +1859,24 @@ msgstr ""
 
 #. Page title when a site cannot be loaded due to a network error.
 #. Page title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1881 embed/ephy-web-view.c:1937
+#: embed/ephy-web-view.c:1897 embed/ephy-web-view.c:1954
 #, c-format
 msgid "Problem Loading Page"
 msgstr "Problém s načítaním stránky"
 
 #. Message title when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1884
+#: embed/ephy-web-view.c:1900
 msgid "Unable to display this website"
 msgstr "Túto webovú stránku nie je možné zobraziť"
 
 #. Error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1889
+#: embed/ephy-web-view.c:1905
 #, c-format
 msgid "The site at %s seems to be unavailable."
 msgstr "Zdá sa, že stránka na adrese %s nie je dostupná."
 
 #. Further error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1893
+#: embed/ephy-web-view.c:1909
 msgid ""
 "It may be temporarily inaccessible or moved to a new address. You may wish "
 "to verify that your internet connection is working correctly."
@@ -1868,7 +1885,7 @@ msgstr ""
 "skontrolovať, či vaše internetové pripojenie funguje správne."
 
 #. Technical details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1903
+#: embed/ephy-web-view.c:1920
 #, c-format
 msgid "The precise error was: %s"
 msgstr "Presná chyba bola: %s"
@@ -1878,49 +1895,49 @@ msgstr "Presná chyba bola: %s"
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
 #. Translators: tooltip for the refresh button
-#: embed/ephy-web-view.c:1908 embed/ephy-web-view.c:1961
-#: embed/ephy-web-view.c:1997 embed/ephy-web-view.c:2033
-#: src/ephy-action-bar-start.c:37 src/ephy-location-entry.c:1583
+#: embed/ephy-web-view.c:1925 embed/ephy-web-view.c:1978
+#: embed/ephy-web-view.c:2014 embed/ephy-web-view.c:2050
+#: src/ephy-action-bar-start.c:37 src/ephy-location-entry.c:1604
 msgid "Reload"
 msgstr "Obnoviť"
 
 #. Mnemonic for the Reload button on browser error pages.
-#: embed/ephy-web-view.c:1912 embed/ephy-web-view.c:1965
-#: embed/ephy-web-view.c:2001 embed/ephy-web-view.c:2037
+#: embed/ephy-web-view.c:1929 embed/ephy-web-view.c:1982
+#: embed/ephy-web-view.c:2018 embed/ephy-web-view.c:2054
 msgctxt "reload-access-key"
 msgid "R"
 msgstr "O"
 
 #. Message title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1940
+#: embed/ephy-web-view.c:1957
 msgid "Oops! There may be a problem"
 msgstr "Ups! Mohol nastať problém"
 
 #. Error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1945
+#: embed/ephy-web-view.c:1962
 #, c-format
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Stránka %s mohla spôsobiť neočakávané zatvorenie prehliadača Web."
 
 #. Further error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1952
+#: embed/ephy-web-view.c:1969
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
 msgstr "Ak sa to stane znova, nahláste prosím tento problém vývojárom %s."
 
 #. Page title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:1986
+#: embed/ephy-web-view.c:2003
 #, c-format
 msgid "Problem Displaying Page"
 msgstr "Problém so zobrazením stránky"
 
 #. Message title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:1989
+#: embed/ephy-web-view.c:2006
 msgid "Oops!"
 msgstr "Ups!"
 
 #. Error details when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:1992
+#: embed/ephy-web-view.c:2009
 msgid ""
 "Something went wrong while displaying this page. Please reload or visit a "
 "different page to continue."
@@ -1929,18 +1946,18 @@ msgstr ""
 "návštevou inej stránky."
 
 #. Page title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2022
+#: embed/ephy-web-view.c:2039
 #, c-format
 msgid "Unresponsive Page"
 msgstr "Nereagujúca stránka"
 
 #. Message title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2025
+#: embed/ephy-web-view.c:2042
 msgid "Uh-oh!"
 msgstr "Ojoj!"
 
 #. Error details when web content has become unresponsive.
-#: embed/ephy-web-view.c:2028
+#: embed/ephy-web-view.c:2045
 msgid ""
 "This page has been unresponsive for too long. Please reload or visit a "
 "different page to continue."
@@ -1949,18 +1966,18 @@ msgstr ""
 "inej stránky."
 
 #. Page title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2064
+#: embed/ephy-web-view.c:2081
 #, c-format
 msgid "Security Violation"
 msgstr "Porušenie bezpečnosti"
 
 #. Message title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2067
+#: embed/ephy-web-view.c:2084
 msgid "This Connection is Not Secure"
 msgstr "Toto pripojenie nie je zabezpečené"
 
 #. Error details when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2072
+#: embed/ephy-web-view.c:2089
 #, c-format
 msgid ""
 "This does not look like the real %s. Attackers might be trying to steal or "
@@ -1971,41 +1988,41 @@ msgstr ""
 
 #. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
-#: embed/ephy-web-view.c:2082 embed/ephy-web-view.c:2132
+#: embed/ephy-web-view.c:2099 embed/ephy-web-view.c:2149
 msgid "Go Back"
 msgstr "Ísť späť"
 
 #. Mnemonic for the Go Back button on the invalid TLS certificate error page.
 #. Mnemonic for the Go Back button on the no such file error page.
-#: embed/ephy-web-view.c:2085 embed/ephy-web-view.c:2135
+#: embed/ephy-web-view.c:2102 embed/ephy-web-view.c:2152
 msgctxt "back-access-key"
 msgid "B"
 msgstr "S"
 
 #. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
-#: embed/ephy-web-view.c:2088
+#: embed/ephy-web-view.c:2105
 msgid "Accept Risk and Proceed"
 msgstr "Prijať riziko a pokračovať"
 
 #. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
-#: embed/ephy-web-view.c:2092
+#: embed/ephy-web-view.c:2109
 msgctxt "proceed-anyway-access-key"
 msgid "P"
 msgstr "P"
 
 #. Page title on no such file error page
 #. Message title on the no such file error page.
-#: embed/ephy-web-view.c:2115 embed/ephy-web-view.c:2118
+#: embed/ephy-web-view.c:2132 embed/ephy-web-view.c:2135
 #, c-format
 msgid "File not found"
 msgstr "Súbor sa nenašiel"
 
-#: embed/ephy-web-view.c:2123
+#: embed/ephy-web-view.c:2140
 #, c-format
 msgid "%s could not be found."
 msgstr "%s sa nepodarilo nájsť."
 
-#: embed/ephy-web-view.c:2125
+#: embed/ephy-web-view.c:2142
 #, c-format
 msgid ""
 "Please check the file name for capitalization or other typing errors. Also "
@@ -2015,13 +2032,21 @@ msgstr ""
 "malé písmená. Taktiež skontrolujte, či nebol presunutý, premenovaný alebo "
 "odstránený."
 
-#: embed/ephy-web-view.c:2188
+#: embed/ephy-web-view.c:2205
 msgid "None specified"
 msgstr "Nie je zadané"
 
-#: embed/ephy-web-view.c:2302
+#: embed/ephy-web-view.c:2319
 msgid "Technical information"
 msgstr "Technické informácie"
+
+#: embed/web-process-extension/resources/js/ephy.js:182
+msgid "Use and Save Suggested Password"
+msgstr "Použiť a uložiť navrhované heslo"
+
+#: embed/web-process-extension/resources/js/ephy.js:196
+msgid "Generate new password"
+msgstr "Vygeneruje nové heslo"
 
 #: lib/contrib/gnome-languages.c:719
 msgid "Unspecified"
@@ -2036,42 +2061,42 @@ msgid "Images"
 msgstr "Obrázky"
 
 #. If we don't have XDG user dirs info, return an educated guess.
-#: lib/ephy-file-helpers.c:119 lib/ephy-file-helpers.c:195
+#: lib/ephy-file-helpers.c:121 lib/ephy-file-helpers.c:197
 #: src/resources/gtk/action-bar-end.blp:10 src/resources/gtk/action-bar.blp:83
 #: src/resources/gtk/prefs-general-page.blp:112
 msgid "Downloads"
 msgstr "Stiahnuté"
 
 #. If we don't have XDG user dirs info, return an educated guess.
-#: lib/ephy-file-helpers.c:176 lib/ephy-file-helpers.c:192
+#: lib/ephy-file-helpers.c:178 lib/ephy-file-helpers.c:194
 msgid "Desktop"
 msgstr "Plocha"
 
-#: lib/ephy-file-helpers.c:189
+#: lib/ephy-file-helpers.c:191
 msgid "Home"
 msgstr "Domov"
 
-#: lib/ephy-file-helpers.c:426
+#: lib/ephy-file-helpers.c:428
 #, c-format
 msgid "Could not create a temporary directory in “%s”."
 msgstr "Nepodarilo sa vytvoriť dočasný priečinok v „%s“."
 
-#: lib/ephy-file-helpers.c:546
+#: lib/ephy-file-helpers.c:547
 #, c-format
 msgid "The file “%s” exists. Please move it out of the way."
 msgstr "Súbor „%s“ už existuje. Presuňte ho prosím preč."
 
-#: lib/ephy-file-helpers.c:565
+#: lib/ephy-file-helpers.c:566
 #, c-format
 msgid "Failed to create directory “%s”."
 msgstr "Nepodarilo sa vytvoriť priečinok „%s“."
 
-#: lib/ephy-file-helpers.c:721
+#: lib/ephy-file-helpers.c:722
 #, c-format
 msgid "Error removing file %s: %s"
 msgstr "Chyba pri odstraňovaní súboru %s: %s"
 
-#: lib/ephy-file-helpers.c:739
+#: lib/ephy-file-helpers.c:740
 #, c-format
 msgid "Error removing directory %s: %s"
 msgstr "Chyba pri odstraňovaní priečinka %s: %s"
@@ -2134,17 +2159,17 @@ msgid "Couldn't download search engine description file for %s: "
 msgstr "Nepodarilo sa stiahnuť súbor s popisom vyhľadávača pre %s: "
 
 #. TRANSLATORS: The %s is the URL for the search suggestions.
-#: lib/ephy-search-engine.c:508
+#: lib/ephy-search-engine.c:492
 #, c-format
 msgid "Couldn't load search engine suggestions from %s: "
 msgstr "Nepodarilo sa načítať návrhy vyhľadávania z %s: "
 
-#: lib/ephy-search-engine.c:517
+#: lib/ephy-search-engine.c:501
 #, c-format
 msgid "No content provided, length %ld"
 msgstr "Neposkytnutý žiadny obsah, dĺžka %ld"
 
-#: lib/ephy-search-engine.c:536
+#: lib/ephy-search-engine.c:520
 #, c-format
 msgid ""
 "Got empty JSON response or non-array root node or smaller than 2 elements "
@@ -2154,7 +2179,7 @@ msgstr ""
 "menší ako 2 prvky"
 
 #. TRANSLATORS: The first %s is the URL for the search suggestions and the second one is raw JSON content.
-#: lib/ephy-search-engine.c:541 lib/ephy-search-engine.c:556
+#: lib/ephy-search-engine.c:525 lib/ephy-search-engine.c:540
 #, c-format
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
 msgstr "Návrhy JSON nie je možné spracovať z %s s JSON %s: "
@@ -2162,96 +2187,96 @@ msgstr "Návrhy JSON nie je možné spracovať z %s s JSON %s: "
 #. Translators: First %s is the name of the user currently logged in on the
 #. * machine. The second %s is the machine's name. You can use the variables
 #. * in a different order by changing them to %2$s and %1$s.
-#: lib/ephy-sync-utils.c:322
+#: lib/ephy-sync-utils.c:324
 #, c-format
 msgid "%s’s GNOME Web on %s"
 msgstr "GNOME Web používateľa %s na počítači %s"
 
 #. Translators: "friendly time" string for the current day, strftime format. like "Today 12∶34 am"
-#: lib/ephy-time-helpers.c:236
+#: lib/ephy-time-helpers.c:238
 msgid "Today %I∶%M %p"
 msgstr "Dnes %H:%M"
 
 #. Translators: "friendly time" string for the current day, strftime format. like "Today 15∶34"
-#: lib/ephy-time-helpers.c:239
+#: lib/ephy-time-helpers.c:241
 msgid "Today %H∶%M"
 msgstr "Dnes %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 12∶34 am"
 #.
-#: lib/ephy-time-helpers.c:254
+#: lib/ephy-time-helpers.c:256
 msgid "Yesterday %I∶%M %p"
 msgstr "Včera %H:%M"
 
 #. Translators: "friendly time" string for the previous day,
 #. * strftime format. e.g. "Yesterday 15∶34"
 #.
-#: lib/ephy-time-helpers.c:259
+#: lib/ephy-time-helpers.c:261
 msgid "Yesterday %H∶%M"
 msgstr "Včera %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 12∶34 am"
 #.
-#: lib/ephy-time-helpers.c:277
+#: lib/ephy-time-helpers.c:279
 msgid "%a %I∶%M %p"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current week,
 #. * strftime format. e.g. "Wed 15∶34"
 #.
-#: lib/ephy-time-helpers.c:282
+#: lib/ephy-time-helpers.c:284
 msgid "%a %H∶%M"
 msgstr "%a %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 12∶34 am"
 #.
-#: lib/ephy-time-helpers.c:296
+#: lib/ephy-time-helpers.c:298
 msgid "%b %d %I∶%M %p"
 msgstr "%d. %b %H:%M"
 
 #. Translators: "friendly time" string for a day in the current year,
 #. * strftime format. e.g. "Feb 12 15∶34"
 #.
-#: lib/ephy-time-helpers.c:301
+#: lib/ephy-time-helpers.c:303
 msgid "%b %d %H∶%M"
 msgstr "%d. %b %H:%M"
 
 #. Translators: "friendly time" string for a day in a different year,
 #. * strftime format. e.g. "Feb 12 1997"
 #.
-#: lib/ephy-time-helpers.c:307
+#: lib/ephy-time-helpers.c:309
 msgid "%b %d %Y"
 msgstr "%d. %b %Y"
 
 #. impossible time or broken locale settings
-#: lib/ephy-time-helpers.c:316
+#: lib/ephy-time-helpers.c:318
 msgid "Unknown"
 msgstr "Neznámy"
 
-#: lib/ephy-web-app-utils.c:327
+#: lib/ephy-web-app-utils.c:386
 #, c-format
 msgid "Failed to get desktop filename for webapp id %s"
 msgstr "Nepodarilo sa získať názov súboru plochy pre ID webovej aplikácie %s"
 
-#: lib/ephy-web-app-utils.c:350
+#: lib/ephy-web-app-utils.c:407
 #, c-format
 msgid "Failed to install desktop file %s: "
 msgstr "Nepodarilo sa nainštalovať súbor plochy %s: "
 
-#: lib/ephy-web-app-utils.c:389
+#: lib/ephy-web-app-utils.c:446
 #, c-format
 msgid "Profile directory %s already exists"
 msgstr "Priečinok profilu %s už existuje"
 
-#: lib/ephy-web-app-utils.c:396
+#: lib/ephy-web-app-utils.c:453
 #, c-format
 msgid "Failed to create directory %s"
 msgstr "Nepodarilo sa vytvoriť priečinok %s"
 
-#: lib/ephy-web-app-utils.c:408
+#: lib/ephy-web-app-utils.c:465
 #, c-format
 msgid "Failed to create .app file: %s"
 msgstr "Nepodarilo sa vytvoriť súbor .app: %s"
@@ -2281,72 +2306,55 @@ msgstr "Chyba pri čítaní súboru CSV"
 #. Translators: The first %s is the username and the second one is the
 #. * security origin where this is happening. Example: gnome@gmail.com and
 #. * https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:468
+#: lib/sync/ephy-password-manager.c:475
 #, c-format
 msgid "Password for %s in a form in %s"
 msgstr "Heslo pre %s vo formulári na %s"
 
 #. Translators: The %s is the security origin where this is happening.
 #. * Example: https://mail.google.com.
-#: lib/sync/ephy-password-manager.c:472
+#: lib/sync/ephy-password-manager.c:479
 #, c-format
 msgid "Password in a form in %s"
 msgstr "Heslo vo formulári na %s"
 
-#: lib/sync/ephy-sync-service.c:932
+#: lib/sync/ephy-sync-service.c:724
 msgid "Response body is empty, do you need to install glib-networking?"
 msgstr "Telo odpovede je prázdne, potrebujete nainštalovať glib-networking?"
 
-#: lib/sync/ephy-sync-service.c:990
+#: lib/sync/ephy-sync-service.c:782
 msgid "Failed to obtain storage credentials."
 msgstr "Nepodarilo sa získať prihlasovacie údaje úložiska."
 
-#: lib/sync/ephy-sync-service.c:991 lib/sync/ephy-sync-service.c:1137
-#: lib/sync/ephy-sync-service.c:1901
+#: lib/sync/ephy-sync-service.c:783 lib/sync/ephy-sync-service.c:1543
 msgid "Please visit Firefox Sync and sign in again to continue syncing."
 msgstr ""
 "Ak chcete pokračovať v synchronizácii, navštívte Firefox Sync a znova sa "
 "prihláste."
 
-#: lib/sync/ephy-sync-service.c:1127
-msgid "The password of your Mozilla account seems to have been changed."
-msgstr "Zdá sa, že heslo vášho účtu Mozilla bolo zmenené."
-
-#: lib/sync/ephy-sync-service.c:1128
-msgid ""
-"Please visit Firefox Sync and sign in with the new password to continue "
-"syncing."
-msgstr ""
-"Ak chcete pokračovať v synchronizácii, navštívte Firefox Sync a prihláste sa "
-"pomocou nového hesla."
-
-#: lib/sync/ephy-sync-service.c:1136
-msgid "Failed to obtain signed certificate."
-msgstr "Nepodarilo sa získať podpísaný certifikát."
-
-#: lib/sync/ephy-sync-service.c:1926
+#: lib/sync/ephy-sync-service.c:1568
 #, c-format
 msgid "The sync secrets for the current sync user are invalid: %s"
 msgstr "Tajné kľúče synchronizácie pre aktuálneho používateľa sú neplatné: %s"
 
-#: lib/sync/ephy-sync-service.c:1933
+#: lib/sync/ephy-sync-service.c:1575
 #, c-format
 msgid "The sync secrets for the current sync user are not valid JSON: %s"
 msgstr ""
 "Tajné kľúče synchronizácie pre aktuálneho používateľa nie sú platné JSON: %s"
 
-#: lib/sync/ephy-sync-service.c:1960
+#: lib/sync/ephy-sync-service.c:1602
 #, c-format
 msgid "Could not find the sync secrets for the current sync user: %s"
 msgstr ""
 "Nepodarilo sa nájsť tajné kľúče synchronizácie pre aktuálneho používateľa: %s"
 
-#: lib/sync/ephy-sync-service.c:1966
+#: lib/sync/ephy-sync-service.c:1608
 msgid "Could not find the sync secrets for the current sync user."
 msgstr ""
 "Nepodarilo sa nájsť tajné kľúče synchronizácie pre aktuálneho používateľa."
 
-#: lib/sync/ephy-sync-service.c:2010
+#: lib/sync/ephy-sync-service.c:1652
 msgid ""
 "Failed to store sync secrets (is the secret service or secrets portal "
 "broken?): "
@@ -2355,111 +2363,103 @@ msgstr ""
 "alebo portál tajných kľúčov poškodený?): "
 
 #. Translators: %s is the email of the user.
-#: lib/sync/ephy-sync-service.c:2052
+#: lib/sync/ephy-sync-service.c:1694
 #, c-format
 msgid "The sync secrets of %s"
 msgstr "Tajné kľúče synchronizácie používateľa %s"
 
-#: lib/sync/ephy-sync-service.c:2082
+#: lib/sync/ephy-sync-service.c:1724
 msgid "Failed to upload client record."
 msgstr "Nepodarilo sa nahrať záznam klienta."
 
-#: lib/sync/ephy-sync-service.c:2285
+#: lib/sync/ephy-sync-service.c:1924
 msgid "Failed to upload crypto/keys record."
 msgstr "Nepodarilo sa nahrať záznam crypto/keys."
 
-#: lib/sync/ephy-sync-service.c:2397
+#: lib/sync/ephy-sync-service.c:2064
 msgid "Failed to retrieve crypto keys."
 msgstr "Nepodarilo sa načítať šifrovacie kľúče."
 
-#: lib/sync/ephy-sync-service.c:2451
+#: lib/sync/ephy-sync-service.c:2118
 msgid "Failed to upload meta/global record."
 msgstr "Nepodarilo sa nahrať záznam meta/global."
 
 #. Translators: the %d is the storage version, the \n is a newline character.
-#: lib/sync/ephy-sync-service.c:2573
+#: lib/sync/ephy-sync-service.c:2240
 #, c-format
 msgid ""
 "Your Mozilla account uses storage version %d. Web only supports version %d."
 msgstr ""
 "Váš účet Mozilla používa verziu úložiska %d. Web podporuje iba verziu %d."
 
-#: lib/sync/ephy-sync-service.c:2584
+#: lib/sync/ephy-sync-service.c:2251
 msgid "Failed to verify storage version."
 msgstr "Nepodarilo sa overiť verziu úložiska."
 
-#: lib/sync/ephy-sync-service.c:2642
-msgid "Failed to upload device info"
-msgstr "Nepodarilo sa nahrať informácie o zariadení"
-
-#: lib/sync/ephy-sync-service.c:2718 lib/sync/ephy-sync-service.c:2801
-msgid "Failed to retrieve the Sync Key"
-msgstr "Nepodarilo sa načítať synchronizačný kľúč"
-
-#: src/bookmarks/ephy-bookmark-properties.c:149
+#: src/bookmarks/ephy-bookmark-properties.c:148
 msgid "Select current tag"
 msgstr "Vybrať aktuálnu značku"
 
-#: src/bookmarks/ephy-bookmark-properties.c:163
+#: src/bookmarks/ephy-bookmark-properties.c:165
 msgid "Remove current tag"
 msgstr "Odstrániť aktuálnu značku"
 
-#: src/bookmarks/ephy-bookmark-properties.c:289
+#: src/bookmarks/ephy-bookmark-properties.c:298
 msgid "Add Bookmark"
 msgstr "Pridať záložku"
 
 #: src/bookmarks/ephy-bookmark-properties.c:354
-#: src/preferences/prefs-search-engine-page.c:92
+#: src/preferences/prefs-search-engine-page.c:91
 msgid "This field is required"
 msgstr "Toto pole je povinné"
 
 #: src/bookmarks/ephy-bookmark-properties.c:356
-#: src/preferences/prefs-search-engine-page.c:97
+#: src/preferences/prefs-search-engine-page.c:96
 msgid "Address must start with either http:// or https://"
 msgstr "Adresa musí začínať buď http:// alebo https://"
 
 #: src/bookmarks/ephy-bookmark-properties.c:358
-#: src/preferences/prefs-search-engine-page.c:118
+#: src/preferences/prefs-search-engine-page.c:117
 msgid "Address is not a valid URL"
 msgstr "Adresa nie je platná URL"
 
 # tooltip k tlačidlu
-#: src/bookmarks/ephy-bookmarks-dialog.c:658
+#: src/bookmarks/ephy-bookmarks-dialog.c:660
 #: src/resources/gtk/bookmark-row.blp:66 src/resources/gtk/lang-row.blp:34
 msgid "Move Controls"
 msgstr "Ovládanie posunu"
 
-#: src/bookmarks/ephy-bookmarks-dialog.c:663
+#: src/bookmarks/ephy-bookmarks-dialog.c:665
 #: src/resources/gtk/bookmark-row.blp:7 src/resources/gtk/lang-row.blp:7
 msgid "Move Up"
 msgstr "Posunúť nahor"
 
-#: src/bookmarks/ephy-bookmarks-dialog.c:664
+#: src/bookmarks/ephy-bookmarks-dialog.c:666
 #: src/resources/gtk/bookmark-row.blp:12 src/resources/gtk/lang-row.blp:12
 msgid "Move Down"
 msgstr "Posunúť nadol"
 
-#: src/bookmarks/ephy-bookmarks-dialog.c:849
+#: src/bookmarks/ephy-bookmarks-dialog.c:851
 msgid "Bookmark removed"
 msgstr "Záložka bola odstránená"
 
 #. Undo, redo.
-#: src/bookmarks/ephy-bookmarks-dialog.c:851 src/ephy-window.c:1007
-#: src/preferences/prefs-features-page.c:284
+#: src/bookmarks/ephy-bookmarks-dialog.c:853 src/ephy-window.c:1015
+#: src/preferences/prefs-features-page.c:277
 msgid "_Undo"
 msgstr "_Späť"
 
-#: src/bookmarks/ephy-bookmarks-import.c:127
+#: src/bookmarks/ephy-bookmarks-import.c:128
 #, c-format
 msgid "File is not a valid Epiphany bookmarks file: missing tags table"
 msgstr "Súbor nie je platný súbor záložiek Epiphany: chýba tabuľka značiek"
 
-#: src/bookmarks/ephy-bookmarks-import.c:161
+#: src/bookmarks/ephy-bookmarks-import.c:162
 #, c-format
 msgid "File is not a valid Epiphany bookmarks file: missing bookmarks table"
 msgstr "Súbor nie je platný súbor záložiek Epiphany: chýba tabuľka záložiek"
 
-#: src/bookmarks/ephy-bookmarks-import.c:321
+#: src/bookmarks/ephy-bookmarks-import.c:322
 #, c-format
 msgid ""
 "Firefox bookmarks database could not be opened. Close Firefox and try again."
@@ -2467,27 +2467,27 @@ msgstr ""
 "Databázu záložiek Firefoxu sa nepodarilo otvoriť. Zatvorte Firefox a skúste "
 "znova."
 
-#: src/bookmarks/ephy-bookmarks-import.c:335
-#: src/bookmarks/ephy-bookmarks-import.c:371
+#: src/bookmarks/ephy-bookmarks-import.c:336
+#: src/bookmarks/ephy-bookmarks-import.c:372
 #, c-format
 msgid "Firefox bookmarks could not be retrieved!"
 msgstr "Nepodarilo sa načítať záložky Firefoxu!"
 
-#: src/bookmarks/ephy-bookmarks-import.c:538
+#: src/bookmarks/ephy-bookmarks-import.c:574
 #, c-format
 msgid "HTML bookmarks database could not be opened: %s"
 msgstr "Databázu záložiek HTML sa nepodarilo otvoriť: %s"
 
-#: src/bookmarks/ephy-bookmarks-import.c:549
+#: src/bookmarks/ephy-bookmarks-import.c:585
 msgid "HTML bookmarks database could not be read."
 msgstr "Databázu záložiek HTML sa nepodarilo prečítať."
 
-#: src/bookmarks/ephy-bookmarks-import.c:571
+#: src/bookmarks/ephy-bookmarks-import.c:607
 #, c-format
 msgid "HTML bookmarks database could not be parsed: %s"
 msgstr "Databázu záložiek HTML sa nepodarilo spracovať: %s"
 
-#: src/bookmarks/ephy-bookmarks-import.c:743
+#: src/bookmarks/ephy-bookmarks-import.c:778
 #, c-format
 msgid "Bookmarks file could not be parsed:"
 msgstr "Súbor záložiek sa nepodarilo spracovať:"
@@ -2500,69 +2500,69 @@ msgstr "Obľúbené"
 msgid "Mobile"
 msgstr "Mobilné"
 
-#: src/context-menu-commands.c:300
+#: src/context-menu-commands.c:302
 msgid "Save Link As"
 msgstr "Uložiť odkaz ako"
 
-#: src/context-menu-commands.c:308
+#: src/context-menu-commands.c:310
 msgid "Save Image As"
 msgstr "Uložiť obrázok ako"
 
-#: src/context-menu-commands.c:316
+#: src/context-menu-commands.c:318
 msgid "Save Media As"
 msgstr "Uložiť médiá ako"
 
 #. Translators: tooltip for the stop button
-#: src/ephy-action-bar-start.c:581 src/ephy-location-entry.c:1592
+#: src/ephy-action-bar-start.c:581 src/ephy-location-entry.c:1613
 msgid "Stop"
 msgstr "Zastaviť"
 
-#: src/ephy-certificate-dialog.c:180
+#: src/ephy-certificate-dialog.c:178
 msgid "Show More"
 msgstr "Zobraziť viac"
 
-#: src/ephy-certificate-dialog.c:254
+#: src/ephy-certificate-dialog.c:252
 msgid "The certificate does not match this website"
 msgstr "Certifikát sa nezhoduje s touto webovou stránkou"
 
-#: src/ephy-certificate-dialog.c:257
+#: src/ephy-certificate-dialog.c:255
 msgid "The certificate has expired"
 msgstr "Platnosť certifikátu vypršala"
 
-#: src/ephy-certificate-dialog.c:260
+#: src/ephy-certificate-dialog.c:258
 msgid "The signing certificate authority is not known"
 msgstr "Certifikačná autorita, ktorá certifikát podpísala, nie je známa"
 
-#: src/ephy-certificate-dialog.c:263
+#: src/ephy-certificate-dialog.c:261
 msgid "The certificate contains errors"
 msgstr "Certifikát obsahuje chyby"
 
-#: src/ephy-certificate-dialog.c:266
+#: src/ephy-certificate-dialog.c:264
 msgid "The certificate has been revoked"
 msgstr "Platnosť certifikátu bola zrušená"
 
-#: src/ephy-certificate-dialog.c:269
+#: src/ephy-certificate-dialog.c:267
 msgid "The certificate is signed using a weak signature algorithm"
 msgstr "Certifikát je podpísaný pomocou slabého algoritmu podpisu"
 
-#: src/ephy-certificate-dialog.c:272
+#: src/ephy-certificate-dialog.c:270
 msgid "The certificate activation time is still in the future"
 msgstr "Čas aktivácie certifikátu je ešte v budúcnosti"
 
-#: src/ephy-certificate-dialog.c:314
+#: src/ephy-certificate-dialog.c:312
 msgid "The identity of this website has been verified."
 msgstr "Identita tejto webovej stránky bola overená."
 
-#: src/ephy-certificate-dialog.c:315
+#: src/ephy-certificate-dialog.c:313
 msgid "The identity of this website has not been verified."
 msgstr "Identita tejto webovej stránky nebola overená."
 
 #. Message on certificate dialog
-#: src/ephy-certificate-dialog.c:327
+#: src/ephy-certificate-dialog.c:325
 msgid "No problems have been detected with your connection."
 msgstr "Pri vašom pripojení neboli zistené žiadne problémy."
 
-#: src/ephy-certificate-dialog.c:330
+#: src/ephy-certificate-dialog.c:328
 msgid ""
 "This certificate is valid. However, resources on this page were sent "
 "insecurely."
@@ -2570,12 +2570,12 @@ msgstr ""
 "Tento certifikát je platný. Zdroje na tejto stránke však boli odoslané "
 "nezabezpečene."
 
-#: src/ephy-downloads-popover.c:213 src/resources/gtk/autofill-view.blp:13
+#: src/ephy-downloads-popover.c:214 src/resources/gtk/autofill-view.blp:13
 #: src/resources/gtk/passwords-view.blp:11
 msgid "_Clear All"
 msgstr "_Vymazať všetko"
 
-#: src/ephy-download-widget.c:73
+#: src/ephy-download-widget.c:72
 #, c-format
 msgid "%d second left"
 msgid_plural "%d seconds left"
@@ -2583,7 +2583,7 @@ msgstr[0] "Zostáva %d sekúnd"
 msgstr[1] "Zostáva %d sekunda"
 msgstr[2] "Zostávajú %d sekundy"
 
-#: src/ephy-download-widget.c:77
+#: src/ephy-download-widget.c:76
 #, c-format
 msgid "%d minute left"
 msgid_plural "%d minutes left"
@@ -2591,7 +2591,7 @@ msgstr[0] "Zostáva %d minút"
 msgstr[1] "Zostáva %d minúta"
 msgstr[2] "Zostávajú %d minúty"
 
-#: src/ephy-download-widget.c:81
+#: src/ephy-download-widget.c:80
 #, c-format
 msgid "%d hour left"
 msgid_plural "%d hours left"
@@ -2599,7 +2599,7 @@ msgstr[0] "Zostáva %d hodín"
 msgstr[1] "Zostáva %d hodina"
 msgstr[2] "Zostávajú %d hodiny"
 
-#: src/ephy-download-widget.c:85
+#: src/ephy-download-widget.c:84
 #, c-format
 msgid "%d day left"
 msgid_plural "%d days left"
@@ -2607,7 +2607,7 @@ msgstr[0] "Zostáva %d dní"
 msgstr[1] "Zostáva %d deň"
 msgstr[2] "Zostávajú %d dni"
 
-#: src/ephy-download-widget.c:89
+#: src/ephy-download-widget.c:88
 #, c-format
 msgid "%d week left"
 msgid_plural "%d weeks left"
@@ -2615,7 +2615,7 @@ msgstr[0] "Zostáva %d týždňov"
 msgstr[1] "Zostáva %d týždeň"
 msgstr[2] "Zostávajú %d týždne"
 
-#: src/ephy-download-widget.c:93
+#: src/ephy-download-widget.c:92
 #, c-format
 msgid "%d month left"
 msgid_plural "%d months left"
@@ -2623,40 +2623,40 @@ msgstr[0] "Zostáva %d mesiacov"
 msgstr[1] "Zostáva %d mesiac"
 msgstr[2] "Zostávajú %d mesiace"
 
-#: src/ephy-download-widget.c:208 src/ephy-download-widget.c:401
+#: src/ephy-download-widget.c:207 src/ephy-download-widget.c:393
 msgid "Finished"
 msgstr "Dokončené"
 
-#: src/ephy-download-widget.c:217
+#: src/ephy-download-widget.c:216
 msgid "Moved or deleted"
 msgstr "Presunuté alebo odstránené"
 
-#: src/ephy-download-widget.c:232 src/ephy-download-widget.c:398
+#: src/ephy-download-widget.c:231 src/ephy-download-widget.c:390
 #, c-format
 msgid "Error downloading: %s"
 msgstr "Chyba pri sťahovaní: %s"
 
-#: src/ephy-download-widget.c:257
+#: src/ephy-download-widget.c:256
 msgid "Cancelling…"
 msgstr "Ruší sa…"
 
-#: src/ephy-download-widget.c:403
+#: src/ephy-download-widget.c:395
 msgid "Starting…"
 msgstr "Spúšťa sa…"
 
 #. Translators: the %s refers to the time at which the last sync was made.
 #. * For example: Today 04:34 PM, Sun 11:25 AM, May 31 06:41 PM.
 #.
-#: src/ephy-firefox-sync-dialog.c:140
+#: src/ephy-firefox-sync-dialog.c:152
 #, c-format
 msgid "Last synchronized: %s"
 msgstr "Posledná synchronizácia: %s"
 
-#: src/ephy-firefox-sync-dialog.c:429
+#: src/ephy-firefox-sync-dialog.c:586 src/ephy-firefox-sync-dialog.c:763
 msgid "Something went wrong, please try again later."
 msgstr "Niečo sa pokazilo, skúste to prosím neskôr."
 
-#: src/ephy-firefox-sync-dialog.c:624
+#: src/ephy-firefox-sync-dialog.c:1019
 #, c-format
 msgid "%u min"
 msgid_plural "%u mins"
@@ -2664,7 +2664,7 @@ msgstr[0] "%u min"
 msgstr[1] "%u mins"
 msgstr[2] "%u mins"
 
-#: src/ephy-header-bar.c:205
+#: src/ephy-header-bar.c:200
 msgid "Exit Fullscreen"
 msgstr "Opustiť celú obrazovku"
 
@@ -2672,56 +2672,56 @@ msgstr "Opustiť celú obrazovku"
 msgid "Select _None"
 msgstr "O_dznačiť všetko"
 
-#: src/ephy-history-dialog.c:268 src/ephy-window.c:1015
+#: src/ephy-history-dialog.c:268 src/ephy-window.c:1023
 #: src/resources/gtk/history-dialog.blp:47
 msgid "Select _All"
 msgstr "O_značiť všetko"
 
-#: src/ephy-history-dialog.c:443
+#: src/ephy-history-dialog.c:442
 msgid "Link copied"
 msgstr "Odkaz bol skopírovaný"
 
-#: src/ephy-history-dialog.c:532
+#: src/ephy-history-dialog.c:531
 msgid "Remove the selected pages from history"
 msgstr "Odstrániť vybrané stránky z histórie"
 
-#: src/ephy-history-dialog.c:539
+#: src/ephy-history-dialog.c:538
 msgid "Copy URL"
 msgstr "Kopírovať URL"
 
-#: src/ephy-history-dialog.c:863
+#: src/ephy-history-dialog.c:856
 msgid "Clear Browsing History?"
 msgstr "Vymazať históriu prehliadania?"
 
-#: src/ephy-history-dialog.c:864
+#: src/ephy-history-dialog.c:857
 msgid "All visible links will be permanently deleted"
 msgstr "Všetky viditeľné odkazy budú trvalo odstránené"
 
-#: src/ephy-history-dialog.c:868
+#: src/ephy-history-dialog.c:861
 msgid "Cl_ear"
 msgstr "_Vymazať"
 
-#: src/ephy-history-dialog.c:1083
+#: src/ephy-history-dialog.c:1076
 msgid "Unavailable in Incognito Mode"
 msgstr "V anonymnom režime nie je k dispozícii"
 
-#: src/ephy-history-dialog.c:1086
+#: src/ephy-history-dialog.c:1079
 msgid "Clear History"
 msgstr "Vymazať históriu"
 
-#: src/ephy-location-entry.c:337 src/resources/gtk/location-entry.blp:77
+#: src/ephy-location-entry.c:355 src/resources/gtk/location-entry.blp:77
 msgid "Search for websites, bookmarks, and open tabs"
 msgstr "Hľadať webové stránky, záložky a otvorené karty"
 
-#: src/ephy-location-entry.c:362
+#: src/ephy-location-entry.c:380
 msgid "Not Secure — "
 msgstr "Nezabezpečené — "
 
-#: src/ephy-location-entry.c:1316
+#: src/ephy-location-entry.c:1338
 msgid "Secure Site"
 msgstr "Zabezpečená stránka"
 
-#: src/ephy-location-entry.c:1318
+#: src/ephy-location-entry.c:1340
 msgid "Insecure Site"
 msgstr "Nezabezpečená stránka"
 
@@ -2769,48 +2769,48 @@ msgstr "URL…"
 msgid "Web options"
 msgstr "Možnosti webu"
 
-#: src/ephy-passwords-view.c:106
+#: src/ephy-passwords-view.c:105
 msgid "Password copied"
 msgstr "Heslo bolo skopírované"
 
-#: src/ephy-passwords-view.c:154
+#: src/ephy-passwords-view.c:152
 msgid "Delete All Passwords?"
 msgstr "Odstrániť všetky heslá?"
 
-#: src/ephy-passwords-view.c:155
+#: src/ephy-passwords-view.c:153
 msgid "This will clear all locally stored passwords, and can not be undone."
 msgstr ""
 "Toto vymaže všetky lokálne uložené heslá a túto akciu nie je možné vrátiť."
 
-#: src/ephy-passwords-view.c:255
+#: src/ephy-passwords-view.c:254
 msgid "Copy password"
 msgstr "Kopírovať heslo"
 
-#: src/ephy-passwords-view.c:262 src/ephy-window.c:4220
+#: src/ephy-passwords-view.c:261 src/ephy-window.c:4239
 msgid "Username"
 msgstr "Používateľské meno"
 
-#: src/ephy-passwords-view.c:273
+#: src/ephy-passwords-view.c:272
 msgid "Copy username"
 msgstr "Kopírovať používateľské meno"
 
-#: src/ephy-passwords-view.c:280 src/ephy-window.c:4227
+#: src/ephy-passwords-view.c:279 src/ephy-window.c:4246
 msgid "Password"
 msgstr "Heslo"
 
-#: src/ephy-passwords-view.c:293
+#: src/ephy-passwords-view.c:292
 msgid "Remove Password"
 msgstr "Odstrániť heslo"
 
-#: src/ephy-privacy-report.c:65
+#: src/ephy-privacy-report.c:66
 msgid "Blocked trackers on this site"
 msgstr "Blokované sledovače na tejto stránke"
 
-#: src/ephy-privacy-report.c:85
+#: src/ephy-privacy-report.c:86
 msgid "Sites this tracker was found on"
 msgstr "Stránky, na ktorých bol tento sledovač nájdený"
 
-#: src/ephy-privacy-report.c:254
+#: src/ephy-privacy-report.c:256
 #, c-format
 msgid "GNOME Web prevented %u tracker from following you across websites"
 msgid_plural ""
@@ -2823,7 +2823,7 @@ msgstr[2] ""
 "GNOME Web zabránil %u sledovačom sledovať vás na rôznych webových stránkach"
 
 #. Label in certificate dialog when site is untrusted. %s is a URL.
-#: src/ephy-security-dialog.c:187
+#: src/ephy-security-dialog.c:185
 #, c-format
 msgid ""
 "This web site’s digital identification is not trusted. You may have "
@@ -2833,7 +2833,7 @@ msgstr ""
 "sa pripojili k útočníkovi, ktorý sa vydáva za %s"
 
 #. Label in certificate dialog when site uses HTTP. %s is a URL.
-#: src/ephy-security-dialog.c:194
+#: src/ephy-security-dialog.c:192
 #, c-format
 msgid ""
 "This site has no security. An attacker could see any information you send, "
@@ -2843,253 +2843,257 @@ msgstr ""
 "ktoré odosielate, alebo ovládať obsah, ktorý vidíte"
 
 #. Label in certificate dialog when site sends mixed content.
-#: src/ephy-security-dialog.c:201
+#: src/ephy-security-dialog.c:199
 msgid "This web site did not properly secure your connection"
 msgstr "Táto webová stránka riadne nezabezpečila vaše pripojenie"
 
 #. Label in certificate dialog on secure sites.
-#: src/ephy-security-dialog.c:206
+#: src/ephy-security-dialog.c:204
 msgid "Your connection seems to be secure"
 msgstr "Vaše pripojenie sa zdá byť zabezpečené"
 
-#: src/ephy-security-dialog.c:493
+#: src/ephy-security-dialog.c:490
 msgid "Allow"
 msgstr "Povoliť"
 
-#: src/ephy-security-dialog.c:494
+#: src/ephy-security-dialog.c:491
 msgid "Deny"
 msgstr "Odmietnuť"
 
-#: src/ephy-security-dialog.c:496
+#: src/ephy-security-dialog.c:493
 msgid "Ask"
 msgstr "Opýtať sa"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:519
+#: src/ephy-security-dialog.c:516
 msgid "Advertisements"
 msgstr "Reklamy"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:521
+#: src/ephy-security-dialog.c:518
 msgid "Notifications"
 msgstr "Upozornenia"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:523
+#: src/ephy-security-dialog.c:520
 msgid "Password Saving"
 msgstr "Ukladanie hesiel"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:525
+#: src/ephy-security-dialog.c:522
 msgid "Location Access"
 msgstr "Prístup k polohe"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:527
+#: src/ephy-security-dialog.c:524
 msgid "Microphone Access"
 msgstr "Prístup k mikrofónu"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:529
+#: src/ephy-security-dialog.c:526
 msgid "Webcam Access"
 msgstr "Prístup k webkamere"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:531
+#: src/ephy-security-dialog.c:528
 msgid "Display Access"
 msgstr "Prístup k displeju"
 
 #. TRANSLATORS: This is a permission toggle in the Security & Permissions dialog.
-#: src/ephy-security-dialog.c:533
+#: src/ephy-security-dialog.c:530
 msgid "Media Autoplay"
 msgstr "Automatické prehrávanie médií"
 
-#: src/ephy-security-dialog.c:533
+#: src/ephy-security-dialog.c:530
 msgid "Without Sound"
 msgstr "Bez zvuku"
 
-#: src/ephy-shell.c:414
+#: src/ephy-shell.c:415
 msgid "Uninstall Web App?"
 msgstr "Odinštalovať webovú aplikáciu?"
 
-#: src/ephy-shell.c:414
+#: src/ephy-shell.c:415
 msgid "This web appʼs data will be permanently deleted"
 msgstr "Údaje tejto webovej aplikácie budú trvalo odstránené"
 
-#: src/ephy-shell.c:418
+#: src/ephy-shell.c:419
 msgid "_Uninstall"
 msgstr "_Odinštalovať"
 
-#: src/ephy-site-menu-button.c:284 src/resources/gtk/site-menu-button.blp:36
+#: src/ephy-site-menu-button.c:279 src/resources/gtk/site-menu-button.blp:36
 msgid "Edit _Bookmark…"
 msgstr "Upraviť _záložku…"
 
-#: src/ephy-site-menu-button.c:286
+#: src/ephy-site-menu-button.c:281
 msgid "Add _Bookmark…"
 msgstr "Pridať _záložku…"
 
-#: src/ephy-suggestion-model.c:668
+#: src/ephy-suggestion-model.c:663
 #, c-format
 msgid "Could not load search engines suggestions: %s"
 msgstr "Nie je možné načítať návrhy vyhľadávania: %s"
 
 #. Translators: tooltip for the new tab button
-#: src/ephy-tab-view.c:663
+#: src/ephy-tab-view.c:664
 msgid "Open a new tab"
 msgstr "Otvoriť novú kartu"
 
-#: src/ephy-window.c:1008
+#: src/ephy-window.c:1016
 msgid "Re_do"
 msgstr "_Znova"
 
 #. Edit.
-#: src/ephy-window.c:1011
+#: src/ephy-window.c:1019
 msgid "Cu_t"
 msgstr "Vys_trihnúť"
 
-#: src/ephy-window.c:1012
+#: src/ephy-window.c:1020
 msgid "_Copy"
 msgstr "_Kopírovať"
 
-#: src/ephy-window.c:1013
+#: src/ephy-window.c:1021
 msgid "_Paste"
 msgstr "_Prilepiť"
 
-#: src/ephy-window.c:1014
+#: src/ephy-window.c:1022
 msgid "_Paste Text Only"
 msgstr "Prilepiť iba _text"
 
-#: src/ephy-window.c:1017
+#: src/ephy-window.c:1024
+msgid "Generate _Password"
+msgstr "Vygenerovať _heslo"
+
+#: src/ephy-window.c:1026
 msgid "S_end Link by Email…"
 msgstr "Odoslať odkaz _e-mailom…"
 
-#: src/ephy-window.c:1018
+#: src/ephy-window.c:1027
 msgid "Add _Link to Bookmarks"
 msgstr "Pridať odkaz medzi zá_ložky"
 
-#: src/ephy-window.c:1020
+#: src/ephy-window.c:1029
 msgid "_Reload"
 msgstr "_Obnoviť"
 
-#: src/ephy-window.c:1021
+#: src/ephy-window.c:1030
 msgid "_Back"
 msgstr "_Späť"
 
-#: src/ephy-window.c:1022
+#: src/ephy-window.c:1031
 msgid "_Forward"
 msgstr "_Vpred"
 
 #. Bookmarks
-#: src/ephy-window.c:1025
+#: src/ephy-window.c:1034
 msgid "Add Boo_kmark…"
 msgstr "Pridať zá_ložku…"
 
 #. Links.
-#: src/ephy-window.c:1029
+#: src/ephy-window.c:1038
 msgid "Open Link in New _Window"
 msgstr "Otvoriť odkaz v _novom okne"
 
-#: src/ephy-window.c:1030
+#: src/ephy-window.c:1039
 msgid "Open Link in New _Tab"
 msgstr "Otvoriť odkaz v _novej karte"
 
-#: src/ephy-window.c:1031
+#: src/ephy-window.c:1040
 msgid "Open Link in I_ncognito Window"
 msgstr "Otvoriť odkaz v _anonymnom okne"
 
-#: src/ephy-window.c:1032
+#: src/ephy-window.c:1041
 msgid "_Save Link As…"
 msgstr "_Uložiť odkaz ako…"
 
-#: src/ephy-window.c:1033
+#: src/ephy-window.c:1042
 msgid "_Copy Link Address"
 msgstr "_Kopírovať adresu odkazu"
 
-#: src/ephy-window.c:1034
+#: src/ephy-window.c:1043
 msgid "_Copy E-mail Address"
 msgstr "_Kopírovať e-mailovú adresu"
 
 #. Images.
-#: src/ephy-window.c:1038
+#: src/ephy-window.c:1047
 msgid "View _Image in New Tab"
 msgstr "Zobraziť _obrázok v novej karte"
 
-#: src/ephy-window.c:1039
+#: src/ephy-window.c:1048
 msgid "Copy I_mage Address"
 msgstr "Kopírovať a_dresu obrázka"
 
-#: src/ephy-window.c:1040
+#: src/ephy-window.c:1049
 msgid "_Save Image As…"
 msgstr "_Uložiť obrázok ako…"
 
-#: src/ephy-window.c:1041
+#: src/ephy-window.c:1050
 msgid "Set as _Wallpaper"
 msgstr "Nastaviť ako _tapetu"
 
 #. Video.
-#: src/ephy-window.c:1045
+#: src/ephy-window.c:1054
 msgid "Open Video in New _Window"
 msgstr "Otvoriť video v _novom okne"
 
-#: src/ephy-window.c:1046
+#: src/ephy-window.c:1055
 msgid "Open Video in New _Tab"
 msgstr "Otvoriť video v _novej karte"
 
-#: src/ephy-window.c:1047
+#: src/ephy-window.c:1056
 msgid "_Save Video As…"
 msgstr "_Uložiť video ako…"
 
-#: src/ephy-window.c:1048
+#: src/ephy-window.c:1057
 msgid "_Copy Video Address"
 msgstr "_Kopírovať adresu videa"
 
 #. Audio.
-#: src/ephy-window.c:1052
+#: src/ephy-window.c:1061
 msgid "Open Audio in New _Window"
 msgstr "Otvoriť zvuk v _novom okne"
 
-#: src/ephy-window.c:1053
+#: src/ephy-window.c:1062
 msgid "Open Audio in New _Tab"
 msgstr "Otvoriť zvuk v _novej karte"
 
-#: src/ephy-window.c:1054
+#: src/ephy-window.c:1063
 msgid "_Save Audio As…"
 msgstr "_Uložiť zvuk ako…"
 
-#: src/ephy-window.c:1055
+#: src/ephy-window.c:1064
 msgid "_Copy Audio Address"
 msgstr "_Kopírovať adresu zvuku"
 
-#: src/ephy-window.c:1061
+#: src/ephy-window.c:1070
 msgid "Save Pa_ge As…"
 msgstr "Uložiť s_tránku ako…"
 
-#: src/ephy-window.c:1062
+#: src/ephy-window.c:1071
 msgid "_Take Screenshot…"
 msgstr "_Urobiť snímku obrazovky…"
 
-#: src/ephy-window.c:1063
+#: src/ephy-window.c:1072
 msgid "_Page Source"
 msgstr "_Zdrojový kód stránky"
 
-#: src/ephy-window.c:1444
+#: src/ephy-window.c:1452
 #, c-format
 msgid "Search the Web for “%s”"
 msgstr "Hľadať na webe „%s“"
 
-#: src/ephy-window.c:1473
+#: src/ephy-window.c:1481
 msgid "Open Link"
 msgstr "Otvoriť odkaz"
 
-#: src/ephy-window.c:1475
+#: src/ephy-window.c:1483
 msgid "Open Link In New Tab"
 msgstr "Otvoriť odkaz v novej karte"
 
-#: src/ephy-window.c:1477
+#: src/ephy-window.c:1485
 msgid "Open Link In New Window"
 msgstr "Otvoriť odkaz v novom okne"
 
-#: src/ephy-window.c:1479
+#: src/ephy-window.c:1487
 msgid "Open Link In Incognito Window"
 msgstr "Otvoriť odkaz v anonymnom okne"
 
@@ -3099,105 +3103,105 @@ msgstr "Otvoriť odkaz v anonymnom okne"
 #. * without consent, so they should not be able to also open those files
 #. * without user interaction.
 #.
-#: src/ephy-window.c:2315
+#: src/ephy-window.c:2347
 #, c-format
 msgid "Allow “%s” to open the “%s” link in an external app"
 msgstr "Povoliť „%s“ otvoriť odkaz „%s“ v externej aplikácii"
 
-#: src/ephy-window.c:2316
+#: src/ephy-window.c:2348
 msgid "Open in External App?"
 msgstr "Otvoriť v externej aplikácii?"
 
-#: src/ephy-window.c:2318
+#: src/ephy-window.c:2350
 msgid "_Open Link"
 msgstr "_Otvoriť odkaz"
 
-#: src/ephy-window.c:2324
+#: src/ephy-window.c:2356
 msgid "Always Allow"
 msgstr "Vždy povoliť"
 
-#: src/ephy-window.c:2609
+#: src/ephy-window.c:2638
 msgid "Search Engine Available"
 msgstr "Vyhľadávač je dostupný"
 
 #. TRANSLATORS: %s is the name of the search engine for this row in the popover.
-#: src/ephy-window.c:2615
+#: src/ephy-window.c:2644
 #, c-format
 msgid "Add “%s”"
 msgstr "Pridať „%s“"
 
-#: src/ephy-window.c:2619 src/ephy-window.c:2627
-#: src/preferences/prefs-search-engine-page.c:310
-#: src/preferences/prefs-search-engine-page.c:312
+#: src/ephy-window.c:2648 src/ephy-window.c:2656
+#: src/preferences/prefs-search-engine-page.c:307
+#: src/preferences/prefs-search-engine-page.c:309
 msgid "Add Search Engine"
 msgstr "Pridať vyhľadávač"
 
-#: src/ephy-window.c:3072
+#: src/ephy-window.c:3097
 msgid "Reader Mode Available"
 msgstr "Režim čítačky je dostupný"
 
 #. Translators: Notification policy for a specific site.
-#: src/ephy-window.c:3171
+#: src/ephy-window.c:3196
 msgid "Notification Request"
 msgstr "Žiadosť o upozornenia"
 
 #. Translators: Notification policy for a specific site.
-#: src/ephy-window.c:3173
+#: src/ephy-window.c:3198
 #, c-format
 msgid "The page at “%s” would like to send you notifications"
 msgstr "Stránka na adrese „%s“ by vám chcela posielať upozornenia"
 
 #. Translators: Geolocation policy for a specific site.
-#: src/ephy-window.c:3178
+#: src/ephy-window.c:3203
 msgid "Location Access Request"
 msgstr "Žiadosť o prístup k polohe"
 
 #. Translators: Geolocation policy for a specific site.
-#: src/ephy-window.c:3180
+#: src/ephy-window.c:3205
 #, c-format
 msgid "The page at “%s” would like to know your location"
 msgstr "Stránka na adrese „%s“ by chcela poznať vašu polohu"
 
 #. Translators: Microphone policy for a specific site.
-#: src/ephy-window.c:3185
+#: src/ephy-window.c:3210
 msgid "Microphone Access Request"
 msgstr "Žiadosť o prístup k mikrofónu"
 
 #. Translators: Microphone policy for a specific site.
-#: src/ephy-window.c:3187
+#: src/ephy-window.c:3212
 #, c-format
 msgid "The page at “%s” would like to use your microphone"
 msgstr "Stránka na adrese „%s“ by chcela použiť váš mikrofón"
 
 #. Translators: Webcam policy for a specific site.
-#: src/ephy-window.c:3192
+#: src/ephy-window.c:3217
 msgid "Webcam Access Request"
 msgstr "Žiadosť o prístup k webkamere"
 
 #. Translators: Webcam policy for a specific site.
-#: src/ephy-window.c:3194
+#: src/ephy-window.c:3219
 #, c-format
 msgid "The page at “%s” would like to use your webcam"
 msgstr "Stránka na adrese „%s“ by chcela použiť vašu webkameru"
 
 #. Translators: Webcam and microphone policy for a specific site.
-#: src/ephy-window.c:3199
+#: src/ephy-window.c:3224
 msgid "Webcam and Microphone Access Request"
 msgstr "Žiadosť o prístup k webkamere a mikrofónu"
 
 #. Translators: Webcam and microphone policy for a specific site.
-#: src/ephy-window.c:3201
+#: src/ephy-window.c:3226
 #, c-format
 msgid "The page at “%s” would like to use your webcam and microphone"
 msgstr "Stránka na adrese „%s“ by chcela použiť vašu webkameru a mikrofón"
 
 #. Translators: Storage access policy for a specific site.
-#: src/ephy-window.c:3215
+#: src/ephy-window.c:3240
 msgid "Website Data Access Request"
 msgstr "Žiadosť o prístup k údajom webovej stránky"
 
 #. Translators: Storage access policy for a specific site.
-#: src/ephy-window.c:3217
+#: src/ephy-window.c:3242
 #, c-format
 msgid ""
 "The page at “%s” would like to access its own data (including cookies) while "
@@ -3208,49 +3212,49 @@ msgstr ""
 "sledovať vašu aktivitu na stránke „%s“."
 
 #. Translators: Clipboard policy for a specific site.
-#: src/ephy-window.c:3222
+#: src/ephy-window.c:3247
 msgid "Clipboard Access Request"
 msgstr "Žiadosť o prístup k schránke"
 
 #. Translators: Clipboard policy for a specific site.
-#: src/ephy-window.c:3224
+#: src/ephy-window.c:3249
 #, c-format
 msgid "The page at “%s” would like to access your clipboard"
 msgstr "Stránka na adrese „%s“ by chcela pristupovať k vašej schránke"
 
-#: src/ephy-window.c:3252
+#: src/ephy-window.c:3277
 msgid "_Ask Later"
 msgstr "_Opýtať sa neskôr"
 
-#: src/ephy-window.c:3253
+#: src/ephy-window.c:3278
 msgid "_Deny"
 msgstr "_Odmietnuť"
 
-#: src/ephy-window.c:3254
+#: src/ephy-window.c:3279
 msgid "_Allow"
 msgstr "_Povoliť"
 
-#: src/ephy-window.c:3460 src/ephy-window.c:5119
+#: src/ephy-window.c:3487 src/ephy-window.c:5163
 msgid "Leave Website?"
 msgstr "Opustiť webovú stránku?"
 
-#: src/ephy-window.c:3461 src/ephy-window.c:5120 src/window-commands.c:1407
+#: src/ephy-window.c:3488 src/ephy-window.c:5164 src/window-commands.c:1408
 msgid "A form was modified and has not been submitted"
 msgstr "Formulár bol upravený a nebol odoslaný"
 
-#: src/ephy-window.c:3462 src/ephy-window.c:5121 src/window-commands.c:1411
+#: src/ephy-window.c:3489 src/ephy-window.c:5165 src/window-commands.c:1412
 msgid "_Discard Form"
 msgstr "_Zahodiť formulár"
 
-#: src/ephy-window.c:3483
+#: src/ephy-window.c:3510
 msgid "Download operation"
 msgstr "Operácia sťahovania"
 
-#: src/ephy-window.c:3485
+#: src/ephy-window.c:3512
 msgid "Show details"
 msgstr "Zobraziť podrobnosti"
 
-#: src/ephy-window.c:3487
+#: src/ephy-window.c:3514
 #, c-format
 msgid "%d download operation active"
 msgid_plural "%d download operations active"
@@ -3258,17 +3262,17 @@ msgstr[0] "Aktívnych je %d operácii sťahovania"
 msgstr[1] "Aktívna je %d operácia sťahovania"
 msgstr[2] "Aktívne sú %d operácie sťahovania"
 
-#: src/ephy-window.c:3765
+#: src/ephy-window.c:3792
 msgid "Set as Default Browser?"
 msgstr "Nastaviť ako predvolený prehliadač?"
 
-#: src/ephy-window.c:3767
+#: src/ephy-window.c:3794
 msgid "Use Web as your default web browser and for opening external links"
 msgstr ""
 "Použiť Web ako váš predvolený webový prehliadač a na otváranie externých "
 "odkazov"
 
-#: src/ephy-window.c:3769
+#: src/ephy-window.c:3796
 msgid ""
 "Use Epiphany Technology Preview as your default web browser and for opening "
 "external links"
@@ -3276,130 +3280,131 @@ msgstr ""
 "Použiť Epiphany Technology Preview ako váš predvolený webový prehliadač a na "
 "otváranie externých odkazov"
 
-#: src/ephy-window.c:3773
+#: src/ephy-window.c:3800
 msgid "_Ask Again Later"
 msgstr "_Opýtať sa znova neskôr"
 
-#: src/ephy-window.c:3774
+#: src/ephy-window.c:3801
 msgid "_No"
 msgstr "_Nie"
 
-#: src/ephy-window.c:3775
+#: src/ephy-window.c:3802
 msgid "_Yes"
 msgstr "_Áno"
 
-#: src/ephy-window.c:4111
+#: src/ephy-window.c:4132
 msgid "Download started"
 msgstr "Sťahovanie bolo spustené"
 
-#: src/ephy-window.c:4201
+#: src/ephy-window.c:4220
 msgid "Save Password?"
 msgstr "Uložiť heslo?"
 
-#: src/ephy-window.c:4202
-msgid ""
-"Passwords are saved only on your device and can be removed at any time in "
-"Preferences"
+#: src/ephy-window.c:4221
+msgid "Passwords are saved only on your device and can be removed at any time."
 msgstr ""
-"Heslá sa ukladajú iba na vašom zariadení a je ich možné kedykoľvek odstrániť "
-"v Nastaveniach"
+"Heslá sú uložené iba na vašom zariadení a môžu byť kedykoľvek odstránené."
 
-#: src/ephy-window.c:4204
+#: src/ephy-window.c:4223
 msgid "Not Now"
 msgstr "Teraz nie"
 
-#: src/ephy-window.c:4205
+#: src/ephy-window.c:4224
 msgid "Never Save"
 msgstr "Nikdy neukladať"
 
-#: src/ephy-window.c:4206
+#: src/ephy-window.c:4225
 msgid "Save"
 msgstr "Uložiť"
 
-#: src/ephy-window.c:4407
+#: src/ephy-window.c:4426
 msgctxt "shortcuts dialog"
 msgid "Web App"
 msgstr "Webová aplikácia"
 
-#: src/ephy-window.c:4410
+#: src/ephy-window.c:4429
 msgctxt "shortcuts dialog"
 msgid "Install Site as Web App"
 msgstr "Nainštalovať stránky ako webovú aplikáciu"
 
-#: src/ephy-window.c:5234
+#: src/ephy-window.c:4955
+msgid "Page URL copied"
+msgstr "URL stránky skopírovaná"
+
+#: src/ephy-window.c:5278
 msgid "Close Multiple Tabs?"
 msgstr "Zavrieť viacero kariet?"
 
-#: src/ephy-window.c:5235
+#: src/ephy-window.c:5279
 msgid "If this window is closed, all open tabs will be lost"
 msgstr "Ak zatvoríte toto okno, všetky otvorené karty sa stratia"
 
-#: src/ephy-window.c:5236
+#: src/ephy-window.c:5280
 msgid "C_lose Tabs"
 msgstr "_Zavrieť karty"
 
-#: src/ephy-window.c:5352
+#: src/ephy-window.c:5403
 msgid "New tab opened"
 msgstr "Bola otvorená nová karta"
 
-#: src/ephy-window.c:5356
+#: src/ephy-window.c:5407
 msgid "Switch"
 msgstr "Prepnúť"
 
-#: src/preferences/autofill-view.c:359
+#: src/preferences/autofill-view.c:361
 msgid "Delete All Entries?"
 msgstr "Odstrániť všetky položky?"
 
-#: src/preferences/autofill-view.c:360
+#: src/preferences/autofill-view.c:362
 msgid "This will clear all locally stored entries, and can not be undone."
 msgstr ""
 "Toto vymaže všetky lokálne uložené položky a túto akciu nie je možné vrátiť."
 
-#: src/preferences/clear-data-view.c:79
+#: src/preferences/clear-data-view.c:81
 msgid "Cookies"
 msgstr "Súbory cookie"
 
-#: src/preferences/clear-data-view.c:80
+#: src/preferences/clear-data-view.c:82
 msgid "HTTP disk cache"
 msgstr "Disk cache HTTP"
 
-#: src/preferences/clear-data-view.c:81
+#: src/preferences/clear-data-view.c:83
 msgid "Local storage data"
 msgstr "Údaje lokálneho úložiska"
 
-#: src/preferences/clear-data-view.c:82
+#: src/preferences/clear-data-view.c:84
 msgid "Offline web application cache"
 msgstr "Cache offline webových aplikácií"
 
-#: src/preferences/clear-data-view.c:83
+#: src/preferences/clear-data-view.c:85
 msgid "IndexedDB databases"
 msgstr "Databázy IndexedDB"
 
-#: src/preferences/clear-data-view.c:84
+#: src/preferences/clear-data-view.c:86
 msgid "HSTS policies cache"
 msgstr "Cache politík HSTS"
 
-#: src/preferences/clear-data-view.c:85
+#: src/preferences/clear-data-view.c:87
 msgid "Intelligent Tracking Prevention data"
 msgstr "Údaje inteligentnej prevencie sledovania"
 
-#: src/preferences/clear-data-view.c:86
+#: src/preferences/clear-data-view.c:88
 msgid "MediaDevices device IDs"
 msgstr "MediaDevices ID zariadenia"
 
-#: src/preferences/clear-data-view.c:87
+#: src/preferences/clear-data-view.c:89
 msgid "ServiceWorker registrations"
 msgstr "Registrácia ServiceWorker"
 
-#: src/preferences/clear-data-view.c:88
+#: src/preferences/clear-data-view.c:90
 msgid "CacheStorage data"
 msgstr "Údaje CacheStorage"
 
-#: src/preferences/clear-data-view.c:238
+#: src/preferences/clear-data-view.c:240
 msgid "Data cleared"
 msgstr "Údaje boli vymazané"
 
-#: src/preferences/ephy-prefs-dialog.c:99
+#: src/preferences/ephy-prefs-dialog.c:100
 msgid "New search engine"
 msgstr "Nový vyhľadávač"
 
@@ -3407,19 +3412,19 @@ msgstr "Nový vyhľadávač"
 msgid "A_dd Search Engine"
 msgstr "_Pridať vyhľadávač"
 
-#: src/preferences/ephy-search-engine-row.c:130
+#: src/preferences/ephy-search-engine-row.c:127
 msgid "No search suggestions"
 msgstr "Žiadne návrhy vyhľadávania"
 
-#: src/preferences/extension-view.c:113
+#: src/preferences/extension-view.c:111
 msgid "Remove Extension"
 msgstr "Odstrániť rozšírenie"
 
-#: src/preferences/extension-view.c:114
+#: src/preferences/extension-view.c:112
 msgid "Do you really want to remove this extension?"
 msgstr "Naozaj chcete odstrániť toto rozšírenie?"
 
-#: src/preferences/extension-view.c:118
+#: src/preferences/extension-view.c:116
 msgid "_Remove"
 msgstr "_Odstrániť"
 
@@ -3457,15 +3462,15 @@ msgid "Install"
 msgstr "Inštalovať"
 
 #. Translators: this is the title of a file chooser dialog.
-#: src/preferences/prefs-extensions-page.c:149
+#: src/preferences/prefs-extensions-page.c:147
 msgid "Open File (manifest.json/xpi)"
 msgstr "Otvoriť súbor (manifest.json/xpi)"
 
-#: src/preferences/prefs-features-page.c:283
+#: src/preferences/prefs-features-page.c:276
 msgid "All values reset"
 msgstr "Všetky hodnoty boli obnovené"
 
-#: src/preferences/prefs-features-page.c:337
+#: src/preferences/prefs-features-page.c:330
 msgid "Reset to default"
 msgstr "Obnoviť na predvolené"
 
@@ -3474,8 +3479,8 @@ msgstr "Obnoviť na predvolené"
 msgid "Add Language"
 msgstr "Pridať jazyk"
 
-#: src/preferences/prefs-general-page.c:402
-#: src/preferences/prefs-general-page.c:554
+#: src/preferences/prefs-general-page.c:403
+#: src/preferences/prefs-general-page.c:555
 #, c-format
 msgid "System language (%s)"
 msgid_plural "System languages (%s)"
@@ -3483,20 +3488,20 @@ msgstr[0] "Jazyky systému (%s)"
 msgstr[1] "Jazyk systému (%s)"
 msgstr[2] "Jazyky systému (%s)"
 
-#: src/preferences/prefs-general-page.c:770
+#: src/preferences/prefs-general-page.c:767
 msgid "Supported Image Files"
 msgstr "Podporované obrazové súbory"
 
-#: src/preferences/prefs-search-engine-page.c:109
+#: src/preferences/prefs-search-engine-page.c:108
 #, c-format
 msgid "Address must contain the search term represented by %s"
 msgstr "Adresa musí obsahovať hľadaný výraz reprezentovaný znakom %s"
 
-#: src/preferences/prefs-search-engine-page.c:112
+#: src/preferences/prefs-search-engine-page.c:111
 msgid "Address should not contain the search term several times"
 msgstr "Adresa by nemala obsahovať hľadaný výraz viackrát"
 
-#: src/preferences/prefs-search-engine-page.c:123
+#: src/preferences/prefs-search-engine-page.c:122
 #, c-format
 msgid ""
 "Address is not a valid URL. The address should look like https://"
@@ -3505,76 +3510,76 @@ msgstr ""
 "Adresa nie je platná URL. Adresa by mala vyzerať napríklad takto: https://"
 "www.example.com/search?q=%s"
 
-#: src/preferences/prefs-search-engine-page.c:148
+#: src/preferences/prefs-search-engine-page.c:147
 msgid "A name is required"
 msgstr "Vyžaduje sa názov"
 
-#: src/preferences/prefs-search-engine-page.c:150
+#: src/preferences/prefs-search-engine-page.c:149
 msgid "This search engine already exists"
 msgstr "Tento vyhľadávač už existuje"
 
-#: src/preferences/prefs-search-engine-page.c:194
+#: src/preferences/prefs-search-engine-page.c:193
 #, c-format
 msgid "Address (with search term as %s)"
 msgstr "Adresa (s hľadaným výrazom ako %s)"
 
-#: src/preferences/prefs-search-engine-page.c:194
+#: src/preferences/prefs-search-engine-page.c:193
 #: src/resources/gtk/autofill-view.blp:56
-#: src/resources/gtk/bookmark-properties.blp:45
+#: src/resources/gtk/bookmark-properties.blp:54
 #: src/resources/gtk/prefs-search-engine-page.blp:16
 msgid "Address"
 msgstr "Adresa"
 
-#: src/preferences/prefs-search-engine-page.c:207
+#: src/preferences/prefs-search-engine-page.c:206
 msgid "This shortcut is already used."
 msgstr "Táto skratka sa už používa."
 
-#: src/preferences/prefs-search-engine-page.c:209
+#: src/preferences/prefs-search-engine-page.c:208
 msgid "Search shortcuts must not contain any space."
 msgstr "Skratky vyhľadávania nesmú obsahovať žiadne medzery."
 
-#: src/preferences/prefs-search-engine-page.c:217
+#: src/preferences/prefs-search-engine-page.c:216
 msgid "Search shortcuts should start with a symbol such as !, # or @."
 msgstr "Skratky vyhľadávania by sa mali začínať symbolom ako !, # alebo @."
 
-#: src/preferences/prefs-search-engine-page.c:227
+#: src/preferences/prefs-search-engine-page.c:226
 msgid "Shortcut (for example !ddg)"
 msgstr "Skratka (napríklad !ddg)"
 
-#: src/preferences/prefs-search-engine-page.c:227
+#: src/preferences/prefs-search-engine-page.c:226
 #: src/resources/gtk/prefs-search-engine-page.blp:49
 msgid "Shortcut"
 msgstr "Skratka"
 
-#: src/preferences/prefs-search-engine-page.c:315
+#: src/preferences/prefs-search-engine-page.c:312
 msgid "Edit Search Engine"
 msgstr "Upraviť vyhľadávač"
 
-#: src/preferences/prefs-search-engine-page.c:317
+#: src/preferences/prefs-search-engine-page.c:314
 msgid "Remove Search Engine"
 msgstr "Odstrániť vyhľadávač"
 
-#: src/preferences/webapp-additional-urls-dialog.c:71
+#: src/preferences/webapp-additional-urls-dialog.c:73
 msgid "Remove URL"
 msgstr "Odstrániť URL"
 
-#: src/profile-migrator/ephy-profile-migrator.c:339
+#: src/profile-migrator/ephy-profile-migrator.c:366
 msgid "Executes only the n-th migration step"
 msgstr "Vykoná iba n-tý krok migrácie"
 
-#: src/profile-migrator/ephy-profile-migrator.c:343
+#: src/profile-migrator/ephy-profile-migrator.c:370
 msgid "Specifies the required version for the migrator"
 msgstr "Určuje požadovanú verziu pre migráciu"
 
-#: src/profile-migrator/ephy-profile-migrator.c:347
+#: src/profile-migrator/ephy-profile-migrator.c:374
 msgid "Specifies the profile where the migrator should run"
 msgstr "Určuje profil, v ktorom sa má migrácia spustiť"
 
-#: src/profile-migrator/ephy-profile-migrator.c:369
+#: src/profile-migrator/ephy-profile-migrator.c:396
 msgid "Web profile migrator"
 msgstr "Nástroj na migráciu profilu Web"
 
-#: src/profile-migrator/ephy-profile-migrator.c:370
+#: src/profile-migrator/ephy-profile-migrator.c:397
 msgid "Web profile migrator options"
 msgstr "Možnosti nástroja na migráciu profilu Web"
 
@@ -3684,35 +3689,35 @@ msgstr "Vlastník"
 msgid "Number"
 msgstr "Číslo"
 
-#: src/resources/gtk/bookmark-properties.blp:9
+#: src/resources/gtk/bookmark-properties.blp:18
 msgid "Bookmark"
 msgstr "Záložka"
 
-#: src/resources/gtk/bookmark-properties.blp:28
+#: src/resources/gtk/bookmark-properties.blp:37
 #: src/resources/gtk/prefs-lang-dialog.blp:24
 msgid "_Add"
 msgstr "_Pridať"
 
-#: src/resources/gtk/bookmark-properties.blp:41
+#: src/resources/gtk/bookmark-properties.blp:50
 #: src/resources/gtk/prefs-search-engine-page.blp:12
 msgid "Name"
 msgstr "Názov"
 
-#: src/resources/gtk/bookmark-properties.blp:51
-#: src/resources/gtk/bookmark-properties.blp:77
+#: src/resources/gtk/bookmark-properties.blp:60
+#: src/resources/gtk/bookmark-properties.blp:86
 msgid "Tags"
 msgstr "Značky"
 
-#: src/resources/gtk/bookmark-properties.blp:64
+#: src/resources/gtk/bookmark-properties.blp:73
 #: src/resources/gtk/bookmark-row.blp:43
 msgid "Remove"
 msgstr "Odstrániť"
 
-#: src/resources/gtk/bookmark-properties.blp:100
+#: src/resources/gtk/bookmark-properties.blp:109
 msgid "Add Tag"
 msgstr "Pridať značku"
 
-#: src/resources/gtk/bookmark-properties.blp:112
+#: src/resources/gtk/bookmark-properties.blp:122
 msgid "Add new tag"
 msgstr "Pridať novú značku"
 
@@ -3869,47 +3874,47 @@ msgstr "Účet Mozilla"
 msgid "Logged in"
 msgstr "Prihlásený"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:50
+#: src/resources/gtk/firefox-sync-dialog.blp:51
 msgid "Sign _Out"
 msgstr "_Odhlásiť sa"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:59
+#: src/resources/gtk/firefox-sync-dialog.blp:60
 msgid "Sync Options"
 msgstr "Možnosti synchronizácie"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:62
+#: src/resources/gtk/firefox-sync-dialog.blp:63
 msgid "Sync _Bookmarks"
 msgstr "Synchronizovať _záložky"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:68
+#: src/resources/gtk/firefox-sync-dialog.blp:69
 msgid "Sync _Passwords"
 msgstr "Synchronizovať _heslá"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:73
+#: src/resources/gtk/firefox-sync-dialog.blp:74
 msgid "Sync _History"
 msgstr "Synchronizovať _históriu"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:78
+#: src/resources/gtk/firefox-sync-dialog.blp:79
 msgid "Sync Open _Tabs"
 msgstr "Synchronizovať otvorené _karty"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:82
+#: src/resources/gtk/firefox-sync-dialog.blp:83
 msgid "S_ynced Tabs"
 msgstr "Synchronizované k_arty"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:90
+#: src/resources/gtk/firefox-sync-dialog.blp:91
 msgid "Frequency"
 msgstr "Frekvencia"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:96
+#: src/resources/gtk/firefox-sync-dialog.blp:97
 msgid "Device name"
 msgstr "Názov zariadenia"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:108
+#: src/resources/gtk/firefox-sync-dialog.blp:109
 msgid "_Save"
 msgstr "_Uložiť"
 
-#: src/resources/gtk/firefox-sync-dialog.blp:116
+#: src/resources/gtk/firefox-sync-dialog.blp:117
 msgid "_Change"
 msgstr "_Zmeniť"
 
@@ -3945,7 +3950,7 @@ msgstr "_Otvoriť"
 msgid "Delete Language"
 msgstr "Odstrániť jazyk"
 
-#: src/resources/gtk/location-entry.blp:201
+#: src/resources/gtk/location-entry.blp:202
 msgid "Paste and _Go"
 msgstr "Prilepiť a _ísť"
 
@@ -3986,7 +3991,7 @@ msgstr "Zavrieť karty na_pravo"
 msgid "Close _Other Tabs"
 msgstr "Zavrieť _ostatné karty"
 
-#: src/resources/gtk/notebook-context-menu.blp:57 src/window-commands.c:294
+#: src/resources/gtk/notebook-context-menu.blp:57 src/window-commands.c:295
 msgid "_Close"
 msgstr "_Zavrieť"
 
@@ -4683,20 +4688,25 @@ msgstr "Vybrať URL adresu stránky"
 
 #: src/resources/gtk/shortcuts-dialog.blp:283
 msgctxt "shortcuts dialog"
+msgid "Copy Page URL"
+msgstr "Kopírovať URL stránky"
+
+#: src/resources/gtk/shortcuts-dialog.blp:288
+msgctxt "shortcuts dialog"
 msgid "Search With Default Search Engine"
 msgstr "Hľadať pomocou predvoleného vyhľadávača"
 
-#: src/resources/gtk/shortcuts-dialog.blp:288
+#: src/resources/gtk/shortcuts-dialog.blp:293
 msgctxt "shortcuts dialog"
 msgid "Find"
 msgstr "Hľadať"
 
-#: src/resources/gtk/shortcuts-dialog.blp:293
+#: src/resources/gtk/shortcuts-dialog.blp:298
 msgctxt "shortcuts dialog"
 msgid "Next Find Result"
 msgstr "Nasledujúci výsledok hľadania"
 
-#: src/resources/gtk/shortcuts-dialog.blp:298
+#: src/resources/gtk/shortcuts-dialog.blp:303
 msgctxt "shortcuts dialog"
 msgid "Previous Find Result"
 msgstr "Predchádzajúci výsledok hľadania"
@@ -4743,11 +4753,11 @@ msgstr "Priblížiť"
 msgid "Site Menu"
 msgstr "Ponuka stránky"
 
-#: src/resources/gtk/synced-tabs-dialog.blp:8
+#: src/resources/gtk/synced-tabs-dialog.blp:9
 msgid "Synced Tabs"
 msgstr "Synchronizované karty"
 
-#: src/resources/gtk/synced-tabs-dialog.blp:26
+#: src/resources/gtk/synced-tabs-dialog.blp:27
 msgid ""
 "Below are the synced open tabs of your other devices that use Firefox Sync "
 "with this account. Open a tab by double clicking its name (tabs under Local "
@@ -4782,17 +4792,17 @@ msgstr "Základná doména"
 msgid "Add URL"
 msgstr "Pridať URL"
 
-#: src/search-provider/ephy-search-provider.c:215
+#: src/search-provider/ephy-search-provider.c:217
 #, c-format
 msgid "Search the web for “%s”"
 msgstr "Hľadať na webe „%s“"
 
-#: src/search-provider/ephy-search-provider.c:225
+#: src/search-provider/ephy-search-provider.c:227
 #, c-format
 msgid "Load “%s”"
 msgstr "Načítať „%s“"
 
-#: src/synced-tabs-dialog.c:194
+#: src/synced-tabs-dialog.c:136
 msgid "Local Tabs"
 msgstr "Lokálne karty"
 
@@ -4834,190 +4844,184 @@ msgstr "Webovú aplikáciu „%s“ nebolo možné odstrániť"
 msgid "Options for %s"
 msgstr "Možnosti pre %s"
 
-#: src/webextension/ephy-web-extension.c:1028
-#, c-format
-msgid "manifest.json not found"
-msgstr "súbor manifest.json sa nenašiel"
-
-#: src/webextension/ephy-web-extension.c:1034
+#: src/webextension/ephy-web-extension.c:888
+#: src/webextension/ephy-web-extension.c:900
 #, c-format
 msgid "Failed to parse manifest.json: %s"
 msgstr "Nepodarilo sa spracovať súbor manifest.json: %s"
 
-#: src/webextension/ephy-web-extension.c:1040
-#: src/webextension/ephy-web-extension.c:1046
+#: src/webextension/ephy-web-extension.c:894
+#, c-format
+msgid "manifest.json not found"
+msgstr "súbor manifest.json sa nenašiel"
+
+#: src/webextension/ephy-web-extension.c:906
+#: src/webextension/ephy-web-extension.c:912
 #, c-format
 msgid "manifest.json invalid"
 msgstr "súbor manifest.json je neplatný"
-
-#: src/webextension/ephy-web-extension.c:1053
-#, c-format
-msgid "Only manifest_version 2 is supported"
-msgstr "Podporovaná je iba verzia manifestu 2"
-
-#: src/webextension/ephy-web-extension.c:1070
-#, c-format
-msgid "Missing name or version"
-msgstr "Chýba názov alebo verzia"
 
 #: src/webextension/ephy-web-extension-manager.c:297
 #, c-format
 msgid "Failed to determine initiating URI"
 msgstr "Nepodarilo sa určiť počiatočné URI"
 
-#: src/window-commands.c:131
+#: src/window-commands.c:132
 msgid "HTML File"
 msgstr "Súbor HTML"
 
-#: src/window-commands.c:132
+#: src/window-commands.c:133
 msgid "Firefox"
 msgstr "Firefox"
 
-#: src/window-commands.c:133 src/window-commands.c:735
+#: src/window-commands.c:134 src/window-commands.c:736
 msgid "Chrome"
 msgstr "Chrome"
 
-#: src/window-commands.c:134 src/window-commands.c:736
+#: src/window-commands.c:135 src/window-commands.c:737
 msgid "Chromium"
 msgstr "Chromium"
 
-#: src/window-commands.c:176 src/window-commands.c:572
-#: src/window-commands.c:898 src/window-commands.c:938
+#: src/window-commands.c:177 src/window-commands.c:573
+#: src/window-commands.c:899 src/window-commands.c:939
 msgid "_Select File"
 msgstr "_Vybrať súbor"
 
-#: src/window-commands.c:178 src/window-commands.c:900
+#: src/window-commands.c:179 src/window-commands.c:901
 msgid "I_mport"
 msgstr "I_mportovať"
 
-#: src/window-commands.c:331 src/window-commands.c:420
-#: src/window-commands.c:464 src/window-commands.c:487
-#: src/window-commands.c:503
+#: src/window-commands.c:332 src/window-commands.c:421
+#: src/window-commands.c:465 src/window-commands.c:488
+#: src/window-commands.c:504
 msgid "Bookmarks successfully imported!"
 msgstr "Záložky boli úspešne importované!"
 
-#: src/window-commands.c:350
+#: src/window-commands.c:351
 msgid "Select Profile"
 msgstr "Vybrať profil"
 
-#: src/window-commands.c:431 src/window-commands.c:693
-#: src/window-commands.c:819 src/window-commands.c:1041
+#: src/window-commands.c:432 src/window-commands.c:694
+#: src/window-commands.c:820 src/window-commands.c:1042
 msgid "Choose File"
 msgstr "Vybrať súbor"
 
-#: src/window-commands.c:558
+#: src/window-commands.c:559
 msgid "Import Bookmarks"
 msgstr "Importovať záložky"
 
-#: src/window-commands.c:586 src/window-commands.c:952
+#: src/window-commands.c:587 src/window-commands.c:953
 msgid "File Type"
 msgstr "Typ súboru"
 
-#: src/window-commands.c:650
+#: src/window-commands.c:651
 msgid "Bookmarks successfully exported!"
 msgstr "Záložky boli úspešne exportované!"
 
 #. Translators: Only translate the part before ".html" (e.g. "bookmarks")
-#: src/window-commands.c:704
+#: src/window-commands.c:705
 msgid "bookmarks.html"
 msgstr "záložky.html"
 
-#: src/window-commands.c:734
+#: src/window-commands.c:735
 msgid "CSV File"
 msgstr "Súbor CSV"
 
-#: src/window-commands.c:782 src/window-commands.c:808
+#: src/window-commands.c:783 src/window-commands.c:809
 msgid "Passwords successfully imported!"
 msgstr "Heslá boli úspešne importované!"
 
-#: src/window-commands.c:924
+#: src/window-commands.c:925
 msgid "Import Passwords"
 msgstr "Importovať heslá"
 
-#: src/window-commands.c:1000
+#: src/window-commands.c:1001
 msgid "Passwords successfully exported!"
 msgstr "Heslá boli úspešne exportované!"
 
 #. Translators: Only translate the part before ".csv" (e.g. "passwords")
-#: src/window-commands.c:1051
+#: src/window-commands.c:1052
 msgid "passwords.csv"
 msgstr "heslá.csv"
 
-#: src/window-commands.c:1227
+#: src/window-commands.c:1228
 msgid "Epiphany Canary"
 msgstr "Epiphany Canary"
 
-#: src/window-commands.c:1250
+#: src/window-commands.c:1251
 msgid "translator-credits"
 msgstr "preklady"
 
-#: src/window-commands.c:1406
+#: src/window-commands.c:1407
 msgid "Reload Website?"
 msgstr "Obnoviť webovú stránku?"
 
-#: src/window-commands.c:1957
+#: src/window-commands.c:1955
 msgid "New Web App"
 msgstr "Nová webová aplikácia"
 
-#: src/window-commands.c:2009
+#: src/window-commands.c:2008
 #, c-format
-msgid "The application “%s” is ready to be used"
+msgid "The app “%s” is ready to be used"
 msgstr "Aplikácia „%s“ je pripravená na použitie"
 
-#: src/window-commands.c:2012
+#: src/window-commands.c:2011
 #, c-format
-msgid "The application “%s” could not be created: %s"
-msgstr "Aplikáciu „%s“ sa nepodarilo vytvoriť: %s"
+msgid "The app “%s” could not be created"
+msgstr "Aplikáciu „%s“ sa nepodarilo vytvoriť"
 
-#: src/window-commands.c:2110
+#: src/window-commands.c:2112
 msgid "Replace Existing Web App?"
 msgstr "Nahradiť existujúcu webovú aplikáciu?"
 
-#: src/window-commands.c:2113
+#: src/window-commands.c:2115
 #, c-format
 msgid ""
 "An application named “%s” already exists, replacing it will overwrite it"
 msgstr "Aplikácia s názvom „%s“ už existuje, jej nahradením ju prepíšete"
 
-#: src/window-commands.c:2118
+#: src/window-commands.c:2120
 msgid "_Replace"
 msgstr "_Nahradiť"
 
-#: src/window-commands.c:2424
+#: src/window-commands.c:2426
 msgid "Screenshot finished"
 msgstr "Snímka obrazovky je hotová"
 
-#: src/window-commands.c:2546
+#: src/window-commands.c:2548
 msgid "HTML"
 msgstr "HTML"
 
-#: src/window-commands.c:2550
+#: src/window-commands.c:2552
 msgid "MHTML"
 msgstr "MHTML"
 
-#: src/window-commands.c:2596
+#: src/window-commands.c:2598
 msgid "PNG"
 msgstr "PNG"
 
-#: src/window-commands.c:2920
+#: src/window-commands.c:2646
+msgid "Item removed from overview"
+msgstr "Položka bola odstránená z prehľadu"
+
+#: src/window-commands.c:2648
+msgid "Undo"
+msgstr "Späť"
+
+#: src/window-commands.c:2961
 #, c-format
 msgid "Search engine “%s” added"
 msgstr "Vyhľadávač „%s“ bol pridaný"
 
-#. Now all web views will get notified for this newly added engine, and remove
-#. * their corresponding autodiscovery link in the models. We do not do it
-#. * manually here for self->model because that would not remove the link for
-#. * all the other tabs, so that's why we let the EphyWebViews take care of it.
-#.
-#: src/window-commands.c:2939
+#: src/window-commands.c:2987
 msgid "Show"
 msgstr "Zobraziť"
 
-#: src/window-commands.c:3171
+#: src/window-commands.c:3224
 msgid "Enable Caret Browsing Mode?"
 msgstr "Povoliť režim prehliadania pomocou klávesnice?"
 
-#: src/window-commands.c:3172
+#: src/window-commands.c:3225
 msgid ""
 "Pressing F7 turns caret browsing on or off. This feature places a moveable "
 "cursor in web pages, allowing you to move around with your keyboard. Do you "
@@ -5028,9 +5032,36 @@ msgstr ""
 "pohybovať sa pomocou klávesnice. Chcete povoliť prehliadanie pomocou "
 "klávesnice?"
 
-#: src/window-commands.c:3177
+#: src/window-commands.c:3230
 msgid "_Enable"
 msgstr "_Povoliť"
+
+#~ msgid "The password of your Mozilla account seems to have been changed."
+#~ msgstr "Zdá sa, že heslo vášho účtu Mozilla bolo zmenené."
+
+#~ msgid ""
+#~ "Please visit Firefox Sync and sign in with the new password to continue "
+#~ "syncing."
+#~ msgstr ""
+#~ "Ak chcete pokračovať v synchronizácii, navštívte Firefox Sync a prihláste "
+#~ "sa pomocou nového hesla."
+
+#~ msgid "Failed to obtain signed certificate."
+#~ msgstr "Nepodarilo sa získať podpísaný certifikát."
+
+#~ msgid "Failed to upload device info"
+#~ msgstr "Nepodarilo sa nahrať informácie o zariadení"
+
+#~ msgid "Failed to retrieve the Sync Key"
+#~ msgstr "Nepodarilo sa načítať synchronizačný kľúč"
+
+#, c-format
+#~ msgid "Only manifest_version 2 is supported"
+#~ msgstr "Podporovaná je iba verzia manifestu 2"
+
+#, c-format
+#~ msgid "Missing name or version"
+#~ msgstr "Chýba názov alebo verzia"
 
 #~ msgid "Deprecated. Please use search-engine-providers instead."
 #~ msgstr "Zastarané. Namiesto toho použite search-engine-providers."
