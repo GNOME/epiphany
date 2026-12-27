@@ -2433,6 +2433,14 @@ decide_navigation_policy (WebKitWebView            *web_view,
     g_autofree char *opener_origin = NULL;
     const char *view_uri = webkit_web_view_get_uri (web_view);
 
+    /* Use the committed address. WebKitWebView:uri may already be the URI of a
+     * page that is still loading, which did not request this navigation. But if
+     * it is the requested URI itself, keep it: the load may have been started by
+     * the user, e.g. from the address bar, and not by the current page.
+     */
+    if (g_strcmp0 (view_uri, request_uri) != 0)
+      ephy_web_view_get_security_level (EPHY_WEB_VIEW (web_view), NULL, &view_uri, NULL, NULL);
+
     webkit_policy_decision_ignore (decision);
 
     if (!view_uri)
