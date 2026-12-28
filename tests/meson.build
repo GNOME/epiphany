@@ -3,8 +3,9 @@ envs = [
   'G_TEST_BUILDDIR=' + meson.current_build_dir(),
   'GSETTINGS_SCHEMA_DIR=' + join_paths(meson.project_build_root(), 'data'),
   'GSETTINGS_BACKEND=memory',
-  'GTK_IM_MODULE=none',
+  # These shouldn't be necessary, but recent changes in citemplates warrant them.
   # Portals are not reliable in test sandboxes, and warnings are fatal under GTest
+  'GTK_IM_MODULE=none',
   'GDK_DEBUG=no-portals',
   'GIO_USE_PROXY_RESOLVER=dummy',
   'GIO_USE_NETWORK_MONITOR=base',

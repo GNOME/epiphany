@@ -318,6 +318,10 @@ main (int   argc,
   g_test_log_set_fatal_handler (ephy_test_utils_log_fatal_func, NULL);
   gtk_init ();
 
+  /* Without desktop portals, gtk-xft-dpi defaults to -1, which causes
+   * WebKitWebView snapshots to fail under headless Mutter. */
+  g_object_set (gtk_settings_get_default (), "gtk-xft-dpi", 96 * 1024, NULL);
+
   ephy_debug_init ();
 
   if (!ephy_file_helpers_init (NULL, EPHY_FILE_HELPERS_TESTING_MODE | EPHY_FILE_HELPERS_ENSURE_EXISTS, &error))
