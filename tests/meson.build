@@ -4,6 +4,10 @@ envs = [
   'GSETTINGS_SCHEMA_DIR=' + join_paths(meson.project_build_root(), 'data'),
   'GSETTINGS_BACKEND=memory',
   'GTK_IM_MODULE=none',
+  # Portals are not reliable in test sandboxes, and warnings are fatal under GTest
+  'GDK_DEBUG=no-portals',
+  'GIO_USE_PROXY_RESOLVER=dummy',
+  'GIO_USE_NETWORK_MONITOR=base',
   'PATH=' + join_paths(meson.project_build_root(), 'src') + ':' + run_command('printenv', 'PATH', check: true).stdout().strip(),
 ]
 
