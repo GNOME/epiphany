@@ -185,7 +185,7 @@ download_progress_cb (WebKitDownload     *download,
     time = get_remaining_time (content_length, received_length,
                                webkit_download_get_elapsed_time (download));
     remaining = duration_to_string ((guint)time);
-    download_label = g_strdup_printf ("%s / %s — %s", received, total, remaining);
+    download_label = g_strconcat (received, " / ", total, " — ", remaining, NULL);
 
     gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (widget->progress),
                                    progress);

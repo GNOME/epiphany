@@ -540,8 +540,8 @@ ephy_sync_service_fxa_bearer_post (EphySyncService     *self,
   g_assert (request_body);
 
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/%s", accounts_server, endpoint);
-  authorization = g_strdup_printf ("Bearer %s", access_token);
+  url = g_strconcat (accounts_server, "/", endpoint, NULL);
+  authorization = g_strconcat ("Bearer ", access_token, NULL);
 
   msg = soup_message_new (SOUP_METHOD_POST, url);
   bytes = g_bytes_new (request_body, strlen (request_body));
@@ -572,7 +572,7 @@ ephy_sync_service_send_storage_request (EphySyncService         *self,
   g_assert (EPHY_IS_SYNC_SERVICE (self));
   g_assert (data);
 
-  url = g_strdup_printf ("%s/%s", self->storage_endpoint, data->endpoint);
+  url = g_strconcat (self->storage_endpoint, "/", data->endpoint, NULL);
   msg = soup_message_new (data->method, url);
 
   if (data->request_body) {
@@ -729,7 +729,7 @@ ephy_sync_service_revoke_token (EphySyncService *self,
 
   /* Revoke the OAuth token via the FxA OAuth server. */
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/oauth/destroy", accounts_server);
+  url = g_strconcat (accounts_server, "/oauth/destroy", NULL);
   request_body = g_strdup_printf ("{\"client_id\":\"%s\",\"token\":\"%s\"}",
                                   ephy_sync_utils_get_client_id (),
                                   token);
@@ -942,7 +942,7 @@ ephy_sync_service_refresh_access_token (EphySyncService *self)
   }
 
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/oauth/token", accounts_server);
+  url = g_strconcat (accounts_server, "/oauth/token", NULL);
   request_body = g_strdup_printf ("{\"client_id\":\"%s\","
                                   "\"grant_type\":\"refresh_token\","
                                   "\"refresh_token\":\"%s\"}",
@@ -1082,7 +1082,7 @@ ephy_sync_service_get_storage_credentials (EphySyncService *self)
   }
 
   token_server = ephy_sync_utils_get_token_server ();
-  authorization = g_strdup_printf ("Bearer %s", access_token);
+  authorization = g_strconcat ("Bearer ", access_token, NULL);
 
   msg = soup_message_new (SOUP_METHOD_GET, token_server);
   request_headers = soup_message_get_request_headers (msg);
@@ -1219,7 +1219,7 @@ ephy_sync_service_delete_synchronizable (EphySyncService           *self,
    * Curly braces are unsafe characters in URLs so they must be encoded.
    */
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
 
   node = json_node_new (JSON_NODE_OBJECT);
   object = json_object_new ();
@@ -1331,7 +1331,7 @@ ephy_sync_service_download_synchronizable (EphySyncService           *self,
    * Curly braces are unsafe characters in URLs so they must be encoded.
    */
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   data = sync_async_data_new (self, manager, synchronizable);
 
   LOG ("Downloading object with id %s...", id);
@@ -1416,7 +1416,7 @@ ephy_sync_service_upload_synchronizable (EphySyncService           *self,
    * Curly braces are unsafe characters in URLs so they must be encoded.
    */
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   data = sync_async_data_new (self, manager, synchronizable);
   body = json_to_string (bso, FALSE);
 
@@ -1529,7 +1529,7 @@ commit_batch_cb (SoupSession *session,
 
   if (data->end < data->synchronizables->len) {
     guint step = EPHY_SYNC_MAX_BATCHES * EPHY_SYNC_BATCH_SIZE;
-    g_autofree char *endpoint = g_strdup_printf ("storage/%s?batch=true", collection);
+    g_autofree char *endpoint = g_strconcat ("storage/", collection, "?batch=true", NULL);
     BatchUploadAsyncData *next_bdata;
 
     next_bdata = batch_upload_async_data_new (data->service, data->manager,
@@ -1574,7 +1574,7 @@ upload_batch_cb (SoupSession *session,
   if (!data->batch_is_last)
     goto out;
 
-  endpoint = g_strdup_printf ("storage/%s?commit=true&batch=%s", collection, data->batch_id);
+  endpoint = g_strconcat ("storage/", collection, "?commit=true&batch=", data->batch_id, NULL);
   ephy_sync_service_queue_storage_request_full (data->service, endpoint,
                                                 SOUP_METHOD_POST, "[]", -1, -1,
                                                 commit_batch_cb,
@@ -1626,7 +1626,7 @@ start_batch_upload_cb (SoupSession *session,
   data->batch_id = g_uri_escape_string (json_object_get_string_member (object, "batch"),
                                         NULL, TRUE);
   collection = ephy_synchronizable_manager_get_collection_name (data->manager);
-  endpoint = g_strdup_printf ("storage/%s?batch=%s", collection, data->batch_id);
+  endpoint = g_strconcat ("storage/", collection, "?batch=", data->batch_id, NULL);
 
   batches = ephy_sync_service_split_into_batches (data->service, data->manager,
                                                   data->synchronizables,
@@ -1674,7 +1674,7 @@ merge_collection_finished_cb (GPtrArray *to_upload,
   }
 
   collection = ephy_synchronizable_manager_get_collection_name (data->manager);
-  endpoint = g_strdup_printf ("storage/%s?batch=true", collection);
+  endpoint = g_strconcat ("storage/", collection, "?batch=true", NULL);
 
   bdata = batch_upload_async_data_new (data->service, data->manager,
                                        to_upload, 0,
@@ -1814,7 +1814,7 @@ ephy_sync_service_sync_collection (EphySyncService           *self,
   is_initial = ephy_synchronizable_manager_is_initial_sync (manager);
 
   if (is_initial) {
-    endpoint = g_strdup_printf ("storage/%s?full=true", collection);
+    endpoint = g_strconcat ("storage/", collection, "?full=true", NULL);
   } else {
     endpoint = g_strdup_printf ("storage/%s?newer=%" PRId64 "&full=true", collection,
                                 ephy_synchronizable_manager_get_sync_time (manager));
@@ -2129,7 +2129,7 @@ ephy_sync_service_upload_client_record (EphySyncService *self)
   /* Upload BSO and store the new device ID and name. */
   LOG ("Uploading client record, device_bso_id=%s, device_id=%s, device_name=%s",
        device_bso_id, device_id, device_name);
-  endpoint = g_strdup_printf ("storage/clients/%s", device_bso_id);
+  endpoint = g_strconcat ("storage/clients/", device_bso_id, NULL);
   ephy_sync_service_queue_storage_request (self, endpoint,
                                            SOUP_METHOD_PUT, body, -1, -1,
                                            upload_client_record_cb, self);
@@ -2933,7 +2933,7 @@ delete_client_record_cb (SoupSession *session,
   device_bso_id = ephy_sync_utils_get_device_bso_id ();
   /* Delete the open tabs record associated to this device. */
   collection = ephy_sync_utils_sync_with_firefox () ? "tabs" : "ephy-tabs";
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, device_bso_id);
+  endpoint = g_strconcat ("storage/", collection, "/", device_bso_id, NULL);
   ephy_sync_service_queue_storage_request (self, endpoint,
                                            SOUP_METHOD_DELETE,
                                            NULL, -1, -1,
@@ -2952,7 +2952,7 @@ ephy_sync_service_delete_client_record (EphySyncService *self)
 
   device_bso_id = ephy_sync_utils_get_device_bso_id ();
   /* Delete the client record associated to this device. */
-  endpoint = g_strdup_printf ("storage/clients/%s", device_bso_id);
+  endpoint = g_strconcat ("storage/clients/", device_bso_id, NULL);
   ephy_sync_service_queue_storage_request (self, endpoint,
                                            SOUP_METHOD_DELETE,
                                            NULL, -1, -1,

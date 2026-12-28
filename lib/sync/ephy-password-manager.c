@@ -645,7 +645,7 @@ ephy_password_manager_save (EphyPasswordManager *self,
   }
 
   uuid = g_uuid_string_random ();
-  id = g_strdup_printf ("{%s}", uuid);
+  id = g_strconcat ("{", uuid, "}", NULL);
   timestamp = g_get_real_time () / 1000;
   record = ephy_password_record_new (id, origin, target_origin,
                                      username, password,

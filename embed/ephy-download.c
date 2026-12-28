@@ -184,7 +184,7 @@ parse_extension (const char *filename)
 
     for (i = 0; extensions[i]; i++) {
       char *suffix;
-      suffix = g_strdup_printf (".%s%s", extensions[i], compression);
+      suffix = g_strconcat (".", extensions[i], compression, NULL);
 
       if (g_str_has_suffix (filename, suffix)) {
         char *p;

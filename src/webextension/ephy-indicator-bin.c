@@ -445,7 +445,7 @@ ephy_indicator_bin_set_badge_color (EphyIndicatorBin *self,
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   if (color) {
     g_autofree char *col_str = gdk_rgba_to_string (color);
-    css = g_strdup_printf (".needs-attention > indicator { background-color: %s; }", col_str);
+    css = g_strconcat (".needs-attention > indicator { background-color: ", col_str, "; }", NULL);
     provider = gtk_css_provider_new ();
     gtk_css_provider_load_from_data (provider, css, -1);
     context = gtk_widget_get_style_context (GTK_WIDGET (self->indicator));

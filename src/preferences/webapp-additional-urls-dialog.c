@@ -96,7 +96,7 @@ on_add_clicked (GtkWidget *button,
   if (!strstr (url, "://")) {
     g_autofree char *tmp_url = NULL;
 
-    tmp_url = g_strdup_printf ("http://%s", url);
+    tmp_url = g_strconcat ("http://", url, NULL);
     uri = g_uri_parse (tmp_url, G_URI_FLAGS_PARSE_RELAXED, &error);
   } else {
     uri = g_uri_parse (url, G_URI_FLAGS_PARSE_RELAXED, &error);
@@ -145,7 +145,7 @@ on_add_row_changed (GtkEditable *editable,
   if (!strstr (url, "://")) {
     g_autofree char *tmp_url = NULL;
 
-    tmp_url = g_strdup_printf ("http://%s", url);
+    tmp_url = g_strconcat ("http://", url, NULL);
     uri = g_uri_parse (tmp_url, G_URI_FLAGS_PARSE_RELAXED, &error);
   } else {
     uri = g_uri_parse (url, G_URI_FLAGS_PARSE_RELAXED, &error);

@@ -159,7 +159,7 @@ runtime_handler_open_options_page (EphyWebExtensionSender *sender,
   }
 
   title = g_strdup_printf (_("Options for %s"), ephy_web_extension_get_name (sender->extension));
-  options_uri = g_strdup_printf ("ephy-webextension://%s/%s", ephy_web_extension_get_guid (sender->extension), options_ui);
+  options_uri = g_strconcat ("ephy-webextension://", ephy_web_extension_get_guid (sender->extension), "/", options_ui, NULL);
 
   new_window = GTK_WINDOW (gtk_window_new ());
   gtk_window_set_transient_for (new_window, gtk_application_get_active_window (GTK_APPLICATION (shell)));

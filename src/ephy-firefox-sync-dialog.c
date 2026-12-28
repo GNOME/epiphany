@@ -176,7 +176,7 @@ sync_sign_in_details_show (EphyFirefoxSyncDialog *sync_dialog,
 
   g_assert (EPHY_IS_FIREFOX_SYNC_DIALOG (sync_dialog));
 
-  message = g_strdup_printf ("<span fgcolor='#e6780b'>%s</span>", text);
+  message = g_strconcat ("<span fgcolor='#e6780b'>", text, "</span>", NULL);
   gtk_label_set_markup (GTK_LABEL (sync_dialog->sync_firefox_iframe_label), message);
   gtk_widget_set_visible (sync_dialog->sync_firefox_iframe_label, TRUE);
 
@@ -711,7 +711,7 @@ sync_message_from_fxa_content_cb (WebKitUserContentManager *manager,
 
     /* Exchange authorization code for tokens. */
     accounts_server = ephy_sync_utils_get_accounts_server ();
-    url = g_strdup_printf ("%s/oauth/token", accounts_server);
+    url = g_strconcat (accounts_server, "/oauth/token", NULL);
     request_body = g_strdup_printf (
       "{\"client_id\":\"%s\","
       "\"grant_type\":\"authorization_code\","

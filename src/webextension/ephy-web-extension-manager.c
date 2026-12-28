@@ -872,7 +872,7 @@ page_action_clicked (GtkButton *button,
   json = json_to_string (root, FALSE);
   encoded_json = ephy_encode_for_js_quoted_data_value (json);
 
-  script = g_strdup_printf ("window.browser.pageAction.onClicked._emit('%s');", encoded_json);
+  script = g_strconcat ("window.browser.pageAction.onClicked._emit('", encoded_json, "');", NULL);
   webkit_web_view_evaluate_javascript (web_view,
                                        script, -1,
                                        NULL,
@@ -1348,7 +1348,7 @@ decide_policy_cb (WebKitWebView            *web_view,
   request_uri = webkit_uri_request_get_uri (request);
 
   if (decision_type == WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION) {
-    g_autofree char *allowed_prefix = g_strdup_printf ("ephy-webextension://%s/", ephy_web_extension_get_guid (web_extension));
+    g_autofree char *allowed_prefix = g_strconcat ("ephy-webextension://", ephy_web_extension_get_guid (web_extension), "/", NULL);
     if (g_str_has_prefix (request_uri, allowed_prefix))
       webkit_policy_decision_use (decision);
     else {
@@ -1472,7 +1472,7 @@ ephy_web_extension_manager_create_browser_popup (EphyWebExtensionManager *self,
   ephy_web_extension_manager_register_popup_view (self, web_extension, web_view);
 
   popup = ephy_web_extension_get_browser_popup (web_extension);
-  popup_uri = g_strdup_printf ("ephy-webextension://%s/%s", ephy_web_extension_get_guid (web_extension), popup);
+  popup_uri = g_strconcat ("ephy-webextension://", ephy_web_extension_get_guid (web_extension), "/", popup, NULL);
   webkit_web_view_load_uri (WEBKIT_WEB_VIEW (web_view), popup_uri);
   g_signal_connect (web_view, "load-changed", G_CALLBACK (on_popup_load_changed), NULL);
 
@@ -1617,7 +1617,7 @@ run_background_script (EphyWebExtensionManager *self,
   ephy_web_extension_manager_set_background_web_view (self, web_extension, WEBKIT_WEB_VIEW (background));
 
   if (page) {
-    g_autofree char *page_uri = g_strdup_printf ("ephy-webextension://%s/%s", ephy_web_extension_get_guid (web_extension), page);
+    g_autofree char *page_uri = g_strconcat ("ephy-webextension://", ephy_web_extension_get_guid (web_extension), "/", page, NULL);
     webkit_web_view_load_uri (WEBKIT_WEB_VIEW (background), page_uri);
     return;
   }
@@ -1993,7 +1993,7 @@ ephy_web_extension_manager_emit_in_tab_with_reply (EphyWebExtensionManager *self
    * except it only emits in a single view in a private script world. */
 
   message_guid = g_dbus_generate_guid ();
-  script = g_strdup_printf ("window.browser.%s._emit_with_reply(%s, %s, '%s');", name, message_json, sender_json, message_guid);
+  script = g_strconcat ("window.browser.", name, "._emit_with_reply(", message_json, ", ", sender_json, ", '", message_guid, "');", NULL);
 
   tracker = g_new0 (PendingMessageReplyTracker, 1);
   tracker->web_extension = web_extension;
@@ -2071,7 +2071,7 @@ ephy_web_extension_manager_emit_in_background_view (EphyWebExtensionManager *sel
   if (!web_view)
     return;
 
-  script = g_strdup_printf ("window.browser.%s._emit(%s);", name, json);
+  script = g_strconcat ("window.browser.", name, "._emit(", json, ");", NULL);
 
   webkit_web_view_evaluate_javascript (web_view,
                                        script, -1,
@@ -2111,9 +2111,9 @@ ephy_web_extension_manager_emit_in_extension_views_internal (EphyWebExtensionMan
     g_autofree char *sender_json = ephy_web_extension_create_sender_object (sender);
     message_guid = g_dbus_generate_guid ();
     tracker = g_new0 (PendingMessageReplyTracker, 1);
-    script = g_strdup_printf ("window.browser.%s._emit_with_reply(%s, %s, '%s');", name, message_json, sender_json, message_guid);
+    script = g_strconcat ("window.browser.", name, "._emit_with_reply(", message_json, ", ", sender_json, ", '", message_guid, "');", NULL);
   } else
-    script = g_strdup_printf ("window.browser.%s._emit(%s);", name, message_json);
+    script = g_strconcat ("window.browser.", name, "._emit(", message_json, ");", NULL);
 
   if (background_view) {
     if (!sender || (sender->view != background_view)) {

@@ -474,7 +474,7 @@ web_extension_get_translation (EphyWebExtension *self,
 {
   g_autoptr (JsonParser) parser = NULL;
   g_autoptr (GError) error = NULL;
-  g_autofree char *path = g_strdup_printf ("_locales/%s/messages.json", locale);
+  g_autofree char *path = g_strconcat ("_locales/", locale, "/messages.json", NULL);
   JsonNode *root = NULL;
   JsonObject *root_object = NULL;
   JsonObject *name = NULL;
@@ -924,7 +924,7 @@ ephy_web_extension_init (EphyWebExtension *self)
 
   self->guid = g_uuid_string_random ();
 
-  g_ptr_array_add (self->host_permissions, g_strdup_printf ("ephy-webextension://%s/*", self->guid));
+  g_ptr_array_add (self->host_permissions, g_strconcat ("ephy-webextension://", self->guid, "/*", NULL));
   /* This has to be NULL terminated as we pass it to webkit_web_view_set_cors_allowlist() directly. */
   g_ptr_array_add (self->host_permissions, NULL);
 }
@@ -1678,7 +1678,7 @@ ephy_web_extension_get_locale_translation_resource (EphyWebExtension *self)
     if (g_strcmp0 (lang, "C") == 0)
       continue;
 
-    path = g_strdup_printf ("_locales/%s/messages.json", lang);
+    path = g_strconcat ("_locales/", lang, "/messages.json", NULL);
     if (ephy_web_extension_has_resource (self, path))
       return g_steal_pointer (&path);
     g_clear_pointer (&path, g_free);
@@ -1686,7 +1686,7 @@ ephy_web_extension_get_locale_translation_resource (EphyWebExtension *self)
     if (strchr (lang, '_')) {
       g_autofree char *dash = g_strdelimit (g_strdup (lang), "_", '-');
 
-      path = g_strdup_printf ("_locales/%s/messages.json", dash);
+      path = g_strconcat ("_locales/", dash, "/messages.json", NULL);
       if (ephy_web_extension_has_resource (self, path))
         return g_steal_pointer (&path);
       g_clear_pointer (&path, g_free);
@@ -1694,13 +1694,13 @@ ephy_web_extension_get_locale_translation_resource (EphyWebExtension *self)
   }
 
   if (self->default_locale) {
-    path = g_strdup_printf ("_locales/%s/messages.json", self->default_locale);
+    path = g_strconcat ("_locales/", self->default_locale, "/messages.json", NULL);
     if (ephy_web_extension_has_resource (self, path))
       return g_steal_pointer (&path);
     g_clear_pointer (&path, g_free);
   }
 
-  path = g_strdup_printf ("_locales/%s/messages.json", "en");
+  path = g_strdup ("_locales/en/messages.json");
   if (ephy_web_extension_has_resource (self, path))
     return g_steal_pointer (&path);
   g_clear_pointer (&path, g_free);

@@ -343,7 +343,7 @@ add_search_engines (EphySuggestionModel *self,
     uri = g_uri_parse (address, G_URI_FLAGS_PARSE_RELAXED, NULL);
     if (uri) {
       g_free (address);
-      address = g_strdup_printf ("%s://%s/", g_uri_get_scheme (uri), g_uri_get_host (uri));
+      address = g_strconcat (g_uri_get_scheme (uri), "://", g_uri_get_host (uri), "/", NULL);
     }
 
     load_favicon (self, suggestion, address);

@@ -332,7 +332,7 @@ regex_matches (JSCContext *context,
    * so they cannot actually do anything except make this match succeed or fail. */
   /* FIXME: Maybe this can use `jsc_value_constructor_call()` and `jsc_context_evaluate_in_object()` instead of
    * printf to avoid quotes potentially conflicting. */
-  g_autofree char *code = g_strdup_printf ("let re = new RegExp('%s'); re.test('%s');", regex, string);
+  g_autofree char *code = g_strconcat ("let re = new RegExp('", regex, "'); re.test('", string, "');", NULL);
   g_autoptr (JSCValue) ret = jsc_context_evaluate (context, code, -1);
   return jsc_value_to_boolean (ret);
 }

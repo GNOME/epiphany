@@ -477,7 +477,7 @@ create_add_language_dialog (PrefsGeneralPage *general_page)
     language_name = gnome_get_language_from_locale (locale, locale);
 
     if (country_code)
-      shortened_locale = g_strdup_printf ("%s-%s", language_code, country_code);
+      shortened_locale = g_strconcat (language_code, "-", country_code, NULL);
     else
       shortened_locale = g_strdup (language_code);
 

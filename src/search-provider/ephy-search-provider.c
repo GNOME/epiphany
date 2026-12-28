@@ -84,7 +84,7 @@ on_model_updated (GObject      *source_object,
   }
 
   search_string = g_task_get_task_data (task);
-  g_ptr_array_add (results, g_strdup_printf ("special:search:%s", search_string));
+  g_ptr_array_add (results, g_strconcat ("special:search:", search_string, NULL));
   g_ptr_array_add (results, NULL);
 
   g_task_return_pointer (task,
@@ -178,7 +178,7 @@ handle_get_subsearch_result_set (EphyShellSearchProvider2  *skeleton,
     if (is_uri) {
       GPtrArray *results = g_ptr_array_new ();
 
-      g_ptr_array_add (results, g_strdup_printf ("special:load:%s", terms[0]));
+      g_ptr_array_add (results, g_strconcat ("special:load:", terms[0], NULL));
       g_ptr_array_add (results, NULL);
       g_dbus_method_invocation_return_value (invocation,
                                              g_variant_new ("(^as)", g_ptr_array_free (results, FALSE)));
@@ -273,7 +273,7 @@ launch_uri (const char *uri,
 
   /* TODO: Handle the timestamp */
   quoted_uri = g_shell_quote (uri);
-  str = g_strdup_printf ("epiphany -- %s", quoted_uri);
+  str = g_strconcat ("epiphany -- ", quoted_uri, NULL);
   g_spawn_command_line_async (str, &error);
 
   if (error)

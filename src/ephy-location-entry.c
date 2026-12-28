@@ -608,9 +608,9 @@ emit_activate (EphyLocationEntry *self,
     ephy_location_entry_set_text (self, self->jump_tab ? self->jump_tab : text);
 
     if (strlen (url) > 5 && g_str_has_prefix (url, "http:") && url[5] != '/')
-      new_url = g_strdup_printf ("http://%s", url + 5);
+      new_url = g_strconcat ("http://", url + 5, NULL);
     else if (strlen (url) > 6 && g_str_has_prefix (url, "https:") && url[6] != '/')
-      new_url = g_strdup_printf ("https://%s", url + 6);
+      new_url = g_strconcat ("https://", url + 6, NULL);
 
     if (new_url)
       ephy_location_entry_set_text (self, new_url);
@@ -620,7 +620,7 @@ emit_activate (EphyLocationEntry *self,
       modifiers &= ~GDK_CONTROL_MASK;
 
       if (!g_utf8_strchr (url, -1, ' ') && !g_utf8_strchr (url, -1, '.')) {
-        g_autofree gchar *new_url = g_strdup_printf ("www.%s.com", url);
+        g_autofree gchar *new_url = g_strconcat ("www.", url, ".com", NULL);
 
         ephy_location_entry_set_text (self, new_url);
       }
@@ -1291,7 +1291,7 @@ ephy_location_entry_do_set_address (EphyTitleWidget *widget,
 
   if (address) {
     if (g_str_has_prefix (address, EPHY_ABOUT_SCHEME))
-      effective_text = g_strdup_printf ("about:%s", address + strlen (EPHY_ABOUT_SCHEME) + 1);
+      effective_text = g_strconcat ("about:", address + strlen (EPHY_ABOUT_SCHEME) + 1, NULL);
     else if (g_str_has_prefix (address, EPHY_READER_SCHEME))
       effective_text = g_strdup (address + strlen (EPHY_READER_SCHEME) + 1);
 

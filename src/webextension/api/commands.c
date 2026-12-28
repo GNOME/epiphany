@@ -55,18 +55,14 @@ char *
 get_accel_action_name (EphyWebExtension    *self,
                        WebExtensionCommand *command)
 {
-  return g_strdup_printf ("app.webextension-command-%s-%s",
-                          ephy_web_extension_get_guid (self),
-                          command->name);
+  return g_strconcat ("app.webextension-command-", ephy_web_extension_get_guid (self), "-", command->name, NULL);
 }
 
 char *
 get_action_name (EphyWebExtension    *self,
                  WebExtensionCommand *command)
 {
-  return g_strdup_printf ("webextension-command-%s-%s",
-                          ephy_web_extension_get_guid (self),
-                          command->name);
+  return g_strconcat ("webextension-command-", ephy_web_extension_get_guid (self), "-", command->name, NULL);
 }
 
 static void

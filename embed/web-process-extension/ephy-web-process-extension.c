@@ -651,7 +651,7 @@ ephy_web_extension_page_user_message_received_cb (WebKitWebPage     *page,
       return;
 
     g_variant_get (parameters, "(&s&s&s)", &guid, &path, &code);
-    uri = g_strdup_printf ("ephy-webextension://%s/%s", guid, path);
+    uri = g_strconcat ("ephy-webextension://", guid, "/", path, NULL);
     value = jsc_context_evaluate_with_source_uri (context, code, -1, uri, 1);
     g_clear_object (&value);
   } else if (strcmp (name, "sendMessage") == 0) {

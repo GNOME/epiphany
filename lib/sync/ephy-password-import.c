@@ -430,7 +430,7 @@ ephy_password_import_from_csv (EphyPasswordManager  *manager,
     if (port > 0)
       secure_origin = g_strdup_printf ("%s://%s:%d", scheme, host, port);
     else
-      secure_origin = g_strdup_printf ("%s://%s", scheme, host);
+      secure_origin = g_strconcat (scheme, "://", host, NULL);
 
     exists = ephy_password_manager_find (manager,
                                          secure_origin,

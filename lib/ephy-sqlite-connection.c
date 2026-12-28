@@ -209,11 +209,11 @@ ephy_sqlite_connection_delete_database (EphySQLiteConnection *self)
   if (g_file_test (self->database_path, G_FILE_TEST_EXISTS) && g_unlink (self->database_path) == -1)
     g_warning ("Failed to delete database at %s: %s", self->database_path, g_strerror (errno));
 
-  journal = g_strdup_printf ("%s-wal", self->database_path);
+  journal = g_strconcat (self->database_path, "-wal", NULL);
   if (g_file_test (journal, G_FILE_TEST_EXISTS) && g_unlink (journal) == -1)
     g_warning ("Failed to delete database journal at %s: %s", journal, g_strerror (errno));
 
-  shm = g_strdup_printf ("%s-shm", self->database_path);
+  shm = g_strconcat (self->database_path, "-shm", NULL);
   if (g_file_test (shm, G_FILE_TEST_EXISTS) && g_unlink (shm) == -1)
     g_warning ("Failed to delete database shm at %s: %s", shm, g_strerror (errno));
 }

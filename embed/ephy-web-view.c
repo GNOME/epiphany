@@ -1697,7 +1697,7 @@ load_changed_cb (WebKitWebView   *web_view,
 
         /* TODO: move the normalization down to the history service? */
         if (g_str_has_prefix (uri, EPHY_ABOUT_SCHEME))
-          history_uri = g_strdup_printf ("about:%s", uri + EPHY_ABOUT_SCHEME_LEN + 1);
+          history_uri = g_strconcat ("about:", uri + EPHY_ABOUT_SCHEME_LEN + 1, NULL);
         else
           history_uri = g_strdup (uri);
 
@@ -1949,7 +1949,7 @@ format_network_error_page (EphyWebView  *view,
   *message_title = g_strdup (_("Unable to display this website"));
 
   encoded_origin = ephy_encode_for_html (origin);
-  formatted_origin = g_strdup_printf ("<strong>%s</strong>", encoded_origin);
+  formatted_origin = g_strconcat ("<strong>", encoded_origin, "</strong>", NULL);
   /* Error details when a site cannot be loaded due to a network error. */
   first_paragraph = g_strdup_printf (_("The site at %s seems to be "
                                        "unavailable."),
@@ -1958,17 +1958,15 @@ format_network_error_page (EphyWebView  *view,
   second_paragraph = _("It may be temporarily inaccessible or moved to a new "
                        "address. You may wish to verify that your internet "
                        "connection is working correctly.");
-  *message_body = g_strdup_printf ("<p>%s</p><p>%s</p>",
-                                   first_paragraph,
-                                   second_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p><p>", second_paragraph, "</p>", NULL);
 
   encoded_reason = ephy_encode_for_html (reason);
-  formatted_reason = g_strdup_printf ("<i>%s</i>", encoded_reason);
+  formatted_reason = g_strconcat ("<i>", encoded_reason, "</i>", NULL);
   g_free (first_paragraph);
   /* Technical details when a site cannot be loaded due to a network error. */
   first_paragraph = g_strdup_printf (_("The precise error was: %s"),
                                      formatted_reason);
-  *message_details = g_strdup_printf ("<p>%s</p>", first_paragraph);
+  *message_details = g_strconcat ("<p>", first_paragraph, "</p>", NULL);
 
   /* The button on the network error page. DO NOT ADD MNEMONICS HERE. */
   *button_label = g_strdup (_("Reload"));
@@ -2006,22 +2004,19 @@ format_crash_error_page (EphyWebView  *view,
   *message_title = g_strdup (_("Oops! There may be a problem"));
 
   encoded_uri = ephy_encode_for_html (uri);
-  formatted_uri = g_strdup_printf ("<strong>%s</strong>", encoded_uri);
+  formatted_uri = g_strconcat ("<strong>", encoded_uri, "</strong>", NULL);
   /* Error details when a site cannot be loaded due to a page crash error. */
   first_paragraph = g_strdup_printf (_("The page %s may have caused Web to "
                                        "close unexpectedly."),
                                      formatted_uri);
 
-  formatted_distributor = g_strdup_printf ("<strong>%s</strong>",
-                                           DISTRIBUTOR_NAME);
+  formatted_distributor = g_strconcat ("<strong>", DISTRIBUTOR_NAME, "</strong>", NULL);
   /* Further error details when a site cannot be loaded due to a page crash error. */
   second_paragraph = g_strdup_printf (_("If this happens again, please report "
                                         "the problem to the %s developers."),
                                       formatted_distributor);
 
-  *message_body = g_strdup_printf ("<p>%s</p><p>%s</p>",
-                                   first_paragraph,
-                                   second_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p><p>", second_paragraph, "</p>", NULL);
 
   /* The button on the page crash error page. DO NOT ADD MNEMONICS HERE. */
   *button_label = g_strdup (_("Reload"));
@@ -2056,8 +2051,7 @@ format_process_crash_error_page (EphyWebView  *view,
 
   /* Error details when a site cannot be loaded due to a process crash error. */
   first_paragraph = _("Something went wrong while displaying this page. Please reload or visit a different page to continue.");
-  *message_body = g_strdup_printf ("<p>%s</p>",
-                                   first_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p>", NULL);
 
   /* The button on the process crash error page. DO NOT ADD MNEMONICS HERE. */
   *button_label = g_strdup (_("Reload"));
@@ -2092,8 +2086,7 @@ format_unresponsive_process_error_page (EphyWebView  *view,
 
   /* Error details when web content has become unresponsive. */
   first_paragraph = _("This page has been unresponsive for too long. Please reload or visit a different page to continue.");
-  *message_body = g_strdup_printf ("<p>%s</p>",
-                                   first_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p>", NULL);
 
   /* The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE. */
   *button_label = g_strdup (_("Reload"));
@@ -2133,7 +2126,7 @@ format_tls_error_page (EphyWebView  *view,
   *message_title = g_strdup (_("This Connection is Not Secure"));
 
   encoded_origin = ephy_encode_for_html (origin);
-  formatted_origin = g_strdup_printf ("<strong>%s</strong>", encoded_origin);
+  formatted_origin = g_strconcat ("<strong>", encoded_origin, "</strong>", NULL);
   /* Error details when a site is not loaded due to an invalid TLS certificate. */
   first_paragraph = g_strdup_printf (_("This does not look like the real %s. "
                                        "Attackers might be trying to steal or "
@@ -2141,7 +2134,7 @@ format_tls_error_page (EphyWebView  *view,
                                        "this site."),
                                      formatted_origin);
 
-  *message_body = g_strdup_printf ("<p>%s</p>", first_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p>", NULL);
   *message_details = detailed_message_from_tls_errors (view->tls_errors);
 
   /* The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE. */
@@ -2184,7 +2177,7 @@ format_no_such_file_error_page (EphyWebView  *view,
   *message_title = g_strdup (_("File not found"));
 
   encoded_address = ephy_encode_for_html (view->address);
-  formatted_address = g_strdup_printf ("<strong>%s</strong>", encoded_address);
+  formatted_address = g_strconcat ("<strong>", encoded_address, "</strong>", NULL);
 
   first_paragraph = g_strdup_printf (_("%s could not be found."),
                                      formatted_address);
@@ -2192,7 +2185,7 @@ format_no_such_file_error_page (EphyWebView  *view,
                                         "capitalization or other typing errors. Also check if "
                                         "it has been moved, renamed, or deleted."));
 
-  *message_body = g_strdup_printf ("<p>%s</p><p>%s</p>", first_paragraph, second_paragraph);
+  *message_body = g_strconcat ("<p>", first_paragraph, "</p><p>", second_paragraph, "</p>", NULL);
 
   /* The button on no such file error page. DO NOT ADD MNEMONICS HERE. */
   *button_label = g_strdup (_("Go Back"));
@@ -2556,9 +2549,7 @@ reader_setting_changed_cb (EphyWebView *web_view)
                               g_settings_get_enum (EPHY_SETTINGS_READER,
                                                    EPHY_PREFS_READER_COLOR_SCHEME));
 
-  js_snippet = g_strdup_printf ("document.body.className = '%s %s'",
-                                font_style,
-                                color_scheme);
+  js_snippet = g_strconcat ("document.body.className = '", font_style, " ", color_scheme, "'", NULL);
   webkit_web_view_evaluate_javascript (WEBKIT_WEB_VIEW (web_view),
                                        js_snippet, -1,
                                        ephy_embed_shell_get_guid (ephy_embed_shell_get_default ()),

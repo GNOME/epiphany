@@ -886,7 +886,7 @@ ephy_sync_crypto_create_assertion (const char           *certificate,
   body = g_strdup_printf ("{\"exp\": %" PRIu64 ", \"aud\": \"%s\"}", expires_at, audience);
   body_b64 = ephy_sync_utils_base64_urlsafe_encode ((guint8 *)body, strlen (body), TRUE);
   header_b64 = ephy_sync_utils_base64_urlsafe_encode ((guint8 *)header, strlen (header), TRUE);
-  to_sign = g_strdup_printf ("%s.%s", header_b64, body_b64);
+  to_sign = g_strconcat (header_b64, ".", body_b64, NULL);
 
   /* Compute the SHA256 hash of the message to be signed. */
   digest_hex = g_compute_checksum_for_string (G_CHECKSUM_SHA256, to_sign, -1);
@@ -908,7 +908,7 @@ ephy_sync_crypto_create_assertion (const char           *certificate,
 
   /* Join certificate, header, body and signed message to create the assertion. */
   sig_b64 = ephy_sync_utils_base64_urlsafe_encode (sig, count, TRUE);
-  assertion = g_strdup_printf ("%s~%s.%s.%s", certificate, header_b64, body_b64, sig_b64);
+  assertion = g_strconcat (certificate, "~", header_b64, ".", body_b64, ".", sig_b64, NULL);
 
   g_free (body);
   g_free (body_b64);

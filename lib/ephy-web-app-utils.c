@@ -357,9 +357,7 @@ build_exec_string (const char *profile_dir,
   g_autofree char *quoted_address = g_shell_quote (address);
   g_autofree char *exec_string_raw = NULL;
 
-  exec_string_raw = g_strdup_printf ("epiphany --application-mode --profile=%s %s",
-                                     quoted_profile_dir,
-                                     quoted_address);
+  exec_string_raw = g_strconcat ("epiphany --application-mode --profile=", quoted_profile_dir, " ", quoted_address, NULL);
 
   return escape_exec_string (exec_string_raw);
 }
@@ -1016,7 +1014,7 @@ ephy_web_application_is_uri_allowed (const char *uri)
     if (!strstr (urls[i], "://")) {
       g_autofree char *url = NULL;
 
-      url = g_strdup_printf ("%s://%s", scheme, urls[i]);
+      url = g_strconcat (scheme, "://", urls[i], NULL);
 
       matched = urls_have_same_base_domain (uri, url);
     } else {

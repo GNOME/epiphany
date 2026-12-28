@@ -349,11 +349,11 @@ xml_start_element_cb (GMarkupParseContext  *context,
     {
       const char *query_param_p = strrchr (data->url->str, '?');
       if (query_param_p) {
-        g_autofree char *kv_pair = g_strdup_printf ("%s=%s&", param_name, param_value);
+        g_autofree char *kv_pair = g_strconcat (param_name, "=", param_value, "&", NULL);
         g_string_insert (data->url, query_param_p - data->url->str + 1, kv_pair);
       } else {
         const char *before_fragment = strrchr (data->url->str, '#');
-        g_autofree char *kv_pair = g_strdup_printf ("?%s=%s", param_name, param_value);
+        g_autofree char *kv_pair = g_strconcat ("?", param_name, "=", param_value, NULL);
         if (!before_fragment)
           before_fragment = strrchr (data->url->str, '\0');
         g_string_insert (data->url, before_fragment - data->url->str, kv_pair);

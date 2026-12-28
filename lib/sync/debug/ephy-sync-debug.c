@@ -337,7 +337,7 @@ ephy_sync_debug_get_signed_certificate (const char           *session_token,
   body = json_to_string (node, FALSE);
 
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/certificate/sign", accounts_server);
+  url = g_strconcat (accounts_server, "/certificate/sign", NULL);
   msg = ephy_sync_debug_prepare_soup_message (url, "POST", body,
                                               id_hex, key, 32);
   session = soup_session_new ();
@@ -422,7 +422,7 @@ ephy_sync_debug_get_storage_credentials (char **storage_endpoint,
   kb = ephy_sync_utils_decode_hex (json_object_get_string_member (secrets, "master_key"));
   hashed_kb = g_compute_checksum_for_data (G_CHECKSUM_SHA256, kb, 32);
   client_state = g_strndup (hashed_kb, 32);
-  authorization = g_strdup_printf ("BrowserID %s", assertion);
+  authorization = g_strconcat ("BrowserID ", assertion, NULL);
   msg = soup_message_new ("GET", token_server);
   request_headers = soup_message_get_request_headers (msg);
   soup_message_headers_append (request_headers, "X-Client-State", client_state);
@@ -497,7 +497,7 @@ ephy_sync_debug_send_request (const char *endpoint,
     return NULL;
   }
 
-  url = g_strdup_printf ("%s/%s", storage_endpoint, endpoint);
+  url = g_strconcat (storage_endpoint, "/", endpoint, NULL);
   msg = ephy_sync_debug_prepare_soup_message (url, method, body, storage_id,
                                               (const guint8 *)storage_key,
                                               strlen (storage_key));
@@ -590,7 +590,7 @@ ephy_sync_debug_view_collection (const char *collection,
 
   g_assert (collection);
 
-  endpoint = g_strdup_printf ("storage/%s?full=true", collection);
+  endpoint = g_strconcat ("storage/", collection, "?full=true", NULL);
   response = ephy_sync_debug_send_request (endpoint, "GET", NULL);
 
   if (!response)
@@ -659,7 +659,7 @@ ephy_sync_debug_view_record (const char *collection,
   g_assert (id);
 
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   response = ephy_sync_debug_send_request (endpoint, "GET", NULL);
 
   if (!response)
@@ -727,7 +727,7 @@ ephy_sync_debug_upload_record (const char *collection,
     return;
 
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   body = ephy_sync_debug_make_upload_body (id, record, bundle);
   response = ephy_sync_debug_send_request (endpoint, "PUT", body);
 
@@ -760,7 +760,7 @@ ephy_sync_debug_delete_collection (const char *collection)
 
   g_assert (collection);
 
-  endpoint = g_strdup_printf ("storage/%s", collection);
+  endpoint = g_strconcat ("storage/", collection, NULL);
   response = ephy_sync_debug_send_request (endpoint, "GET", NULL);
   if (!response)
     goto free_endpoint;
@@ -781,7 +781,7 @@ ephy_sync_debug_delete_collection (const char *collection)
     const char *id = json_array_get_string_element (array, i);
     char *id_safe = g_uri_escape_string (id, NULL, TRUE);
     char *body = ephy_sync_debug_make_delete_body (id, bundle);
-    char *to = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+    char *to = g_strconcat ("storage/", collection, "/", id_safe, NULL);
     char *resp = ephy_sync_debug_send_request (to, "PUT", body);
 
     LOG ("%s", resp);
@@ -828,7 +828,7 @@ ephy_sync_debug_delete_record (const char *collection,
     return;
 
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   body = ephy_sync_debug_make_delete_body (id, bundle);
   response = ephy_sync_debug_send_request (endpoint, "PUT", body);
 
@@ -861,7 +861,7 @@ ephy_sync_debug_erase_collection (const char *collection)
 
   g_assert (collection);
 
-  endpoint = g_strdup_printf ("storage/%s", collection);
+  endpoint = g_strconcat ("storage/", collection, NULL);
   response = ephy_sync_debug_send_request (endpoint, "DELETE", NULL);
 
   LOG ("%s", response);
@@ -895,7 +895,7 @@ ephy_sync_debug_erase_record (const char *collection,
   g_assert (id);
 
   id_safe = g_uri_escape_string (id, NULL, TRUE);
-  endpoint = g_strdup_printf ("storage/%s/%s", collection, id_safe);
+  endpoint = g_strconcat ("storage/", collection, "/", id_safe, NULL);
   response = ephy_sync_debug_send_request (endpoint, "DELETE", NULL);
 
   LOG ("%s", response);
@@ -1094,7 +1094,7 @@ ephy_sync_debug_view_connected_devices (void)
   ephy_sync_crypto_derive_session_token (session_token, &id, &key, &tmp);
 
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/account/devices", accounts_server);
+  url = g_strconcat (accounts_server, "/account/devices", NULL);
   id_hex = ephy_sync_utils_encode_hex (id, 32);
   msg = ephy_sync_debug_prepare_soup_message (url, "GET", NULL, id_hex, key, 32);
   session = soup_session_new ();
@@ -1150,7 +1150,7 @@ ephy_sync_debug_get_current_device (void)
   ephy_sync_crypto_derive_session_token (session_token, &id, &key, &tmp);
 
   accounts_server = ephy_sync_utils_get_accounts_server ();
-  url = g_strdup_printf ("%s/account/devices", accounts_server);
+  url = g_strconcat (accounts_server, "/account/devices", NULL);
   id_hex = ephy_sync_utils_encode_hex (id, 32);
   msg = ephy_sync_debug_prepare_soup_message (url, "GET", NULL, id_hex, key, 32);
   session = soup_session_new ();

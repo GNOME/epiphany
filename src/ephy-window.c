@@ -3276,8 +3276,7 @@ permission_dialog_get_text (EphyPermissionRequestData  *data,
       /* Translators: Display access policy for a specific site. */
       *title = g_strdup ("Display Access Request");
       /* Translators: Display access policy for a specific site. */
-      *message = g_strdup_printf ("The page at “%s” would like to share your screen",
-                                  bold_origin);
+      *message = g_strconcat ("The page at “", bold_origin, "” would like to share your screen", NULL);
       break;
     case EPHY_PERMISSION_TYPE_WEBSITE_DATA_ACCESS:
       requesting_domain = webkit_website_data_access_permission_request_get_requesting_domain (WEBKIT_WEBSITE_DATA_ACCESS_PERMISSION_REQUEST (data->request));

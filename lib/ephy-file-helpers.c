@@ -799,9 +799,9 @@ ephy_open_incognito_window (const char *uri)
 
   if (uri) {
     g_autofree char *quoted_uri = g_shell_quote (uri);
-    command = g_strdup_printf ("epiphany --incognito-mode --profile %s -- %s", quoted_profile_dir, quoted_uri);
+    command = g_strconcat ("epiphany --incognito-mode --profile ", quoted_profile_dir, " -- ", quoted_uri, NULL);
   } else {
-    command = g_strdup_printf ("epiphany --incognito-mode --new-window --profile %s", quoted_profile_dir);
+    command = g_strconcat ("epiphany --incognito-mode --new-window --profile ", quoted_profile_dir, NULL);
   }
 
   g_spawn_command_line_async (command, &error);

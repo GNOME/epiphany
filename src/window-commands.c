@@ -3076,7 +3076,7 @@ window_cmd_page_source (GSimpleAction *action,
   if (strstr (address, EPHY_VIEW_SOURCE_SCHEME) == address)
     return;
 
-  source_uri = g_strdup_printf ("%s:%s", EPHY_VIEW_SOURCE_SCHEME, address);
+  source_uri = g_strconcat (EPHY_VIEW_SOURCE_SCHEME, ":", address, NULL);
 
   new_embed = ephy_shell_new_tab
                 (ephy_shell_get_default (),
