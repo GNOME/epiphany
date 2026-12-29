@@ -2139,12 +2139,7 @@ ephy_window_is_popup_allowed (EphyWindow    *window,
                                                                 origin);
   }
 
-  if (popup_permission == EPHY_PERMISSION_PERMIT)
-    return TRUE;
-  if (popup_permission == EPHY_PERMISSION_DENY)
-    return FALSE;
-
-  return g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_POPUPS);
+  return popup_permission == EPHY_PERMISSION_PERMIT;
 }
 
 static void

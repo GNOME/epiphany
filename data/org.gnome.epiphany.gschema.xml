@@ -183,11 +183,6 @@
 			<summary>Languages</summary>
 			<description>Preferred languages. Array of locale codes or “system” to use current locale.</description>
 		</key>
-		<key type="b" name="enable-popups">
-			<default>false</default>
-			<summary>Allow popups</summary>
-			<description>Allow sites to open new windows using JavaScript (if JavaScript is enabled).</description>
-		</key>
 		<key type="b" name="enable-cookie-banner">
 			<default>false</default>
 			<summary>Hide cookie banner</summary>
@@ -544,7 +539,7 @@
 		<key name="popups-permission" enum="org.gnome.Epiphany.Permission">
 			<default>'undecided'</default>
 			<summary>Decision to apply when popup permission is requested for this host</summary>
-			<description>This option is used to save whether a given host has been given permission to allow popups. The “undecided” default means the browser global setting is used, while “allow” and “deny” tell it to automatically make the decision upon request.</description>
+			<description>This option is used to save whether a given host has been given permission to allow popups. The “undecided” default means the browser needs to ask the user for permission, while “allow” and “deny” tell it to automatically make the decision upon request.</description>
 		</key>
 	</schema>
 </schemalist>
