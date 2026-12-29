@@ -753,18 +753,17 @@ ephy_bookmarks_import_from_chrome (EphyBookmarksManager  *manager,
 
   json_object_foreach_member (roots_object, chrome_parse_root, bookmarks);
 
-  for (iter = g_sequence_get_begin_iter (bookmarks);
-       !g_sequence_iter_is_end (iter);
-       iter = g_sequence_iter_next (iter)) {
+  iter = g_sequence_get_begin_iter (bookmarks);
+  while (!g_sequence_iter_is_end (iter)) {
+    GSequenceIter *next = g_sequence_iter_next (iter);
     EphyBookmark *bookmark = g_sequence_get (iter);
     const char *url = ephy_bookmark_get_url (bookmark);
     GSequence *tags = ephy_bookmark_get_tags (bookmark);
-    EphyBookmark *existing_bookmark = get_existing_bookmark (url, tags, manager);
 
-    if (existing_bookmark) {
-      g_sequence_insert_before (iter, existing_bookmark);
+    if (get_existing_bookmark (url, tags, manager))
       g_sequence_remove (iter);
-    }
+
+    iter = next;
   }
 
   ephy_bookmarks_manager_add_bookmarks (manager, bookmarks);

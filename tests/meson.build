@@ -36,6 +36,16 @@ if get_option('unit_tests').enabled()
   #      env: envs
   # )
 
+  bookmarks_import_test = executable('test-ephy-bookmarks-import',
+    'ephy-bookmarks-import-test.c',
+    dependencies: ephymain_dep,
+    c_args: test_cargs,
+  )
+  test('Bookmarks import test',
+       bookmarks_import_test,
+       env: envs
+  )
+
   embed_shell_test = executable('test-ephy-embed-shell',
     'ephy-embed-shell-test.c',
     dependencies: ephymain_dep,
