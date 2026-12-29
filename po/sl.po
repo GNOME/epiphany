@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: epiphany master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/epiphany/issues/\n"
-"POT-Creation-Date: 2026-12-13 22:07+0000\n"
-"PO-Revision-Date: 2026-12-14 11:15+0100\n"
+"POT-Creation-Date: 2026-12-29 15:08+0000\n"
+"PO-Revision-Date: 2026-12-29 22:45+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -1161,10 +1161,12 @@ msgstr "Vpisati je treba kodo PIN za %s, za overitev dostopa do %s:%d."
 
 #: embed/ephy-client-certificate-manager.c:331
 #: embed/ephy-client-certificate-manager.c:455 embed/ephy-download.c:773
-#: embed/ephy-web-view.c:1387 src/ephy-history-dialog.c:837 src/ephy-passwords-view.c:237
-#: src/ephy-shell.c:418 src/ephy-window.c:288 src/ephy-window.c:2392
-#: src/preferences/autofill-view.c:365 src/preferences/extension-view.c:115
-#: src/resources/gtk/bookmark-properties.blp:29 src/resources/gtk/history-dialog.blp:55
+#: embed/ephy-web-view.c:1405 src/ephy-shell.c:418 src/ephy-window.c:288
+#: src/ephy-window.c:2392 src/resources/gtk/autofill-view.blp:110
+#: src/resources/gtk/bookmark-properties.blp:29 src/resources/gtk/extension-view.blp:88
+#: src/resources/gtk/history-dialog.blp:55 src/resources/gtk/history-dialog.blp:177
+#: src/resources/gtk/passwords-view.blp:158
+#: src/resources/gtk/prefs-extensions-page.blp:76
 #: src/resources/gtk/prefs-lang-dialog.blp:16 src/window-commands.c:364
 #: src/window-commands.c:569 src/window-commands.c:935 src/window-commands.c:1398
 #: src/window-commands.c:2106 src/window-commands.c:3222
@@ -1259,26 +1261,26 @@ msgstr "Prejemanje %s je končano."
 
 # G:6 K:0 O:0
 #. Translators: the title of the notification.
-#: embed/ephy-download.c:976 src/ephy-window.c:4195
+#: embed/ephy-download.c:976 src/ephy-window.c:4229
 msgid "Download finished"
 msgstr "Prejem je končan"
 
 #. Translators: 'ESC' and 'F11' are keyboard keys.
-#: embed/ephy-embed.c:553
+#: embed/ephy-embed.c:570
 #, c-format
 msgid "Press %s to exit fullscreen"
 msgstr "Pritisnite tipko %s za izhod iz celozaslonskega načina."
 
-#: embed/ephy-embed.c:553
+#: embed/ephy-embed.c:570
 msgid "ESC"
 msgstr "Esc"
 
-#: embed/ephy-embed.c:553
+#: embed/ephy-embed.c:570
 msgid "F11"
 msgstr "F11"
 
 #. Translators: this means WebDriver control.
-#: embed/ephy-embed.c:827
+#: embed/ephy-embed.c:807
 msgid "Web is being controlled by automation"
 msgstr "Program upravlja sistem automation"
 
@@ -1782,54 +1784,54 @@ msgstr "Vse podprte vrste"
 msgid "This form is not secure ‒ passwords will not be kept private"
 msgstr "Obrazec ni varen – vpisana gesla so lahko vidna tretjim osebam"
 
-#: embed/ephy-web-view.c:633 embed/ephy-web-view.c:3713
+#: embed/ephy-web-view.c:633 embed/ephy-web-view.c:3722
 msgid "_Dismiss"
 msgstr "_Opusti"
 
-#: embed/ephy-web-view.c:809
+#: embed/ephy-web-view.c:821
 msgid "Web process crashed"
 msgstr "Spletno opravilo se je sesulo"
 
-#: embed/ephy-web-view.c:812
+#: embed/ephy-web-view.c:824
 msgid "Web process terminated due to exceeding memory limit"
 msgstr "Spletno opravilo se je končalo zaradi presežene omejitve pomnilnika"
 
-#: embed/ephy-web-view.c:815
+#: embed/ephy-web-view.c:827
 msgid "Web process terminated by API request"
 msgstr "Spletno opravilo je končano po zahtevi API"
 
-#: embed/ephy-web-view.c:864
+#: embed/ephy-web-view.c:876
 msgid "Page Unresponsive"
 msgstr "Stran ni odzivna"
 
-#: embed/ephy-web-view.c:867
+#: embed/ephy-web-view.c:879
 #, c-format
 msgid "The current page “%s” is not responding"
 msgstr "Trenutna stran »%s« ni odzivna"
 
-#: embed/ephy-web-view.c:871
+#: embed/ephy-web-view.c:883
 msgid "_Wait"
 msgstr "_Počakaj"
 
-#: embed/ephy-web-view.c:872
+#: embed/ephy-web-view.c:884
 msgid "Force _Stop"
 msgstr "Vsili _zaustavitev"
 
 #. translators: %s here is the address of the web page
-#: embed/ephy-web-view.c:1141
+#: embed/ephy-web-view.c:1159
 #, c-format
 msgid "Loading “%s”…"
 msgstr "Poteka nalaganje »%s« …"
 
-#: embed/ephy-web-view.c:1143 embed/ephy-web-view.c:1149
+#: embed/ephy-web-view.c:1161 embed/ephy-web-view.c:1167
 msgid "Loading…"
 msgstr "Nalaganje …"
 
-#: embed/ephy-web-view.c:1380
+#: embed/ephy-web-view.c:1398
 msgid "Delete Web App?"
 msgstr "Želite izbrisati spletno aplikacijo?"
 
-#: embed/ephy-web-view.c:1383
+#: embed/ephy-web-view.c:1401
 #, c-format
 msgid ""
 "“%s” will be removed. You will have to re-install the website as an app from the menu "
@@ -1838,18 +1840,18 @@ msgstr ""
 "»%s« bo odstranjen. Spletno mesto boste morali znova namestiti kot program iz menija, "
 "da jo boste lahko znova uporabili."
 
-#: embed/ephy-web-view.c:1388 src/ephy-passwords-view.c:238
-#: src/preferences/autofill-view.c:366 src/resources/gtk/history-dialog.blp:145
+#: embed/ephy-web-view.c:1406 src/resources/gtk/autofill-view.blp:111
+#: src/resources/gtk/history-dialog.blp:145 src/resources/gtk/passwords-view.blp:159
 msgid "_Delete"
 msgstr "_Izbriši"
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1850
+#: embed/ephy-web-view.c:1868
 msgid "This website presented identification that belongs to a different website."
 msgstr "Spletna stran se javlja s potrdilom, ki pripada drugi spletni strani."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1855
+#: embed/ephy-web-view.c:1873
 msgid ""
 "This website’s identification is too old to trust. Check the date on your computer’s "
 "calendar."
@@ -1858,30 +1860,30 @@ msgstr ""
 "računalniku."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1860
+#: embed/ephy-web-view.c:1878
 msgid "This website’s identification was not issued by a trusted organization."
 msgstr "Potrdilo strani ni ni bilo izdano s strani zaupljive ustanove."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1865
+#: embed/ephy-web-view.c:1883
 msgid "This website’s identification could not be processed. It may be corrupted."
 msgstr "Potrdila strani ni mogoče prebrati. Najverjetneje je poškodovano."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1870
+#: embed/ephy-web-view.c:1888
 msgid ""
 "This website’s identification has been revoked by the trusted organization that issued "
 "it."
 msgstr "Potrdilo strani je bilo preklicano s strani ustanove, ki je potrdilo izdalo."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1875
+#: embed/ephy-web-view.c:1893
 msgid ""
 "This website’s identification cannot be trusted because it uses very weak encryption."
 msgstr "Potrdilu strani ni mogoče zaupati, ker ima določeno zelo šibko šifriranje."
 
 #. Possible error message when a site presents a bad certificate.
-#: embed/ephy-web-view.c:1880
+#: embed/ephy-web-view.c:1898
 msgid ""
 "This website’s identification is only valid for future dates. Check the date on your "
 "computer’s calendar."
@@ -1891,24 +1893,24 @@ msgstr ""
 
 #. Page title when a site cannot be loaded due to a network error.
 #. Page title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:1946 embed/ephy-web-view.c:2003
+#: embed/ephy-web-view.c:1964 embed/ephy-web-view.c:2019
 #, c-format
 msgid "Problem Loading Page"
 msgstr "Težave z nalaganjem strani"
 
 #. Message title when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1949
+#: embed/ephy-web-view.c:1967
 msgid "Unable to display this website"
 msgstr "Spletne strani ni mogoče pokazati."
 
 #. Error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1954
+#: embed/ephy-web-view.c:1972
 #, c-format
 msgid "The site at %s seems to be unavailable."
 msgstr "Spletišče %s najverjetneje ni na voljo."
 
 #. Further error details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1958
+#: embed/ephy-web-view.c:1976
 msgid ""
 "It may be temporarily inaccessible or moved to a new address. You may wish to verify "
 "that your internet connection is working correctly."
@@ -1917,7 +1919,7 @@ msgstr ""
 "ponavlja, preverite tudi omrežno povezavo."
 
 #. Technical details when a site cannot be loaded due to a network error.
-#: embed/ephy-web-view.c:1969
+#: embed/ephy-web-view.c:1985
 #, c-format
 msgid "The precise error was: %s"
 msgstr "Natančen opis napake je: %s"
@@ -1927,49 +1929,49 @@ msgstr "Natančen opis napake je: %s"
 #. The button on the process crash error page. DO NOT ADD MNEMONICS HERE.
 #. The button on the unresponsive process error page. DO NOT ADD MNEMONICS HERE.
 #. Translators: tooltip for the refresh button
-#: embed/ephy-web-view.c:1974 embed/ephy-web-view.c:2027 embed/ephy-web-view.c:2063
-#: embed/ephy-web-view.c:2099 src/ephy-action-bar-start.c:37
+#: embed/ephy-web-view.c:1990 embed/ephy-web-view.c:2040 embed/ephy-web-view.c:2075
+#: embed/ephy-web-view.c:2110 src/ephy-action-bar-start.c:37
 #: src/ephy-location-entry.c:1602
 msgid "Reload"
 msgstr "Ponovno naloži"
 
 #. Mnemonic for the Reload button on browser error pages.
-#: embed/ephy-web-view.c:1978 embed/ephy-web-view.c:2031 embed/ephy-web-view.c:2067
-#: embed/ephy-web-view.c:2103
+#: embed/ephy-web-view.c:1994 embed/ephy-web-view.c:2044 embed/ephy-web-view.c:2079
+#: embed/ephy-web-view.c:2114
 msgctxt "reload-access-key"
 msgid "R"
 msgstr "R"
 
 #. Message title when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:2006
+#: embed/ephy-web-view.c:2022
 msgid "Oops! There may be a problem"
 msgstr "Ojoj! Prišlo je do napake."
 
 #. Error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:2011
+#: embed/ephy-web-view.c:2027
 #, c-format
 msgid "The page %s may have caused Web to close unexpectedly."
 msgstr "Stran %s je morda povzročila nepričakovano sesutje brskalnika"
 
 #. Further error details when a site cannot be loaded due to a page crash error.
-#: embed/ephy-web-view.c:2018
+#: embed/ephy-web-view.c:2033
 #, c-format
 msgid "If this happens again, please report the problem to the %s developers."
 msgstr "V kolikor se napaka večkrat pojavlja, pošljite poročilo o hrošču razvijalcem %s."
 
 #. Page title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2052
+#: embed/ephy-web-view.c:2065
 #, c-format
 msgid "Problem Displaying Page"
 msgstr "Napaka prikazovanja strani"
 
 #. Message title when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2055
+#: embed/ephy-web-view.c:2068
 msgid "Oops!"
 msgstr "Ojoj!"
 
 #. Error details when a site cannot be loaded due to a process crash error.
-#: embed/ephy-web-view.c:2058
+#: embed/ephy-web-view.c:2071
 msgid ""
 "Something went wrong while displaying this page. Please reload or visit a different "
 "page to continue."
@@ -1978,18 +1980,18 @@ msgstr ""
 "drugo stran."
 
 #. Page title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2088
+#: embed/ephy-web-view.c:2100
 #, c-format
 msgid "Unresponsive Page"
 msgstr "Neodzivna stran"
 
 #. Message title when web content has become unresponsive.
-#: embed/ephy-web-view.c:2091
+#: embed/ephy-web-view.c:2103
 msgid "Uh-oh!"
 msgstr "Ops!"
 
 #. Error details when web content has become unresponsive.
-#: embed/ephy-web-view.c:2094
+#: embed/ephy-web-view.c:2106
 msgid ""
 "This page has been unresponsive for too long. Please reload or visit a different page "
 "to continue."
@@ -1998,18 +2000,18 @@ msgstr ""
 "nadaljevanje."
 
 #. Page title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2130
+#: embed/ephy-web-view.c:2141
 #, c-format
 msgid "Security Violation"
 msgstr "Kršitev varnostnih nastavitev"
 
 #. Message title when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2133
+#: embed/ephy-web-view.c:2144
 msgid "This Connection is Not Secure"
 msgstr "Ta povezava ni varna"
 
 #. Error details when a site is not loaded due to an invalid TLS certificate.
-#: embed/ephy-web-view.c:2138
+#: embed/ephy-web-view.c:2149
 #, c-format
 msgid ""
 "This does not look like the real %s. Attackers might be trying to steal or alter "
@@ -2020,41 +2022,41 @@ msgstr ""
 
 #. The button on the invalid TLS certificate error page. DO NOT ADD MNEMONICS HERE.
 #. The button on no such file error page. DO NOT ADD MNEMONICS HERE.
-#: embed/ephy-web-view.c:2148 embed/ephy-web-view.c:2198
+#: embed/ephy-web-view.c:2159 embed/ephy-web-view.c:2209
 msgid "Go Back"
 msgstr "Nazaj"
 
 #. Mnemonic for the Go Back button on the invalid TLS certificate error page.
 #. Mnemonic for the Go Back button on the no such file error page.
-#: embed/ephy-web-view.c:2151 embed/ephy-web-view.c:2201
+#: embed/ephy-web-view.c:2162 embed/ephy-web-view.c:2212
 msgctxt "back-access-key"
 msgid "B"
 msgstr "B"
 
 #. The hidden button on the invalid TLS certificate error page. Do not add mnemonics here.
-#: embed/ephy-web-view.c:2154
+#: embed/ephy-web-view.c:2165
 msgid "Accept Risk and Proceed"
 msgstr "Sprejmi tveganje in nadaljuj"
 
 #. Mnemonic for the Accept Risk and Proceed button on the invalid TLS certificate error page.
-#: embed/ephy-web-view.c:2158
+#: embed/ephy-web-view.c:2169
 msgctxt "proceed-anyway-access-key"
 msgid "P"
 msgstr "P"
 
 #. Page title on no such file error page
 #. Message title on the no such file error page.
-#: embed/ephy-web-view.c:2181 embed/ephy-web-view.c:2184
+#: embed/ephy-web-view.c:2192 embed/ephy-web-view.c:2195
 #, c-format
 msgid "File not found"
 msgstr "Datoteke ni mogoče najti"
 
-#: embed/ephy-web-view.c:2189
+#: embed/ephy-web-view.c:2200
 #, c-format
 msgid "%s could not be found."
 msgstr "%s ni mogoče najti."
 
-#: embed/ephy-web-view.c:2191
+#: embed/ephy-web-view.c:2202
 #, c-format
 msgid ""
 "Please check the file name for capitalization or other typing errors. Also check if it "
@@ -2063,11 +2065,11 @@ msgstr ""
 "Preverite ime datoteke za velike črke oziroma druge napake. Preverite tudi, ali je "
 "bila datoteka premaknjena, preimenovana ali izbrisana."
 
-#: embed/ephy-web-view.c:2252
+#: embed/ephy-web-view.c:2263
 msgid "None specified"
 msgstr "Ni določeno"
 
-#: embed/ephy-web-view.c:2366
+#: embed/ephy-web-view.c:2377
 msgid "Technical information"
 msgstr "Tehnični podatki"
 
@@ -2216,7 +2218,7 @@ msgstr ""
 msgid "Could not parse JSON suggestions from %s with JSON %s: "
 msgstr "Predlogov JSON iz %s ni bilo mogoče razčleniti z JSON %s: "
 
-#: lib/ephy-search-engine.c:617
+#: lib/ephy-search-engine.c:615
 #, c-format
 msgid "Invalid search suggestions URL: %s"
 msgstr "Neveljaven URL predlogov za iskanje: %s"
@@ -2293,27 +2295,27 @@ msgstr "%d. %b %Y"
 msgid "Unknown"
 msgstr "Neznano"
 
-#: lib/ephy-web-app-utils.c:386
+#: lib/ephy-web-app-utils.c:384
 #, c-format
 msgid "Failed to get desktop filename for webapp id %s"
 msgstr "Pridobivanje imena datoteke namizja za ID spletnega programa %s je spodletelo"
 
-#: lib/ephy-web-app-utils.c:407
+#: lib/ephy-web-app-utils.c:405
 #, c-format
 msgid "Failed to install desktop file %s: "
 msgstr "Nameščanje namizne datoteke %s: je spodletelo: "
 
-#: lib/ephy-web-app-utils.c:446
+#: lib/ephy-web-app-utils.c:444
 #, c-format
 msgid "Profile directory %s already exists"
 msgstr "Mapa profila %s že obstaja"
 
-#: lib/ephy-web-app-utils.c:453
+#: lib/ephy-web-app-utils.c:451
 #, c-format
 msgid "Failed to create directory %s"
 msgstr "Ustvarjanje mape %s je spodletelo"
 
-#: lib/ephy-web-app-utils.c:465
+#: lib/ephy-web-app-utils.c:463
 #, c-format
 msgid "Failed to create .app file: %s"
 msgstr "Ustvarjanje datoteke .app je spodletelo: %s"
@@ -2332,7 +2334,7 @@ msgstr "Ni mogoče ustvariti povezave SQLite. Zaprite brskalnik in poskusite zno
 msgid "Browser password database could not be opened. Close browser and try again."
 msgstr "Podatkovne zbirke gesel ni mogoče odpreti. Zaprite brskalnik in poskusite znova."
 
-#: lib/sync/ephy-password-import.c:361
+#: lib/sync/ephy-password-import.c:362
 msgid "Error in reading CSV file"
 msgstr "Napaka pri branju datoteke CSV"
 
@@ -2688,24 +2690,11 @@ msgstr "Izberi _vse"
 msgid "Link copied"
 msgstr "Povezava kopirana"
 
-# G:1 K:0 O:0
-#: src/ephy-history-dialog.c:833
-msgid "Clear Browsing History?"
-msgstr "Ali želite počistiti zgodovino brskanja?"
-
-#: src/ephy-history-dialog.c:834
-msgid "All visible links will be permanently deleted"
-msgstr "Vse vidne povezave bodo trajno izbrisane"
-
-#: src/ephy-history-dialog.c:838
-msgid "Cl_ear"
-msgstr "P_očisti"
-
-#: src/ephy-history-dialog.c:1053
+#: src/ephy-history-dialog.c:1038
 msgid "Unavailable in Incognito Mode"
 msgstr "Ni na voljo v zasebnem načinu"
 
-#: src/ephy-history-dialog.c:1056
+#: src/ephy-history-dialog.c:1041
 msgid "Clear History"
 msgstr "Počisti zgodovino"
 
@@ -2772,38 +2761,29 @@ msgstr "Naslov URL …"
 msgid "Web options"
 msgstr "Možnosti programa"
 
-#: src/ephy-passwords-view.c:144
+#: src/ephy-passwords-view.c:149
 msgid "Password copied"
 msgstr "Geslo kopirano"
 
-#: src/ephy-passwords-view.c:233
-msgid "Delete All Passwords?"
-msgstr "Ali želite izbrisati vsa gesla?"
-
-#: src/ephy-passwords-view.c:234
-msgid "This will clear all locally stored passwords, and can not be undone."
-msgstr ""
-"S tem boste počistili vsa krajevno shranjena gesla. Opravila ni mogoče razveljaviti."
-
-#: src/ephy-passwords-view.c:344
+#: src/ephy-passwords-view.c:313
 msgid "Copy password"
 msgstr "Kopiraj geslo"
 
 # G:3 K:4 O:1
-#: src/ephy-passwords-view.c:351 src/ephy-window.c:4299
+#: src/ephy-passwords-view.c:320 src/ephy-window.c:4333
 msgid "Username"
 msgstr "Uporabniško ime"
 
 # G:3 K:4 O:1
-#: src/ephy-passwords-view.c:362
+#: src/ephy-passwords-view.c:331
 msgid "Copy username"
 msgstr "Kopiraj uporabniško ime"
 
-#: src/ephy-passwords-view.c:369 src/ephy-window.c:4306
+#: src/ephy-passwords-view.c:338 src/ephy-window.c:4340
 msgid "Password"
 msgstr "Geslo"
 
-#: src/ephy-passwords-view.c:382
+#: src/ephy-passwords-view.c:351
 msgid "Remove Password"
 msgstr "Odstrani geslo"
 
@@ -2925,30 +2905,30 @@ msgstr "_Odstrani namestitev"
 msgid "Sign In"
 msgstr "Prijava"
 
-#: src/ephy-shell.c:1748 src/webextension/ephy-web-extension-manager.c:213
+#: src/ephy-shell.c:1763 src/webextension/ephy-web-extension-manager.c:213
 #, c-format
 msgid "Failed to load extension %s: %s"
 msgstr "Nalaganje razširitve %s ni uspelo: %s"
 
-#: src/ephy-shell.c:1762
+#: src/ephy-shell.c:1777
 #, c-format
 msgid "Extension %s installed"
 msgstr "Razširitev %s je nameščena"
 
-#: src/ephy-shell.c:1790 src/preferences/prefs-extensions-page.c:128
+#: src/ephy-shell.c:1805 src/resources/gtk/prefs-extensions-page.blp:71
 msgid "Install WebExtension?"
 msgstr "Želite namestiti WebExtension?"
 
-#: src/ephy-shell.c:1791 src/preferences/prefs-extensions-page.c:130
+#: src/ephy-shell.c:1806 src/preferences/prefs-extensions-page.c:130
 #, c-format
 msgid "Do you want to install `%s`?"
 msgstr "Ali želite namestiti »%s«?"
 
-#: src/ephy-shell.c:1793 src/preferences/prefs-extensions-page.c:132
+#: src/ephy-shell.c:1808
 msgid "Cancel"
 msgstr "Prekliči"
 
-#: src/ephy-shell.c:1794 src/preferences/prefs-extensions-page.c:133
+#: src/ephy-shell.c:1809
 msgid "Install"
 msgstr "Namesti"
 
@@ -2961,26 +2941,26 @@ msgstr "Uredi _zaznamek …"
 msgid "Add _Bookmark…"
 msgstr "Dodaj _zaznamek …"
 
-#: src/ephy-suggestion-model.c:670
+#: src/ephy-suggestion-model.c:675
 #, c-format
 msgid "Could not load search engines suggestions: %s"
 msgstr "Predlogov iskalnikov ni mogoče naložiti: %s"
 
 #. Translators: tooltip for the new tab button
-#: src/ephy-tab-view.c:644
+#: src/ephy-tab-view.c:680
 msgid "Open a new tab"
 msgstr "Odpri nov zavihek"
 
-#: src/ephy-window.c:369 src/ephy-window.c:3533 src/ephy-window.c:5142
+#: src/ephy-window.c:369 src/ephy-window.c:3566 src/ephy-window.c:5176
 msgid "Leave Website?"
 msgstr "Ali želite zapustiti so spletišče?"
 
-#: src/ephy-window.c:370 src/ephy-window.c:3534 src/ephy-window.c:5143
+#: src/ephy-window.c:370 src/ephy-window.c:3567 src/ephy-window.c:5177
 #: src/window-commands.c:1395
 msgid "A form was modified and has not been submitted"
 msgstr "Podatki obrazca so spremenjeni in niso bili poslani."
 
-#: src/ephy-window.c:371 src/ephy-window.c:3535 src/ephy-window.c:5144
+#: src/ephy-window.c:371 src/ephy-window.c:3568 src/ephy-window.c:5178
 #: src/window-commands.c:1399
 msgid "_Discard Form"
 msgstr "_Zavrzi obrazec"
@@ -3188,88 +3168,88 @@ msgstr "_Odpri povezavo"
 msgid "Always Allow"
 msgstr "Dovoli vedno"
 
-#: src/ephy-window.c:2684
+#: src/ephy-window.c:2692
 msgid "Search Engine Available"
 msgstr "Spletni iskalnik je na voljo"
 
 #. TRANSLATORS: %s is the name of the search engine for this row in the popover.
-#: src/ephy-window.c:2690
+#: src/ephy-window.c:2698
 #, c-format
 msgid "Add “%s”"
 msgstr "Dodaj »%s«"
 
-#: src/ephy-window.c:2694 src/ephy-window.c:2702
+#: src/ephy-window.c:2702 src/ephy-window.c:2710
 #: src/preferences/prefs-search-engine-page.c:307
 #: src/preferences/prefs-search-engine-page.c:309
 msgid "Add Search Engine"
 msgstr "Dodaj spletni iskalnik"
 
-#: src/ephy-window.c:3143
+#: src/ephy-window.c:3151
 msgid "Reader Mode Available"
 msgstr "Na voljo je bralni način"
 
 #. Translators: Notification policy for a specific site.
-#: src/ephy-window.c:3242
+#: src/ephy-window.c:3250
 msgid "Notification Request"
 msgstr "Zahteva za prikaz obvestil"
 
 #. Translators: Notification policy for a specific site.
-#: src/ephy-window.c:3244
+#: src/ephy-window.c:3252
 #, c-format
 msgid "The page at “%s” would like to send you notifications"
 msgstr "Stran na »%s« zahteva dovoljenje za prikazovanje obvestil na namizju."
 
 #. Translators: Geolocation policy for a specific site.
-#: src/ephy-window.c:3249
+#: src/ephy-window.c:3257
 msgid "Location Access Request"
 msgstr "Zahteva za dostop do mesta"
 
 #. Translators: Geolocation policy for a specific site.
-#: src/ephy-window.c:3251
+#: src/ephy-window.c:3259
 #, c-format
 msgid "The page at “%s” would like to know your location"
 msgstr "Stran na »%s« želi pridobiti podatke geolokacije."
 
 #. Translators: Microphone policy for a specific site.
-#: src/ephy-window.c:3256
+#: src/ephy-window.c:3264
 msgid "Microphone Access Request"
 msgstr "Zahteva za dostop do mikrofona"
 
 #. Translators: Microphone policy for a specific site.
-#: src/ephy-window.c:3258
+#: src/ephy-window.c:3266
 #, c-format
 msgid "The page at “%s” would like to use your microphone"
 msgstr "Stran na »%s« zahteva dostop do mikrofona."
 
 #. Translators: Webcam policy for a specific site.
-#: src/ephy-window.c:3263
+#: src/ephy-window.c:3271
 msgid "Webcam Access Request"
 msgstr "Zahteva za dostop do spletne kamere"
 
 #. Translators: Webcam policy for a specific site.
-#: src/ephy-window.c:3265
+#: src/ephy-window.c:3273
 #, c-format
 msgid "The page at “%s” would like to use your webcam"
 msgstr "Stran na »%s« zahteva dostop do spletne kamere."
 
 #. Translators: Webcam and microphone policy for a specific site.
-#: src/ephy-window.c:3270
+#: src/ephy-window.c:3278
 msgid "Webcam and Microphone Access Request"
 msgstr "Zahteva za dostop do spletne kamere in mikrofona"
 
 #. Translators: Webcam and microphone policy for a specific site.
-#: src/ephy-window.c:3272
+#: src/ephy-window.c:3280
 #, c-format
 msgid "The page at “%s” would like to use your webcam and microphone"
 msgstr "Stran »%s« zahteva dostop do mikrofona in spletne kamere."
 
 #. Translators: Storage access policy for a specific site.
-#: src/ephy-window.c:3286
+#: src/ephy-window.c:3293
 msgid "Website Data Access Request"
 msgstr "Zahteva za dostop do spletnih podatkov"
 
 #. Translators: Storage access policy for a specific site.
-#: src/ephy-window.c:3288
+#: src/ephy-window.c:3295
 #, c-format
 msgid ""
 "The page at “%s” would like to access its own data (including cookies) while browsing "
@@ -3279,37 +3259,37 @@ msgstr ""
 "»%s«. S tem bo lahko »%s« sledil vaši dejavnosti na »%s«."
 
 #. Translators: Clipboard policy for a specific site.
-#: src/ephy-window.c:3293
+#: src/ephy-window.c:3300
 msgid "Clipboard Access Request"
 msgstr "Zahteva za dostop do spletišča"
 
 #. Translators: Clipboard policy for a specific site.
-#: src/ephy-window.c:3295
+#: src/ephy-window.c:3302
 #, c-format
 msgid "The page at “%s” would like to access your clipboard"
 msgstr "Stran na »%s« zahteva dostop do odložišča"
 
-#: src/ephy-window.c:3323
+#: src/ephy-window.c:3330
 msgid "_Ask Later"
 msgstr "_Vprašaj kasneje"
 
-#: src/ephy-window.c:3324
+#: src/ephy-window.c:3331
 msgid "_Deny"
 msgstr "_Zavrni"
 
-#: src/ephy-window.c:3325
+#: src/ephy-window.c:3332
 msgid "_Allow"
 msgstr "_Dovoli"
 
-#: src/ephy-window.c:3556
+#: src/ephy-window.c:3589
 msgid "Download operation"
 msgstr "Opravilo prejemanja"
 
-#: src/ephy-window.c:3558
+#: src/ephy-window.c:3591
 msgid "Show details"
 msgstr "Pokaži podrobnosti"
 
-#: src/ephy-window.c:3560
+#: src/ephy-window.c:3593
 #, c-format
 msgid "%d download operation active"
 msgid_plural "%d download operations active"
@@ -3318,15 +3298,15 @@ msgstr[1] "V teku je %d prejemanje"
 msgstr[2] "V teku je %d prejemanji"
 msgstr[3] "V teku je %d prejemanja"
 
-#: src/ephy-window.c:3828
+#: src/ephy-window.c:3862
 msgid "Set as Default Browser?"
 msgstr "Ali želite nastaviti program kot privzeti brskalnik?"
 
-#: src/ephy-window.c:3830
+#: src/ephy-window.c:3864
 msgid "Use Web as your default web browser and for opening external links"
 msgstr "Uporabite Splet kot privzeti brskalnik za odpiranje zunanjih povezav"
 
-#: src/ephy-window.c:3832
+#: src/ephy-window.c:3866
 msgid ""
 "Use Epiphany Technology Preview as your default web browser and for opening external "
 "links"
@@ -3334,91 +3314,82 @@ msgstr ""
 "Uporabi preizkusno različico brskalnika Epiphany kot privzet spletni brskalnik in za "
 "odpiranje zunanjih povezav"
 
-#: src/ephy-window.c:3836
+#: src/ephy-window.c:3870
 msgid "_Ask Again Later"
 msgstr "_Vprašaj ponovno kasneje"
 
-#: src/ephy-window.c:3837
+#: src/ephy-window.c:3871
 msgid "_No"
 msgstr "_Ne"
 
-#: src/ephy-window.c:3838
+#: src/ephy-window.c:3872
 msgid "_Yes"
 msgstr "_Da"
 
 # G:6 K:0 O:0
-#: src/ephy-window.c:4158
+#: src/ephy-window.c:4192
 msgid "Download started"
 msgstr "Prenos se je začel"
 
-#: src/ephy-window.c:4206
+#: src/ephy-window.c:4240
 msgid "_Open Folder"
 msgstr "_Odpri mapo"
 
-#: src/ephy-window.c:4280
+#: src/ephy-window.c:4314
 msgid "Save Password?"
 msgstr "Ali želite shraniti geslo?"
 
-#: src/ephy-window.c:4281
+#: src/ephy-window.c:4315
 msgid "Passwords are saved only on your device and can be removed at any time."
 msgstr "Gesla so shranjena le na vaši napravi in jih je mogoče kadarkoli odstraniti."
 
-#: src/ephy-window.c:4283
+#: src/ephy-window.c:4317
 msgid "Not Now"
 msgstr "Ne zdaj"
 
-#: src/ephy-window.c:4284
+#: src/ephy-window.c:4318
 msgid "Never Save"
 msgstr "Nikoli ne shrani"
 
 # G:1 K:0 O:0
-#: src/ephy-window.c:4285
+#: src/ephy-window.c:4319
 msgid "Save"
 msgstr "Shrani"
 
-#: src/ephy-window.c:4487
+#: src/ephy-window.c:4521
 msgctxt "shortcuts dialog"
 msgid "Web App"
 msgstr "Spletni program"
 
-#: src/ephy-window.c:4490
+#: src/ephy-window.c:4524
 msgctxt "shortcuts dialog"
 msgid "Install Site as Web App"
 msgstr "Namesti kot spletni program"
 
-#: src/ephy-window.c:4932
+#: src/ephy-window.c:4966
 msgid "Page URL copied"
 msgstr "Naslov URL strani je kopiran"
 
-#: src/ephy-window.c:5257
+#: src/ephy-window.c:5291
 msgid "Close Multiple Tabs?"
 msgstr "Ali res želite zapreti več zavihkov?"
 
-#: src/ephy-window.c:5258
+#: src/ephy-window.c:5292
 msgid "If this window is closed, all open tabs will be lost"
 msgstr "Če okno zaprete, bodo izgubljeni vsi odprti zavihki."
 
-#: src/ephy-window.c:5259
+#: src/ephy-window.c:5293
 msgid "C_lose Tabs"
 msgstr "Zapri _zavihke"
 
 # G:1 K:0 O:0
-#: src/ephy-window.c:5382
+#: src/ephy-window.c:5416
 msgid "New tab opened"
 msgstr "Odprt je nov zavihek"
 
-#: src/ephy-window.c:5386
+#: src/ephy-window.c:5420
 msgid "Switch"
 msgstr "Preklopi"
-
-#: src/preferences/autofill-view.c:361
-msgid "Delete All Entries?"
-msgstr "Ali želite izbrisati vse vnose?"
-
-#: src/preferences/autofill-view.c:362
-msgid "This will clear all locally stored entries, and can not be undone."
-msgstr ""
-"S tem boste počistili vse krajevno shranjene vnose, česar ni mogoče razveljaviti."
 
 #: src/preferences/clear-data-view.c:83
 msgid "Cookies"
@@ -3476,18 +3447,6 @@ msgstr "_Dodaj spletni iskalnik"
 msgid "No search suggestions"
 msgstr "Brez predlogov za iskanje"
 
-#: src/preferences/extension-view.c:111
-msgid "Remove Extension"
-msgstr "Odstrani razširitev"
-
-#: src/preferences/extension-view.c:112
-msgid "Do you really want to remove this extension?"
-msgstr "Ali res želite odstraniti to razširitev?"
-
-#: src/preferences/extension-view.c:116
-msgid "_Remove"
-msgstr "_Odstrani"
-
 #: src/preferences/prefs-appearance-page.c:67
 msgid "Sans"
 msgstr "Pisava brez zavihkov"
@@ -3504,13 +3463,13 @@ msgstr "Svetla"
 msgid "Dark"
 msgstr "Temna"
 
-#: src/preferences/prefs-extensions-page.c:94
+#: src/preferences/prefs-extensions-page.c:95
 #, c-format
 msgid "Failed to load extension: %s"
 msgstr "Nalaganje razširitve ni uspelo: %s"
 
 #. Translators: this is the title of a file chooser dialog.
-#: src/preferences/prefs-extensions-page.c:174
+#: src/preferences/prefs-extensions-page.c:167
 msgid "Open File (manifest.json/xpi)"
 msgstr "Odpri datoteko (manifest.json/xpi)"
 
@@ -3741,6 +3700,15 @@ msgstr "Lastnik"
 msgid "Number"
 msgstr "Številka"
 
+#: src/resources/gtk/autofill-view.blp:105
+msgid "Delete All Entries?"
+msgstr "Ali želite izbrisati vse vnose?"
+
+#: src/resources/gtk/autofill-view.blp:106
+msgid "This will clear all locally stored entries, and can not be undone"
+msgstr ""
+"S tem boste počistili vse krajevno shranjene vnose, česar ni mogoče razveljaviti."
+
 # G:1 K:0 O:0
 #: src/resources/gtk/bookmark-properties.blp:18
 msgid "Bookmark"
@@ -3920,6 +3888,18 @@ msgstr "Omogočeno"
 msgid "Remove Extension…"
 msgstr "Odstrani razširitev …"
 
+#: src/resources/gtk/extension-view.blp:83
+msgid "Remove Extension"
+msgstr "Odstrani razširitev"
+
+#: src/resources/gtk/extension-view.blp:84
+msgid "Do you really want to remove this extension?"
+msgstr "Ali res želite odstraniti to razširitev?"
+
+#: src/resources/gtk/extension-view.blp:89
+msgid "_Remove"
+msgstr "_Odstrani"
+
 #: src/resources/gtk/firefox-sync-dialog.blp:7
 msgid "Firefox Sync"
 msgstr "Usklajevalnik Firefox"
@@ -4015,6 +3995,19 @@ msgstr "Obiskane strani bodo izpisane na tem mestu"
 #: src/resources/gtk/history-dialog.blp:156
 msgid "_Open"
 msgstr "_Odpri"
+
+# G:1 K:0 O:0
+#: src/resources/gtk/history-dialog.blp:172
+msgid "Clear Browsing History?"
+msgstr "Ali želite počistiti zgodovino brskanja?"
+
+#: src/resources/gtk/history-dialog.blp:173
+msgid "All visible links will be permanently deleted"
+msgstr "Vse vidne povezave bodo trajno izbrisane"
+
+#: src/resources/gtk/history-dialog.blp:178
+msgid "Cl_ear"
+msgstr "P_očisti"
 
 # G:0 K:1 O:3
 #: src/resources/gtk/history-dialog-row.blp:18
@@ -4177,6 +4170,15 @@ msgstr "_Uvozi …"
 msgid "_Export…"
 msgstr "_Izvozi …"
 
+#: src/resources/gtk/passwords-view.blp:153
+msgid "Delete All Passwords?"
+msgstr "Ali želite izbrisati vsa gesla?"
+
+#: src/resources/gtk/passwords-view.blp:154
+msgid "This will clear all locally stored passwords, and can not be undone"
+msgstr ""
+"S tem boste počistili vsa krajevno shranjena gesla, česar ni mogoče razveljaviti."
+
 #: src/resources/gtk/prefs-appearance-page.blp:6
 msgid "Appearance"
 msgstr "Videz"
@@ -4249,6 +4251,10 @@ msgstr ""
 #: src/resources/gtk/prefs-extensions-page.blp:55
 msgid "No Extensions Installed"
 msgstr "Ni nameščenih razširitev"
+
+#: src/resources/gtk/prefs-extensions-page.blp:77
+msgid "_Install"
+msgstr "_Namesti"
 
 #: src/resources/gtk/prefs-features-page.blp:6
 msgid "Features"
