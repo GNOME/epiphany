@@ -436,6 +436,27 @@ ephy_history_service_open_database_connections (EphyHistoryService *self)
           ephy_history_service_initialize_visits_table (self));
 }
 
+/* This is separate from creating the tables so that both new and existing databases get the indexes. */
+static void
+ephy_history_service_ensure_indexes (EphyHistoryService *self)
+{
+  const char *statements[] = {
+    "CREATE INDEX IF NOT EXISTS hosts_url_index ON hosts (url)",
+    "CREATE INDEX IF NOT EXISTS urls_url_index ON urls (url)",
+    "CREATE INDEX IF NOT EXISTS urls_host_index ON urls (host)",
+    "CREATE INDEX IF NOT EXISTS visits_url_index ON visits (url)",
+  };
+
+  g_assert (self->history_thread == g_thread_self ());
+
+  for (size_t i = 0; i < G_N_ELEMENTS (statements); i++) {
+    g_autoptr (GError) error = NULL;
+
+    if (!ephy_sqlite_connection_execute (self->history_database, statements[i], &error))
+      g_warning ("Could not create history database index: %s", error->message);
+  }
+}
+
 static void
 ephy_history_service_close_database_connections (EphyHistoryService *self)
 {
@@ -483,6 +504,9 @@ run_history_service_thread (EphyHistoryService *self)
 
   if (!success)
     return NULL;
+
+  /* Creating the indexes can be slow, so do not block the constructor on it. */
+  ephy_history_service_ensure_indexes (self);
 
   do {
     message = g_async_queue_try_pop (self->queue);
@@ -1515,7 +1539,8 @@ ephy_history_service_execute_clear (EphyHistoryService *self,
   ephy_history_service_close_database_connections (self);
   ephy_sqlite_connection_delete_database (self->history_database);
 
-  ephy_history_service_open_database_connections (self);
+  if (ephy_history_service_open_database_connections (self))
+    ephy_history_service_ensure_indexes (self);
   ephy_history_service_open_transaction (self);
 
   g_idle_add_once ((GSourceOnceFunc)emit_cleared_signal_cb, g_object_ref (self));
