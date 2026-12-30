@@ -240,7 +240,7 @@ webkit_pref_callback_user_javascript (GSettings  *settings,
 
   if (user_javascript_monitor) {
     g_signal_handlers_disconnect_by_func (user_javascript_monitor, user_javascript_file_changed, NULL);
-    g_clear_object (&user_style_sheet_monitor);
+    g_clear_object (&user_javascript_monitor);
   }
 
   if (!value) {
