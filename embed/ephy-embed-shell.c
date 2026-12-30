@@ -216,10 +216,15 @@ web_process_extension_password_form_focused_message_received_cb (WebKitUserConte
   guint64 page_id;
   gboolean insecure_form_action;
   g_autoptr (GVariant) variant = NULL;
+  g_autoptr (GError) error = NULL;
   g_autofree char *message_str = NULL;
 
   message_str = jsc_value_to_string (message);
-  variant = g_variant_parse (G_VARIANT_TYPE ("(tb)"), message_str, NULL, NULL, NULL);
+  variant = g_variant_parse (G_VARIANT_TYPE ("(tb)"), message_str, NULL, NULL, &error);
+  if (!variant) {
+    g_warning ("Received malformed password form focused message from web process extension: %s", error->message);
+    return;
+  }
 
   g_variant_get (variant, "(tb)", &page_id, &insecure_form_action);
   g_signal_emit (shell, signals[PASSWORD_FORM_FOCUSED], 0,

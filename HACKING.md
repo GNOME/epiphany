@@ -176,6 +176,15 @@ active in a view at a given time: the other pages are for process swaps.
 
 # Security
 
+## Process Model
+
+The web process is entirely untrusted and is expected to be malicious.
+Accordingly, the UI process must validate all web process messages that it
+receives before using them. Never trust the web process to accurately report
+anything.
+
+## Output Encoding
+
 When injecting untrusted data into web content, you need to properly encode the
 data for the relevant context in order to prevent XSS vulnerabilities. For
 example: page titles could be malicious, URLs could be malicious, web app IDs

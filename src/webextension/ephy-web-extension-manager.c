@@ -1025,7 +1025,11 @@ extension_view_handle_user_message (WebKitWebView     *web_view,
   action = name + strlen ("WebExtensions.");
 
   parameters = webkit_user_message_get_parameters (message);
-  g_assert (parameters && g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(sts)")));
+  if (!parameters || !g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(sts)"))) {
+    g_warning ("Received invalid WebExtensions user message");
+    respond_with_error (message, "Invalid user message parameters");
+    return TRUE;
+  }
 
   g_variant_get (parameters, "(&st&s)", &guid, &frame_id, &json_string);
 
@@ -1103,7 +1107,11 @@ content_scripts_handle_user_message (WebKitWebView     *web_view,
     return FALSE;
 
   parameters = webkit_user_message_get_parameters (message);
-  g_assert (parameters && g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(sts)")));
+  if (!parameters || !g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(sts)"))) {
+    g_warning ("Received invalid WebExtensions user message");
+    respond_with_error (message, "Invalid user message parameters");
+    return TRUE;
+  }
 
   g_variant_get (parameters, "(&st&s)", &extension_guid, &frame_id, &json_string);
 

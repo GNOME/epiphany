@@ -2766,6 +2766,7 @@ password_manager_query_finished_cb (GObject      *source_object,
   const char *username = NULL;
   const char *password = NULL;
   g_autofree char *real_origin = NULL;
+  GVariant *parameters;
 
   records = ephy_password_manager_query_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error);
   if (error) {
@@ -2774,10 +2775,15 @@ password_manager_query_finished_cb (GObject      *source_object,
     goto out;
   }
 
-  g_variant_get (webkit_user_message_get_parameters (data->message), "(&s@sm@sm@sm@s)", &origin, NULL, NULL, NULL, NULL);
+  parameters = webkit_user_message_get_parameters (data->message);
+  /* We already validated this in password_manager_handle_query_password_message(). */
+  g_assert (parameters);
+  g_assert (g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(ssmsmsms)")));
+
+  g_variant_get (parameters, "(&s@sm@sm@sm@s)", &origin, NULL, NULL, NULL, NULL);
   real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (data->web_view));
   if (g_strcmp0 (real_origin, origin) != 0) {
-    g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
+    g_debug ("Web process extension's origin '%s' doesn't match real origin '%s' which might legitimately happen due to timing", origin, real_origin);
     goto out;
   }
 
@@ -2809,13 +2815,15 @@ password_manager_handle_query_usernames_message (WebKitWebView     *web_view,
   g_variant_builder_init (&builder, G_VARIANT_TYPE_STRING_ARRAY);
 
   parameters = webkit_user_message_get_parameters (message);
-  if (!parameters)
+  if (!parameters || !g_variant_is_of_type (parameters, G_VARIANT_TYPE ("s"))) {
+    g_warning ("Received malformed password manager query usernames message from web process extension");
     goto out;
+  }
 
   g_variant_get (parameters, "&s", &origin);
   real_origin = ephy_uri_to_security_origin (webkit_web_view_get_uri (web_view));
   if (g_strcmp0 (real_origin, origin) != 0) {
-    g_debug ("Extension's origin '%s' doesn't match real origin '%s'", origin, real_origin);
+    g_debug ("Web process extension's origin '%s' doesn't match real origin '%s', which might legitimately happen due to timing", origin, real_origin);
     goto out;
   }
 
@@ -2845,7 +2853,8 @@ password_manager_handle_query_password_message (WebKitWebView     *web_view,
   PasswordManagerData *data;
 
   parameters = webkit_user_message_get_parameters (message);
-  if (!parameters) {
+  if (!parameters || !g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(ssmsmsms)"))) {
+    g_warning ("Received malformed password manager query passwords message from web process extension");
     webkit_user_message_send_reply (message,
                                     webkit_user_message_new ("PasswordManager.QueryPasswordResponse",
                                                              g_variant_new ("(msms)", NULL, NULL)));
@@ -2907,7 +2916,8 @@ ephy_autofill_get_field_value (WebKitWebView     *web_view,
   EphyAutofillField field;
 
   parameters = webkit_user_message_get_parameters (message);
-  if (!parameters) {
+  if (!parameters || !g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(i)"))) {
+    g_warning ("Received malformed autofill get field value message from web process extension");
     webkit_user_message_send_reply (message, webkit_user_message_new ("EphyAutoFill.GetFieldValueResponse",
                                                                       g_variant_new ("(s)", "")));
     return TRUE;
