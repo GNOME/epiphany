@@ -1636,6 +1636,7 @@ ephy_application_dialog_data_free (EphyApplicationDialogData *data)
   g_cancellable_cancel (data->cancellable);
   g_object_unref (data->cancellable);
   g_object_unref (data->window);
+  g_object_unref (data->view);
   if (data->framed_pixbuf)
     g_object_unref (data->framed_pixbuf);
   if (data->icon_v)
@@ -2336,7 +2337,7 @@ window_cmd_save_as_application (GSimpleAction *action,
 
   data = g_new0 (EphyApplicationDialogData, 1);
   data->window = g_object_ref (window);
-  data->view = EPHY_WEB_VIEW (EPHY_GET_WEBKIT_WEB_VIEW_FROM_EMBED (embed));
+  data->view = g_object_ref (EPHY_WEB_VIEW (EPHY_GET_WEBKIT_WEB_VIEW_FROM_EMBED (embed)));
   data->display_address = g_strdup (ephy_web_view_get_display_address (data->view));
   data->url = g_strdup (webkit_web_view_get_uri (WEBKIT_WEB_VIEW (data->view)));
   data->cancellable = g_cancellable_new ();
