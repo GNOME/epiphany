@@ -1556,7 +1556,13 @@ window_cmd_open (GSimpleAction *action,
 }
 
 typedef struct {
+  WebKitDownload *download;
+  EphyDownload *download_manifest;
+  GCancellable *cancellable;
+  EphyWindow *window;
   EphyWebView *view;
+  GdkPixbuf *framed_pixbuf;
+  GVariant *icon_v;
   char *display_address;
   char *url;
   char *manifest_url;
@@ -1565,57 +1571,10 @@ typedef struct {
   char *chosen_name;
   char *app_id;
   char *token;
-  GVariant *icon_v;
   GdkRGBA icon_rgba;
-  GdkPixbuf *framed_pixbuf;
-  GCancellable *cancellable;
   EphyWebApplicationOptions webapp_options;
   gboolean webapp_options_set;
-  WebKitDownload *download;
-  EphyWindow *window;
-  EphyDownload *download_manifest;
 } EphyApplicationDialogData;
-
-static void
-session_bus_ready_cb (GObject      *source,
-                      GAsyncResult *res,
-                      gpointer      user_data)
-{
-  g_autoptr (GDBusConnection) connection = g_bus_get_finish (res, NULL);
-  g_autofree gchar *desktop_file = user_data;
-  g_autofree gchar *app_id = NULL;
-  GVariant *app;
-
-  if (!connection)
-    return;
-
-  app_id = g_path_get_basename (desktop_file);
-  app = g_variant_new_string (app_id);
-
-  g_dbus_connection_call (connection,
-                          "org.gnome.Shell",
-                          "/org/gnome/Shell",
-                          "org.gnome.Shell",
-                          "FocusApp",
-                          g_variant_new_tuple (&app, 1),
-                          NULL,
-                          G_DBUS_CALL_FLAGS_NO_AUTO_START,
-                          -1,
-                          NULL,
-                          NULL,
-                          NULL);
-}
-
-static void
-ephy_focus_desktop_app (const char *webapp_id)
-{
-  g_autofree char *desktop_path = NULL;
-  /* Note this desktop_path is wrong under Flatpak, but we only use it for its
-   * basename.
-   */
-  desktop_path = ephy_web_application_get_desktop_path (webapp_id);
-  g_bus_get (G_BUS_TYPE_SESSION, NULL, session_bus_ready_cb, g_steal_pointer (&desktop_path));
-}
 
 static void download_finished_cb (WebKitDownload            *download,
                                   EphyApplicationDialogData *data);
@@ -1641,14 +1600,16 @@ ephy_application_dialog_data_free (EphyApplicationDialogData *data)
     g_object_unref (data->framed_pixbuf);
   if (data->icon_v)
     g_variant_unref (data->icon_v);
+
   g_free (data->display_address);
   g_free (data->url);
   g_free (data->manifest_url);
   g_free (data->icon_href);
   g_free (data->title);
   g_free (data->chosen_name);
-  g_free (data->token);
   g_free (data->app_id);
+  g_free (data->token);
+
   g_free (data);
 }
 
@@ -2020,6 +1981,47 @@ send_web_app_install_notification (EphyApplicationDialogData *data,
   g_notification_set_priority (notification, error ? G_NOTIFICATION_PRIORITY_NORMAL : G_NOTIFICATION_PRIORITY_LOW);
 
   g_application_send_notification (G_APPLICATION (g_application_get_default ()), name, notification);
+}
+
+static void
+session_bus_ready_cb (GObject      *source,
+                      GAsyncResult *res,
+                      gpointer      user_data)
+{
+  g_autoptr (GDBusConnection) connection = g_bus_get_finish (res, NULL);
+  g_autofree gchar *desktop_file = user_data;
+  g_autofree gchar *app_id = NULL;
+  GVariant *app;
+
+  if (!connection)
+    return;
+
+  app_id = g_path_get_basename (desktop_file);
+  app = g_variant_new_string (app_id);
+
+  g_dbus_connection_call (connection,
+                          "org.gnome.Shell",
+                          "/org/gnome/Shell",
+                          "org.gnome.Shell",
+                          "FocusApp",
+                          g_variant_new_tuple (&app, 1),
+                          NULL,
+                          G_DBUS_CALL_FLAGS_NO_AUTO_START,
+                          -1,
+                          NULL,
+                          NULL,
+                          NULL);
+}
+
+static void
+ephy_focus_desktop_app (const char *webapp_id)
+{
+  g_autofree char *desktop_path = NULL;
+  /* Note this desktop_path is wrong under Flatpak, but we only use it for its
+   * basename.
+   */
+  desktop_path = ephy_web_application_get_desktop_path (webapp_id);
+  g_bus_get (G_BUS_TYPE_SESSION, NULL, session_bus_ready_cb, g_steal_pointer (&desktop_path));
 }
 
 static void
