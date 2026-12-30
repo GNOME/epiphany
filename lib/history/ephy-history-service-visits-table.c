@@ -144,7 +144,7 @@ ephy_history_service_find_visit_rows (EphyHistoryService *self,
     statement_str = g_string_append (statement_str, "(urls.url LIKE ? OR urls.title LIKE ?) AND ");
   }
 
-  statement_str = g_string_append (statement_str, "1");
+  statement_str = g_string_append (statement_str, "1 ORDER BY visits.id");
 
   statement = ephy_sqlite_connection_create_statement (self->history_database,
                                                        statement_str->str,

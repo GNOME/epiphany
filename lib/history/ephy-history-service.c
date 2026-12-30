@@ -445,6 +445,8 @@ ephy_history_service_ensure_indexes (EphyHistoryService *self)
     "CREATE INDEX IF NOT EXISTS urls_url_index ON urls (url)",
     "CREATE INDEX IF NOT EXISTS urls_host_index ON urls (host)",
     "CREATE INDEX IF NOT EXISTS visits_url_index ON visits (url)",
+    "CREATE INDEX IF NOT EXISTS urls_pinned_visit_count_index ON urls (pinned DESC, visit_count DESC)",
+    "CREATE INDEX IF NOT EXISTS visits_visit_time_index ON visits (visit_time)",
   };
 
   g_assert (self->history_thread == g_thread_self ());
