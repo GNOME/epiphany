@@ -1557,12 +1557,12 @@ window_cmd_open (GSimpleAction *action,
 
 typedef struct {
   WebKitDownload *download;
-  EphyDownload *download_manifest;
   GCancellable *cancellable;
   EphyWindow *window;
   EphyWebView *view;
   GdkPixbuf *framed_pixbuf;
   GVariant *icon_v;
+  EphyDownload *download_manifest;
   char *display_address;
   char *url;
   char *manifest_url;
@@ -1596,10 +1596,9 @@ ephy_application_dialog_data_free (EphyApplicationDialogData *data)
   g_object_unref (data->cancellable);
   g_object_unref (data->window);
   g_object_unref (data->view);
-  if (data->framed_pixbuf)
-    g_object_unref (data->framed_pixbuf);
-  if (data->icon_v)
-    g_variant_unref (data->icon_v);
+  g_clear_object (&data->framed_pixbuf);
+  g_clear_object (&data->icon_v);
+  g_clear_object (&data->download_manifest);
 
   g_free (data->display_address);
   g_free (data->url);
