@@ -2715,7 +2715,7 @@ authenticate_cb (WebKitWebView               *web_view,
     return TRUE;
   }
 
-  if (!ephy_embed_shell_should_remember_passwords (shell)) {
+  if (!ephy_embed_shell_should_remember_passwords (shell) || webkit_authentication_request_is_retry (request)) {
     prepare_for_authentication_dialog (ephy_web_view, request);
     /* Return FALSE to display WebKit's default auth dialog. */
     return FALSE;
