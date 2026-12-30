@@ -157,17 +157,20 @@ webkit_pref_callback_user_stylesheet (GSettings  *settings,
 }
 
 static void
-update_user_javascript_on_all_ucm (void)
+replace_user_javascript_on_all_ucm (WebKitUserScript *new_javascript)
 {
-  GList *list = NULL;
-
-  for (list = ucm_list; list; list = list->next) {
+  for (GList *list = ucm_list; list; list = list->next) {
     WebKitUserContentManager *ucm = list->data;
 
-    webkit_user_content_manager_remove_all_scripts (ucm);
     if (javascript)
-      webkit_user_content_manager_add_script (ucm, javascript);
+      webkit_user_content_manager_remove_script (ucm, javascript);
+
+    if (new_javascript)
+      webkit_user_content_manager_add_script (ucm, new_javascript);
   }
+
+  g_clear_pointer (&javascript, webkit_user_script_unref);
+  javascript = new_javascript;
 }
 
 static void
@@ -175,18 +178,17 @@ user_javascript_output_stream_splice_cb (GOutputStream *output_stream,
                                          GAsyncResult  *result,
                                          gpointer       user_data)
 {
+  WebKitUserScript *new_javascript = NULL;
   gssize bytes;
-
-  g_clear_pointer (&javascript, webkit_user_script_unref);
 
   bytes = g_output_stream_splice_finish (output_stream, result, NULL);
   if (bytes > 0) {
-    javascript = webkit_user_script_new (g_memory_output_stream_get_data (G_MEMORY_OUTPUT_STREAM (output_stream)),
-                                         WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES, WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END,
-                                         NULL, NULL);
+    new_javascript = webkit_user_script_new (g_memory_output_stream_get_data (G_MEMORY_OUTPUT_STREAM (output_stream)),
+                                             WEBKIT_USER_CONTENT_INJECT_ALL_FRAMES, WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END,
+                                             NULL, NULL);
   }
 
-  update_user_javascript_on_all_ucm ();
+  replace_user_javascript_on_all_ucm (new_javascript);
 
   g_object_unref (output_stream);
 }
@@ -244,7 +246,7 @@ webkit_pref_callback_user_javascript (GSettings  *settings,
   }
 
   if (!value) {
-    update_user_javascript_on_all_ucm ();
+    replace_user_javascript_on_all_ucm (NULL);
     return;
   }
 
