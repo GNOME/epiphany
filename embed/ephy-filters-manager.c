@@ -52,6 +52,7 @@ struct _EphyFiltersManager {
   FilterInfo *hush_filter_info; /* owned FilterInfo *, only exists here to avoid leaking */
   WebKitUserContentFilter *hush_filter; /* unowned, owned by filters list */
   gint64 update_time;
+  guint64 generation; /* Changes whenever the contents of the filters list change. */
   guint update_timeout_id;
   GCancellable *cancellable;
   WebKitUserContentFilterStore *store;
@@ -493,6 +494,7 @@ set_filter (EphyFiltersManager      *manager,
 
   g_clear_pointer (&manager->filters[filter_info->index], webkit_user_content_filter_unref);
   manager->filters[filter_info->index] = filter;
+  manager->generation++;
 
   if (filter_info->is_hush)
     manager->hush_filter = filter;
@@ -987,6 +989,7 @@ clear_filters_list (EphyFiltersManager *manager)
   g_clear_pointer (&manager->filters, g_free);
   manager->num_filters = 0;
   manager->hush_filter = NULL;
+  manager->generation++;
 }
 
 static void
@@ -1003,15 +1006,11 @@ update_adblock_filter_files_cb (GSettings          *settings,
 
   g_assert (manager);
 
-  /* This time needs to be always updated if any setting has changed, because
-   * ephy_filters_manager_refresh_ucm_filters() uses it to indicate that the
-   * state of the WebKitUserContentManager needs to be refreshed.
-   *
-   * And we need to always start with a clear state because the user might have
-   * disabled adblocking or removed filters.
-   */
   manager->update_time = update_time;
 
+  /* We need to always start with a clear state because the user might have
+   * disabled adblocking or removed filters.
+   */
   clear_filters_list (manager);
 
   old_filters = g_steal_pointer (&manager->filter_infos);
@@ -1301,11 +1300,11 @@ ephy_filters_manager_refresh_ucm_filters (EphyFiltersManager       *manager,
 {
   typedef struct {
     gboolean forbids_ads;
-    gint64 update_time;
+    guint64 generation;
   } AdblockState;
 
   AdblockState *current_state = g_object_get_data (G_OBJECT (ucm), "ephy-adblock-state");
-  if (current_state && current_state->forbids_ads == forbids_ads && current_state->update_time == manager->update_time)
+  if (current_state && current_state->forbids_ads == forbids_ads && current_state->generation == manager->generation)
     return;
 
   LOG ("Refreshing user content manager %p because state has changed", ucm);
@@ -1316,7 +1315,7 @@ ephy_filters_manager_refresh_ucm_filters (EphyFiltersManager       *manager,
   }
 
   current_state->forbids_ads = forbids_ads;
-  current_state->update_time = manager->update_time;
+  current_state->generation = manager->generation;
 
   webkit_user_content_manager_remove_all_filters (ucm);
 
