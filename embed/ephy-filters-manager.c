@@ -38,6 +38,7 @@
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY 24 * 60 * 60 /* In seconds */
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED 28 * 24 * 60 * 60 /* In seconds */
 #define ADBLOCK_FILTER_SIDECAR_FILE_SUFFIX ".filterinfo"
+#define HUSH_RESOURCE_PATH "/org/gnome/epiphany/hush.json"
 
 typedef struct _FilterInfo FilterInfo;
 
@@ -49,7 +50,7 @@ struct _EphyFiltersManager {
   GHashTable *filter_infos;  /* (unowned char *identifier, owned FilterInfo) */
   WebKitUserContentFilter **filters; /* array of owned WebKitUserContentFilter * */
   size_t num_filters;
-  FilterInfo *hush_filter_info; /* owned FilterInfo *, only exists here to avoid leaking */
+  FilterInfo *hush_filter_info; /* owned FilterInfo *, not present in filter_infos */
   WebKitUserContentFilter *hush_filter; /* unowned, owned by filters list */
   gint64 update_time;
   guint64 generation; /* Changes whenever the contents of the filters list change. */
@@ -704,6 +705,33 @@ download_errored_cb (EphyDownload *download,
 }
 
 static void
+filter_info_setup_hush (FilterInfo *self)
+{
+  g_autoptr (GBytes) data = g_resources_lookup_data (HUSH_RESOURCE_PATH, 0, NULL);
+  g_autofree char *checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, data);
+
+  g_assert (self->is_hush);
+
+  if (self->found && g_strcmp0 (self->checksum, checksum) == 0) {
+    LOG ("Filter %s not stale, source checksum unchanged (%s), recompilation skipped.",
+         filter_info_get_identifier (self), self->checksum);
+    filter_info_setup_done (self);
+    return;
+  }
+
+  g_free (self->checksum);
+  self->checksum = g_steal_pointer (&checksum);
+  self->last_update = self->manager->update_time;
+
+  webkit_user_content_filter_store_save (self->manager->store,
+                                         filter_info_get_identifier (self),
+                                         data,
+                                         self->manager->cancellable,
+                                         (GAsyncReadyCallback)filter_saved_cb,
+                                         self);
+}
+
+static void
 filter_load_cb (WebKitUserContentFilterStore *store,
                 GAsyncResult                 *result,
                 FilterInfo                   *self)
@@ -741,6 +769,11 @@ filter_load_cb (WebKitUserContentFilterStore *store,
     g_warning ("Lookup failed for compiled filter %s: %s.",
                filter_info_get_identifier (self),
                error->message);
+  }
+
+  if (self->is_hush) {
+    filter_info_setup_hush (self);
+    return;
   }
 
   if (!filter_info_needs_updating_from_source (self)) {
@@ -832,6 +865,8 @@ filter_info_setup_done (FilterInfo *self)
   g_hash_table_foreach (self->manager->filter_infos,
                         (GHFunc)accumulate_filter_done,
                         &done);
+  if (self->manager->hush_filter_info)
+    done = done && self->manager->hush_filter_info->done;
 
   LOG ("Setup for filter %s from <%s> completed.",
        filter_info_get_identifier (self), self->source_uri);
@@ -1027,6 +1062,7 @@ update_adblock_filter_files_cb (GSettings          *settings,
   g_cancellable_cancel (manager->cancellable);
   g_object_unref (manager->cancellable);
   manager->cancellable = g_cancellable_new ();
+  g_clear_pointer (&manager->hush_filter_info, filter_info_unref);
 
   if (!adblock_enabled && !hush_enabled) {
     LOG ("Filters are disabled, skipping update.");
@@ -1093,26 +1129,22 @@ update_adblock_filter_files_cb (GSettings          *settings,
                         manager);
 
   if (hush_enabled) {
-    g_autoptr (GBytes) data = g_resources_lookup_data ("/org/gnome/epiphany/hush.json", 0, NULL);
     g_autofree char *filter_id = filter_info_identifier_for_source_uri ("org/gnome/epiphany/hush.json");
     FilterInfo *filter_info = NULL;
 
-    filter_info = filter_info_new ("/org/gnome/epiphany/hush.json", manager);
+    filter_info = filter_info_new (HUSH_RESOURCE_PATH, manager);
     filter_info->identifier = g_steal_pointer (&filter_id);
     filter_info->index = i; /* already incremented by termination of the for loop */
     filter_info->is_hush = TRUE;
 
-    webkit_user_content_filter_store_save (manager->store,
-                                           filter_info_get_identifier (filter_info),
-                                           data,
-                                           manager->cancellable,
-                                           (GAsyncReadyCallback)filter_saved_cb,
-                                           filter_info);
+    filter_info_load_sidecar (filter_info,
+                              manager->cancellable,
+                              (GAsyncReadyCallback)sidecar_loaded_cb,
+                              filter_info);
 
-    /* Even if we already have a previous filter info, we still have to do all
-     * the work again anyway, because we have deleted the filter itself.
+    /* Even if we already have a previous filter info, we still have to load the
+     * filter again anyway, because we have deleted the filter itself.
      */
-    g_clear_pointer (&manager->hush_filter_info, filter_info_unref);
     manager->hush_filter_info = g_steal_pointer (&filter_info);
   }
 
