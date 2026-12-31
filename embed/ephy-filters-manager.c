@@ -266,6 +266,7 @@ filter_info_load_sidecar (FilterInfo          *self,
                                                 G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
                                                 NULL);
   if (file_type != G_FILE_TYPE_REGULAR) {
+    g_autoptr (GTask) task = NULL;
     int error_code;
     const char *message;
 
@@ -276,10 +277,10 @@ filter_info_load_sidecar (FilterInfo          *self,
       error_code = G_IO_ERROR_NOT_REGULAR_FILE;
       message = "Not a regular file";
     }
-    g_task_report_new_error (NULL,
-                             callback,
-                             user_data,
-                             filter_info_load_sidecar,
+
+    task = g_task_new (NULL, cancellable, callback, user_data);
+    g_task_set_source_tag (task, filter_info_load_sidecar);
+    g_task_return_new_error (task,
                              G_IO_ERROR,
                              error_code,
                              "%s: %s",
