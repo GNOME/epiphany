@@ -35,9 +35,6 @@ need to stick to in order to get your patch accepted:
  * Make comments full sentences. This means proper capitalization and
    punctuation.
 
- * `data/kr-gnome-indent.cfg` is provided as a reference config file for the
-   uncrustify program to get correct indentation in new files.
-
  * There's no space between a type cast and the variable name:  Right:
    `(int *)foo`. Wrong: `(int*) foo`.
 
