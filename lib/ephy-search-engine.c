@@ -27,7 +27,6 @@
 #include <libsoup/soup.h>
 
 #include "ephy-suggestion.h"
-#include "ephy-user-agent.h"
 
 struct _EphySearchEngine {
   GObject parent_instance;
@@ -485,7 +484,6 @@ on_suggestions_downloaded_cb (SoupSession  *session,
   g_autoptr (GSequence) suggestions = NULL;
 
   bytes = soup_session_send_and_read_finish (session, result, &error);
-  g_clear_object (&session);
   if (!bytes) {
     g_prefix_error (&error,
                     /* TRANSLATORS: The %s is the URL for the search suggestions. */
@@ -579,6 +577,7 @@ on_suggestions_downloaded_cb (SoupSession  *session,
 
 /**
  * ephy_search_engine_load_suggestions_async:
+ * @session: The #SoupSession to use.
  * @built_suggestions_url: The suggestions URL to query using the OpenSearch
  *   method, built using ephy_search_engine_manager_parse_bang_suggestions()
  *   or ephy_search_engine_build_suggestions_address().
@@ -588,16 +587,18 @@ on_suggestions_downloaded_cb (SoupSession  *session,
  * Use ephy_search_engine_load_suggestions_finish() to retrieve the suggestions.
  */
 void
-ephy_search_engine_load_suggestions_async (const char          *built_suggestions_url,
+ephy_search_engine_load_suggestions_async (SoupSession         *session,
+                                           const char          *built_suggestions_url,
                                            EphySearchEngine    *engine,
                                            GCancellable        *cancellable,
                                            GAsyncReadyCallback  callback,
                                            gpointer             user_data)
 {
   g_autoptr (SoupMessage) msg = NULL;
+  g_autoptr (SoupMessage) preconnect_msg = NULL;
   GTask *task = NULL;
-  g_autoptr (SoupSession) soup_session = NULL;
 
+  g_assert (SOUP_IS_SESSION (session));
   g_assert (EPHY_IS_SEARCH_ENGINE (engine));
   g_assert (built_suggestions_url && *built_suggestions_url != '\0');
 
@@ -607,8 +608,6 @@ ephy_search_engine_load_suggestions_async (const char          *built_suggestion
   g_task_set_source_tag (task, ephy_search_engine_load_suggestions_async);
   g_task_set_task_data (task, g_object_ref (engine), g_object_unref);
 
-  soup_session = soup_session_new ();
-  soup_session_set_user_agent (soup_session, ephy_user_agent_get ());
   msg = soup_message_new (SOUP_METHOD_GET, built_suggestions_url);
   if (!msg) {
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
@@ -617,7 +616,13 @@ ephy_search_engine_load_suggestions_async (const char          *built_suggestion
     return;
   }
 
-  soup_session_send_and_read_async (g_steal_pointer (&soup_session),
+  /* Each new letter cancels the previous query, and its connection too if it
+   * is not ready yet. Preconnect without a cancellable so the next query can
+   * use the existing connection even if the current query gets canceled. */
+  preconnect_msg = soup_message_new (SOUP_METHOD_HEAD, built_suggestions_url);
+  soup_session_preconnect_async (session, preconnect_msg, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
+
+  soup_session_send_and_read_async (session,
                                     g_steal_pointer (&msg),
                                     G_PRIORITY_DEFAULT, cancellable,
                                     (GAsyncReadyCallback)on_suggestions_downloaded_cb,

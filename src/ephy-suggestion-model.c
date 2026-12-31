@@ -709,7 +709,7 @@ search_engine_suggestions_query (EphySuggestionModel *self,
       return;
     }
   }
-  ephy_search_engine_load_suggestions_async (built_suggestions_url, engine,
+  ephy_search_engine_load_suggestions_async (self->session, built_suggestions_url, engine,
                                              g_task_get_cancellable (task),
                                              (GAsyncReadyCallback)search_engine_suggestions_loaded_cb,
                                              task);

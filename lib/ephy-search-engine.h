@@ -23,6 +23,7 @@
 
 #include <gio/gio.h>
 #include <glib-object.h>
+#include <libsoup/soup.h>
 
 #include "ephy-opensearch-autodiscovery-link.h"
 
@@ -59,7 +60,8 @@ char       *ephy_search_engine_build_search_address      (EphySearchEngine *self
 char       *ephy_search_engine_build_suggestions_address (EphySearchEngine *self,
                                                           const char       *search_query);
 char       *ephy_search_engine_build_bang_for_name       (const char *name);
-void        ephy_search_engine_load_suggestions_async    (const char          *built_suggestions_url,
+void        ephy_search_engine_load_suggestions_async    (SoupSession         *session,
+                                                          const char          *built_suggestions_url,
                                                           EphySearchEngine    *engine,
                                                           GCancellable        *cancellable,
                                                           GAsyncReadyCallback  callback,
