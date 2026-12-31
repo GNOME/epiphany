@@ -795,6 +795,9 @@ filter_load_cb (WebKitUserContentFilterStore *store,
     return;
   }
 
+  if (self->found)
+    filter_info_setup_done (self);
+
   /* Download non-local URIs. */
   download = ephy_download_new_for_uri_internal (self->source_uri);
 
