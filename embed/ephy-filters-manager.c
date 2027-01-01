@@ -38,7 +38,7 @@
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY 24 * 60 * 60 /* In seconds */
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED 28 * 24 * 60 * 60 /* In seconds */
 #define ADBLOCK_FILTER_SIDECAR_FILE_SUFFIX ".filterinfo"
-#define HUSH_RESOURCE_PATH "/org/gnome/epiphany/hush.json"
+#define HUSH_RESOURCE_URI "resource:///org/gnome/epiphany/hush.json"
 
 typedef struct _FilterInfo FilterInfo;
 
@@ -50,8 +50,6 @@ struct _EphyFiltersManager {
   GHashTable *filter_infos;  /* (unowned char *identifier, owned FilterInfo) */
   WebKitUserContentFilter **filters; /* array of owned WebKitUserContentFilter * */
   size_t num_filters;
-  FilterInfo *hush_filter_info; /* owned FilterInfo *, not present in filter_infos */
-  WebKitUserContentFilter *hush_filter; /* unowned, owned by filters list */
   gint64 update_time;
   guint64 generation; /* Changes whenever the contents of the filters list change. */
   guint update_timeout_id;
@@ -80,9 +78,15 @@ struct _FilterInfo {
 
   gboolean found : 1;    /* WebKitUserContentFilter found during lookup. */
   gboolean local : 1;    /* The source_uri is a local file URI. */
+  gboolean is_resource : 1; /* The source_uri is a GResource URI. */
   gboolean done  : 1;    /* Filter setup done (successfully or errored). */
-  gboolean is_hush : 1;  /* Used for hush cookie banner blocking. */
+  gboolean apply_when_ads_allowed : 1; /* Apply even when ads are allowed. */
 };
+
+typedef struct {
+  char *source_uri;
+  gboolean apply_when_ads_allowed;
+} FilterDefinition;
 
 /* The "saved" fields from the struct above are stored as versioned sidecar
  * metadata files, using GVariant for serialization. An integer indicating
@@ -94,6 +98,13 @@ struct _FilterInfo {
 #define FILTER_INFO_VARIANT_FORMAT  "(usmsx)"
 
 static void filter_info_setup_done (FilterInfo *self);
+
+static void
+filter_definition_free (FilterDefinition *self)
+{
+  g_free (self->source_uri);
+  g_free (self);
+}
 
 static void
 filter_info_free (FilterInfo *self)
@@ -116,25 +127,38 @@ create_filter_infos_table (void)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (FilterInfo, filter_info_free)
 
+static void
+filter_info_update_definition (FilterInfo       *self,
+                               FilterDefinition *definition)
+{
+  g_assert (strcmp (self->source_uri, definition->source_uri) == 0);
+
+  self->apply_when_ads_allowed = definition->apply_when_ads_allowed;
+}
+
 static FilterInfo *
-filter_info_new (const char         *source_uri,
+filter_info_new (FilterDefinition   *definition,
                  EphyFiltersManager *manager)
 {
   g_autoptr (FilterInfo) self = NULL;
   g_autofree char *scheme = NULL;
 
-  g_assert (source_uri);
+  g_assert (definition);
+  g_assert (definition->source_uri);
   g_assert (manager);
 
   self = g_new0 (FilterInfo, 1);
-  self->source_uri = g_strdup (source_uri);
+  self->source_uri = g_strdup (definition->source_uri);
   self->last_update = G_MININT64;  /* Oldest possible time: never updated. */
   self->manager = manager;
+  filter_info_update_definition (self, definition);
 
-  /* The hush filter uses a resource path rather than a URI. */
-  scheme = g_uri_parse_scheme (source_uri);
-  if (scheme) {
-    g_autoptr (GFile) source_file = g_file_new_for_uri (source_uri);
+  scheme = g_uri_parse_scheme (definition->source_uri);
+
+  if (g_strcmp0 (scheme, "resource") == 0) {
+    self->is_resource = TRUE;
+  } else if (g_strcmp0 (scheme, "file") == 0) {
+    g_autoptr (GFile) source_file = g_file_new_for_uri (definition->source_uri);
     self->local = g_file_is_native (source_file);
   }
 
@@ -497,9 +521,6 @@ set_filter (EphyFiltersManager      *manager,
   g_clear_pointer (&manager->filters[filter_info->index], webkit_user_content_filter_unref);
   manager->filters[filter_info->index] = filter;
   manager->generation++;
-
-  if (filter_info->is_hush)
-    manager->hush_filter = filter;
 }
 
 static void
@@ -741,14 +762,42 @@ download_errored_cb (EphyDownload            *download,
 }
 
 static void
-filter_info_setup_hush (FilterInfo *self)
+filter_info_setup_from_resource (FilterInfo *self)
 {
-  g_autoptr (GBytes) data = g_resources_lookup_data (HUSH_RESOURCE_PATH, 0, NULL);
-  g_autofree char *checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, data);
+  g_autoptr (GUri) uri = NULL;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) data = NULL;
+  g_autofree char *checksum = NULL;
+  const char *path;
 
-  g_assert (self->is_hush);
+  g_assert (self->is_resource);
 
-  if (self->found && g_strcmp0 (self->checksum, checksum) == 0) {
+  uri = g_uri_parse (self->source_uri, G_URI_FLAGS_NONE, &error);
+  if (!uri) {
+    g_warning ("Cannot parse filter resource URI <%s>: %s",
+               self->source_uri, error->message);
+    filter_info_setup_done (self);
+    return;
+  }
+
+  path = g_uri_get_path (uri);
+  if (!path) {
+    g_warning ("Filter resource URI <%s> has no path.", self->source_uri);
+    filter_info_setup_done (self);
+    return;
+  }
+
+  data = g_resources_lookup_data (path, G_RESOURCE_LOOKUP_FLAGS_NONE, &error);
+  if (!data) {
+    g_warning ("Cannot load filter %s from resource <%s>: %s",
+               filter_info_get_identifier (self), self->source_uri, error->message);
+    filter_info_setup_done (self);
+    return;
+  }
+
+  checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, data);
+
+  if (self->found && self->checksum && strcmp (self->checksum, checksum) == 0) {
     LOG ("Filter %s not stale, source checksum unchanged (%s), recompilation skipped.",
          filter_info_get_identifier (self), self->checksum);
     filter_info_setup_done (self);
@@ -791,11 +840,12 @@ filter_load_cb (WebKitUserContentFilterStore *store,
 
   if (filter) {
     LOG ("Found compiled filter %s.", filter_info_get_identifier (self));
-    LOG ("Update %sneeded for filter %s (last %" PRIu64 "s ago, interval %us)",
-         filter_info_needs_updating_from_source (self) ? "" : "not ",
-         filter_info_get_identifier (self),
-         (self->manager->update_time - self->last_update),
-         self->manager->metered ? ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED : ADBLOCK_FILTER_UPDATE_FREQUENCY);
+    if (!self->is_resource)
+      LOG ("Update %sneeded for filter %s (last %" PRIu64 "s ago, interval %us)",
+           filter_info_needs_updating_from_source (self) ? "" : "not ",
+           filter_info_get_identifier (self),
+           (self->manager->update_time - self->last_update),
+           self->manager->metered ? ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED : ADBLOCK_FILTER_UPDATE_FREQUENCY);
     set_filter (self->manager, self, g_steal_pointer (&filter));
   } else if (g_error_matches (error,
                               WEBKIT_USER_CONTENT_FILTER_ERROR,
@@ -808,8 +858,8 @@ filter_load_cb (WebKitUserContentFilterStore *store,
                error->message);
   }
 
-  if (self->is_hush) {
-    filter_info_setup_hush (self);
+  if (self->is_resource) {
+    filter_info_setup_from_resource (self);
     return;
   }
 
@@ -905,8 +955,6 @@ filter_info_setup_done (FilterInfo *self)
   g_hash_table_foreach (self->manager->filter_infos,
                         (GHFunc)accumulate_filter_done,
                         &done);
-  if (self->manager->hush_filter_info)
-    done = done && self->manager->hush_filter_info->done;
 
   LOG ("Setup for filter %s from <%s> completed.",
        filter_info_get_identifier (self), self->source_uri);
@@ -1063,8 +1111,62 @@ clear_filters_list (EphyFiltersManager *manager)
 
   g_clear_pointer (&manager->filters, g_free);
   manager->num_filters = 0;
-  manager->hush_filter = NULL;
   manager->generation++;
+}
+
+static void
+update_filter (EphyFiltersManager *manager,
+               GHashTable         *old_filters,
+               FilterDefinition   *definition,
+               guint               index)
+{
+  g_autofree char *filter_id = filter_info_identifier_for_source_uri (definition->source_uri);
+  FilterInfo *filter_info = NULL;
+  char *old_filter_id = NULL;
+  gboolean is_new;
+
+  /* Check whether there was already a FilterInfo for the URI in the old
+   * filters table, and reuse it instead of creating a new one and reloading
+   * the sidecar file from disk.
+   *
+   * Note that the value is stolen from the old hash table in order to
+   * look it up and remove it from the old table *without* destroying it.
+   */
+  if (g_hash_table_steal_extended (old_filters,
+                                   filter_id,
+                                   (void **)&old_filter_id,
+                                   (void **)&filter_info)) {
+    g_assert (strcmp (old_filter_id, filter_id) == 0);
+    g_assert (strcmp (old_filter_id, filter_info_get_identifier (filter_info)) == 0);
+
+    LOG ("Filter %s in old set, stolen and starting setup.", filter_id);
+    filter_info->index = index;
+    filter_info_update_definition (filter_info, definition);
+    filter_info_setup_start (filter_info);
+  } else {
+    /* Filter was not present in the old hash table: create a FilterInfo
+     * for the URI and start by loading its sidecar file.
+     */
+    LOG ("Filter %s not in old set, creating anew.", filter_id);
+    filter_info = filter_info_new (definition, manager);
+    filter_info->identifier = g_steal_pointer (&filter_id);
+    filter_info->index = index;
+    filter_info_load_sidecar (filter_info,
+                              manager->cancellable,
+                              (GAsyncReadyCallback)sidecar_loaded_cb,
+                              filter_info);
+  }
+
+  is_new = g_hash_table_replace (manager->filter_infos,
+                                 (void *)filter_info_get_identifier (filter_info),
+                                 filter_info);
+
+  /* This assertion is important because the hash table owns the FilterInfo,
+   * but we just started an async operation on the FilterInfo above. If a
+   * FilterInfo gets removed from the table, it will be destroyed, resulting
+   * in use after free. So we must ensure there are no duplicates.
+   */
+  g_assert (is_new);
 }
 
 static void
@@ -1074,10 +1176,10 @@ update_adblock_filter_files_cb (GSettings          *settings,
 {
   const gint64 update_time = g_get_real_time () / G_USEC_PER_SEC;
   g_autoptr (GHashTable) old_filters = NULL;
+  g_autoptr (GPtrArray) definitions = NULL;
   g_auto (GStrv) uris = NULL;
   gboolean adblock_enabled = g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_ADBLOCK);
   gboolean hush_enabled = !g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_COOKIE_BANNER);
-  guint i = 0;
 
   g_assert (manager);
 
@@ -1105,7 +1207,6 @@ update_adblock_filter_files_cb (GSettings          *settings,
   g_cancellable_cancel (manager->cancellable);
   g_object_unref (manager->cancellable);
   manager->cancellable = g_cancellable_new ();
-  g_clear_pointer (&manager->hush_filter_info, filter_info_free);
 
   if (!adblock_enabled && !hush_enabled) {
     LOG ("Filters are disabled, skipping update.");
@@ -1114,88 +1215,37 @@ update_adblock_filter_files_cb (GSettings          *settings,
     return;
   }
 
+  definitions = g_ptr_array_new_with_free_func ((GDestroyNotify)filter_definition_free);
+
   if (adblock_enabled) {
     uris = compute_localized_filters (manager);
-    for (; uris[i]; i++) {
-      g_autofree char *filter_id = filter_info_identifier_for_source_uri (uris[i]);
-      FilterInfo *filter_info = NULL;
-      char *old_filter_id = NULL;
-      gboolean is_new = FALSE;
-
-      /* Check whether there was already a FilterInfo for the URI in the old
-       * filters table, and reuse it instead of creating a new one and reloading
-       * the sidecar file from disk.
-       *
-       * Note that the value is stolen from the old hash table in order to
-       * look it up and remove it from the old table *without* destroying it.
-       */
-      if (g_hash_table_steal_extended (old_filters,
-                                       filter_id,
-                                       (void **)&old_filter_id,
-                                       (void **)&filter_info)) {
-        g_assert (strcmp (old_filter_id, filter_id) == 0);
-        g_assert (strcmp (old_filter_id, filter_info_get_identifier (filter_info)) == 0);
-
-        LOG ("Filter %s in old set, stolen and starting setup.", filter_id);
-        filter_info->index = i;
-        filter_info_setup_start (filter_info);
-      } else {
-        /* Filter was not present in the old hash table: create a FilterInfo
-         * for the URI and start by loading its sidecar file.
-         */
-        LOG ("Filter %s not in old set, creating anew.", filter_id);
-        filter_info = filter_info_new (uris[i], manager);
-        filter_info->identifier = g_steal_pointer (&filter_id);
-        filter_info->index = i;
-        filter_info_load_sidecar (filter_info,
-                                  manager->cancellable,
-                                  (GAsyncReadyCallback)sidecar_loaded_cb,
-                                  filter_info);
-      }
-
-      is_new = g_hash_table_replace (manager->filter_infos,
-                                     (void *)filter_info_get_identifier (filter_info),
-                                     filter_info);
-
-      /* This assertion is important because the hash table owns the FilterInfo,
-       * but we just started an async operation on the FilterInfo above. If a
-       * FilterInfo gets removed from the table, it will be destroyed, resulting
-       * in use after free. So we must ensure there are no duplicates.
-       */
-      g_assert (is_new);
+    for (guint i = 0; uris[i]; i++) {
+      FilterDefinition *definition = g_new0 (FilterDefinition, 1);
+      definition->source_uri = g_strdup (uris[i]);
+      g_ptr_array_add (definitions, definition);
     }
   }
+
+  if (hush_enabled) {
+    FilterDefinition *definition = g_new0 (FilterDefinition, 1);
+    definition->source_uri = g_strdup (HUSH_RESOURCE_URI);
+    definition->apply_when_ads_allowed = TRUE;
+    g_ptr_array_add (definitions, definition);
+  }
+
+  manager->num_filters = definitions->len;
+  manager->filters = g_new0 (WebKitUserContentFilter *, manager->num_filters);
+
+  for (guint i = 0; i < definitions->len; i++)
+    update_filter (manager, old_filters, g_ptr_array_index (definitions, i), i);
 
   /* Remove the filters which are no longer in the configured set. */
   g_hash_table_foreach (old_filters,
                         (GHFunc)remove_unused_filter,
                         manager);
 
-  if (hush_enabled) {
-    g_autofree char *filter_id = filter_info_identifier_for_source_uri ("org/gnome/epiphany/hush.json");
-    FilterInfo *filter_info = NULL;
-
-    filter_info = filter_info_new (HUSH_RESOURCE_PATH, manager);
-    filter_info->identifier = g_steal_pointer (&filter_id);
-    filter_info->index = i; /* already incremented by termination of the for loop */
-    filter_info->is_hush = TRUE;
-
-    filter_info_load_sidecar (filter_info,
-                              manager->cancellable,
-                              (GAsyncReadyCallback)sidecar_loaded_cb,
-                              filter_info);
-
-    /* Even if we already have a previous filter info, we still have to load the
-     * filter again anyway, because we have deleted the filter itself.
-     */
-    manager->hush_filter_info = g_steal_pointer (&filter_info);
-  }
-
-  manager->num_filters = i + 1;
-  manager->filters = g_new0 (WebKitUserContentFilter *, manager->num_filters);
-
-  if (g_hash_table_size (manager->filter_infos) == 0 &&
-      !manager->hush_filter_info)
+  /* If there is no filter work to wait for, initialization is already done. */
+  if (g_hash_table_size (manager->filter_infos) == 0)
     filters_manager_ensure_initialized (manager);
 }
 
@@ -1226,8 +1276,6 @@ ephy_filters_manager_finalize (GObject *object)
 
   g_clear_pointer (&manager->filter_infos, g_hash_table_unref);
   g_free (manager->filters_dir);
-
-  g_clear_pointer (&manager->hush_filter_info, filter_info_free);
 
   G_OBJECT_CLASS (ephy_filters_manager_parent_class)->finalize (object);
 }
@@ -1374,6 +1422,19 @@ ephy_filters_manager_get_is_initialized (EphyFiltersManager *manager)
   return manager->is_initialized;
 }
 
+static void
+add_compiled_filter_to_ucm (EphyFiltersManager       *manager,
+                            WebKitUserContentManager *ucm,
+                            size_t                    index)
+{
+  if (manager->filters[index]) {
+    LOG ("Added filters object at position %" G_GSIZE_FORMAT " to user content manager %p", index, ucm);
+    webkit_user_content_manager_add_filter (ucm, manager->filters[index]);
+  } else {
+    LOG ("Filters object at position %" G_GSIZE_FORMAT " is missing from the filters list. This is normal only if you just started Epiphany or modified your filters setting, or if the download timed out.", index);
+  }
+}
+
 void
 ephy_filters_manager_refresh_ucm_filters (EphyFiltersManager       *manager,
                                           WebKitUserContentManager *ucm,
@@ -1401,21 +1462,23 @@ ephy_filters_manager_refresh_ucm_filters (EphyFiltersManager       *manager,
   webkit_user_content_manager_remove_all_filters (ucm);
 
   if (!forbids_ads) {
-    if (manager->hush_filter)
-      webkit_user_content_manager_add_filter (ucm, manager->hush_filter);
+    GHashTableIter iter;
+    gpointer value;
+
+    g_hash_table_iter_init (&iter, manager->filter_infos);
+    while (g_hash_table_iter_next (&iter, NULL, &value)) {
+      FilterInfo *filter_info = value;
+
+      if (filter_info->apply_when_ads_allowed)
+        add_compiled_filter_to_ucm (manager, ucm, filter_info->index);
+    }
     return;
   }
 
-  for (size_t i = 0; i < manager->num_filters; i++) {
-    /* It's possible for not all filters to be initialized if (a) a download timed
-     * out, or (b) if the user has just modified the setting and not all filters
-     * have been loaded yet. If so, no choice but to skip it.
-     */
-    if (manager->filters[i]) {
-      LOG ("Added filters object at position %" G_GSIZE_FORMAT " to user content manager %p", i, ucm);
-      webkit_user_content_manager_add_filter (ucm, manager->filters[i]);
-    } else {
-      LOG ("Filters object at position %" G_GSIZE_FORMAT " is missing from the filters list. This is normal only if you just started Epiphany or modified your filters setting, or if the download timed out.", i);
-    }
-  }
+  /* It's possible for not all filters to be initialized if (a) a download timed
+   * out, or (b) if the user has just modified the setting and not all filters
+   * have been loaded yet. If so, no choice but to skip it.
+   */
+  for (size_t i = 0; i < manager->num_filters; i++)
+    add_compiled_filter_to_ucm (manager, ucm, i);
 }
