@@ -1193,6 +1193,10 @@ update_adblock_filter_files_cb (GSettings          *settings,
 
   manager->num_filters = i + 1;
   manager->filters = g_new0 (WebKitUserContentFilter *, manager->num_filters);
+
+  if (g_hash_table_size (manager->filter_infos) == 0 &&
+      !manager->hush_filter_info)
+    filters_manager_ensure_initialized (manager);
 }
 
 static void
