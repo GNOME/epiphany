@@ -345,6 +345,16 @@ ephy_webextension_scheme_cb (WebKitURISchemeRequest *request,
   webkit_uri_scheme_request_finish (request, stream, length, NULL);
 }
 
+static gboolean
+web_extensions_allowed (void)
+{
+#if DEVELOPER_MODE
+  return g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_WEBEXTENSIONS);
+#else
+  return FALSE;
+#endif
+}
+
 static void
 ephy_web_extension_manager_constructed (GObject *object)
 {
@@ -362,7 +372,7 @@ ephy_web_extension_manager_constructed (GObject *object)
   self->web_extensions = g_ptr_array_new_full (0, g_object_unref);
   self->user_agent_overrides = create_user_agent_overrides ();
 
-  if (g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_WEBEXTENSIONS))
+  if (web_extensions_allowed ())
     ephy_web_extension_manager_scan_directory_async (self, dir);
 }
 
@@ -693,7 +703,7 @@ ephy_web_extension_manager_install (EphyWebExtensionManager *self,
   const char *path;
   GCancellable *cancellable;
 
-  if (!g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_WEBEXTENSIONS)) {
+  if (!web_extensions_allowed ()) {
     g_warning ("Refusing to install WebExtension: WebExtensions are disabled");
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
                              _("WebExtensions are disabled"));

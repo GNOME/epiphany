@@ -145,7 +145,11 @@ sync_extensions (EphyPrefsDialog *self)
 {
   gboolean enable_extensions;
 
+#if DEVELOPER_MODE
   enable_extensions = g_settings_get_boolean (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_ENABLE_WEBEXTENSIONS);
+#else
+  enable_extensions = FALSE;
+#endif
 
   if (enable_extensions && !self->extensions_page) {
     self->extensions_page = g_object_new (EPHY_TYPE_PREFS_EXTENSIONS_PAGE, NULL);
