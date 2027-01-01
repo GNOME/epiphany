@@ -323,6 +323,7 @@ sidecar_contents_replaced_cb (GFile        *file,
                               GTask        *task)
 {
   GError *error = NULL;
+
   if (g_file_replace_contents_finish (file,
                                       result,
                                       NULL,  /* new_etag */
@@ -331,6 +332,8 @@ sidecar_contents_replaced_cb (GFile        *file,
   } else {
     g_task_return_error (task, error);
   }
+
+  g_object_unref (task);
 }
 
 static void
