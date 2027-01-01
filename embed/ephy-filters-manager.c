@@ -805,7 +805,7 @@ filter_load_cb (WebKitUserContentFilterStore *store,
     return;
   }
 
-  if (!filter_info_needs_updating_from_source (self)) {
+  if (self->found && !filter_info_needs_updating_from_source (self)) {
     filter_info_setup_done (self);
     return;
   }
