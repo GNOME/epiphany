@@ -58,6 +58,7 @@ struct _EphyFiltersManager {
   GCancellable *cancellable;
   WebKitUserContentFilterStore *store;
   gboolean metered;
+  GList *downloads; /* owned FilterJsonInfoAsyncData * */
 };
 
 G_DEFINE_FINAL_TYPE (EphyFiltersManager, ephy_filters_manager, G_TYPE_OBJECT)
@@ -70,8 +71,6 @@ typedef enum {
 static GParamSpec *object_properties[PROP_IS_INITIALIZED + 1] = { NULL, };
 
 struct _FilterInfo {
-  grefcount ref_count;
-
   EphyFiltersManager *manager;
   char *identifier;      /* Lazily derived from source_uri. */
   char *source_uri;      /* Saved. */
@@ -97,21 +96,13 @@ struct _FilterInfo {
 static void filter_info_setup_done (FilterInfo *self);
 
 static void
-filter_info_ref (FilterInfo *self)
+filter_info_free (FilterInfo *self)
 {
-  g_ref_count_inc (&self->ref_count);
-}
-
-static void
-filter_info_unref (FilterInfo *self)
-{
-  if (g_ref_count_dec (&self->ref_count)) {
-    self->manager = NULL;
-    g_clear_pointer (&self->identifier, g_free);
-    g_clear_pointer (&self->source_uri, g_free);
-    g_clear_pointer (&self->checksum, g_free);
-    g_free (self);
-  }
+  self->manager = NULL;
+  g_clear_pointer (&self->identifier, g_free);
+  g_clear_pointer (&self->source_uri, g_free);
+  g_clear_pointer (&self->checksum, g_free);
+  g_free (self);
 }
 
 static GHashTable *
@@ -120,10 +111,10 @@ create_filter_infos_table (void)
   return g_hash_table_new_full (g_str_hash,
                                 g_str_equal,
                                 NULL,
-                                (GDestroyNotify)filter_info_unref);
+                                (GDestroyNotify)filter_info_free);
 }
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (FilterInfo, filter_info_unref)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (FilterInfo, filter_info_free)
 
 static FilterInfo *
 filter_info_new (const char         *source_uri,
@@ -135,7 +126,6 @@ filter_info_new (const char         *source_uri,
   g_assert (manager);
 
   self = g_new0 (FilterInfo, 1);
-  g_ref_count_init (&self->ref_count);
   self->source_uri = g_strdup (source_uri);
   self->last_update = G_MININT64;  /* Oldest possible time: never updated. */
   self->manager = manager;
@@ -613,6 +603,29 @@ typedef struct {
 } FilterJsonInfoAsyncData;
 
 static void
+filter_json_info_async_data_free (FilterJsonInfoAsyncData *data)
+{
+  g_object_unref (data->download);
+  g_free (data);
+}
+
+static void
+cancel_filter_downloads (EphyFiltersManager *manager)
+{
+  GList *downloads = g_steal_pointer (&manager->downloads);
+
+  for (GList *l = downloads; l; l = l->next) {
+    FilterJsonInfoAsyncData *data = l->data;
+
+    g_signal_handlers_disconnect_by_data (data->download, data);
+    ephy_download_cancel (data->download);
+    filter_json_info_async_data_free (data);
+  }
+
+  g_list_free (downloads);
+}
+
+static void
 json_file_info_callback (GObject      *source_object,
                          GAsyncResult *res,
                          gpointer      user_data)
@@ -622,47 +635,50 @@ json_file_info_callback (GObject      *source_object,
   GFile *json_file = G_FILE (source_object);
   g_autoptr (GFileInfo) info = g_file_query_info_finish (json_file, res, &error);
   const char *content_type = NULL;
+  gboolean success = FALSE;
+
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    goto out;
 
   if (info)
     content_type = g_file_info_get_content_type (info);
-  else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+  else
     g_warning ("Couldn't query filter file %s: %s", ephy_download_get_destination (data->download), error->message);
 
   if (content_type && g_strcmp0 ("application/json", content_type) == 0) {
     filter_info_setup_load_file (data->self, json_file);
+    success = TRUE;
   } else {
     g_warning ("Filter source %s has invalid MIME type: %s",
                ephy_download_get_destination (data->download),
                content_type);
 
-    g_file_delete_async (json_file, G_PRIORITY_DEFAULT, NULL, json_file_deleted, NULL);
-
-    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-      filter_info_setup_done (data->self);
+    filter_info_setup_done (data->self);
   }
 
-  g_object_unref (data->download);
-  filter_info_unref (data->self);
-  g_free (data);
+out:
+  if (!success)
+    g_file_delete_async (json_file, G_PRIORITY_DEFAULT, NULL, json_file_deleted, NULL);
+
+  filter_json_info_async_data_free (data);
 }
 
 static void
-download_completed_cb (EphyDownload *download,
-                       FilterInfo   *self)
+download_completed_cb (EphyDownload            *download,
+                       FilterJsonInfoAsyncData *data)
 {
   g_autoptr (GFile) json_file = NULL;
-  FilterJsonInfoAsyncData *data = NULL;
+  FilterInfo *self = data->self;
 
   g_assert (download);
+  g_assert (data);
+  g_assert (download == data->download);
   g_assert (self);
 
-  g_signal_handlers_disconnect_by_data (download, self);
+  g_signal_handlers_disconnect_by_data (download, data);
+  self->manager->downloads = g_list_remove (self->manager->downloads, data);
 
   LOG ("Filter source %s fetched from <%s>", filter_info_get_identifier (self), self->source_uri);
-
-  data = g_new0 (FilterJsonInfoAsyncData, 1);
-  data->download = download;
-  data->self = self /* transfers ownership */;
 
   json_file = g_file_new_for_path (ephy_download_get_destination (download));
   g_file_query_info_async (json_file,
@@ -675,20 +691,30 @@ download_completed_cb (EphyDownload *download,
 }
 
 static void
-download_errored_cb (EphyDownload *download,
-                     GError       *error,
-                     FilterInfo   *self)
+download_errored_cb (EphyDownload            *download,
+                     GError                  *error,
+                     FilterJsonInfoAsyncData *data)
 {
+  FilterInfo *self = data->self;
+
   g_assert (download);
   g_assert (error);
+  g_assert (data);
+  g_assert (download == data->download);
   g_assert (self);
 
-  g_signal_handlers_disconnect_by_data (download, self);
+  g_signal_handlers_disconnect_by_data (download, data);
+  self->manager->downloads = g_list_remove (self->manager->downloads, data);
+
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+    filter_json_info_async_data_free (data);
+    return;
+  }
 
   if (g_error_matches (error, WEBKIT_DOWNLOAD_ERROR, WEBKIT_DOWNLOAD_ERROR_CANCELLED_BY_USER)) {
     g_warning ("Failed to download filter %s from <%s>: timeout was reached",
                filter_info_get_identifier (self), self->source_uri);
-  } else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+  } else {
     g_warning ("Failed to download filter %s from <%s>: %s",
                filter_info_get_identifier (self), self->source_uri,
                error ? error->message : "Unknown error");
@@ -700,8 +726,7 @@ download_errored_cb (EphyDownload *download,
    */
   filter_info_setup_done (self);
 
-  g_object_unref (download);
-  filter_info_unref (self);
+  filter_json_info_async_data_free (data);
 }
 
 static void
@@ -741,6 +766,7 @@ filter_load_cb (WebKitUserContentFilterStore *store,
   g_autoptr (GFile) json_file = NULL;
   g_autoptr (WebKitUserContentFilter) filter = NULL;
   EphyDownload *download;
+  FilterJsonInfoAsyncData *data;
 
   g_assert (WEBKIT_IS_USER_CONTENT_FILTER_STORE (store));
   g_assert (result);
@@ -807,15 +833,15 @@ filter_load_cb (WebKitUserContentFilterStore *store,
   ephy_download_set_timeout (download, 15 /* seconds */);
   webkit_download_set_allow_overwrite (ephy_download_get_webkit_download (download), TRUE);
 
-  g_signal_connect (download, "completed",
-                    G_CALLBACK (download_completed_cb), self);
-  g_signal_connect (download, "error",
-                    G_CALLBACK (download_errored_cb), self);
+  data = g_new0 (FilterJsonInfoAsyncData, 1);
+  data->download = download;
+  data->self = self;
+  self->manager->downloads = g_list_prepend (self->manager->downloads, data);
 
-  /* Only one of the two callbacks will be called, so this is balanced by the
-   * unref in both callbacks.
-   */
-  filter_info_ref (self);
+  g_signal_connect (download, "completed",
+                    G_CALLBACK (download_completed_cb), data);
+  g_signal_connect (download, "error",
+                    G_CALLBACK (download_errored_cb), data);
 }
 
 static void
@@ -1051,21 +1077,24 @@ update_adblock_filter_files_cb (GSettings          *settings,
    */
   clear_filters_list (manager);
 
+  cancel_filter_downloads (manager);
+
   old_filters = g_steal_pointer (&manager->filter_infos);
   manager->filter_infos = create_filter_infos_table ();
 
   /* Only once at a time please! Newest set of filters wins.
    *
-   * Warning: the FilterInfo objects are owned by the hash table. This
-   * cancellation is the only thing preventing use after free during async
-   * operations. The code in this file follows the usual rule: async operations
-   * must check for cancellation *before* looking at the filter infos, because
-   * they may be dangling pointers if canceled.
+   * Warning: the FilterInfo objects are owned by the hash table. Cancelling
+   * manager->cancellable is what prevents use after free during GTask async
+   * operations; filter downloads are canceled separately by
+   * cancel_filter_downloads() above. The code in this file follows the usual
+   * rule: async operations must check for cancellation *before* looking at
+   * the filter infos, because they may be dangling pointers if canceled.
    */
   g_cancellable_cancel (manager->cancellable);
   g_object_unref (manager->cancellable);
   manager->cancellable = g_cancellable_new ();
-  g_clear_pointer (&manager->hush_filter_info, filter_info_unref);
+  g_clear_pointer (&manager->hush_filter_info, filter_info_free);
 
   if (!adblock_enabled && !hush_enabled) {
     LOG ("Filters are disabled, skipping update.");
@@ -1162,6 +1191,8 @@ ephy_filters_manager_dispose (GObject *object)
 
   g_clear_handle_id (&manager->update_timeout_id, g_source_remove);
 
+  cancel_filter_downloads (manager);
+
   if (manager->cancellable) {
     g_cancellable_cancel (manager->cancellable);
     g_clear_object (&manager->cancellable);
@@ -1181,7 +1212,7 @@ ephy_filters_manager_finalize (GObject *object)
   g_clear_pointer (&manager->filter_infos, g_hash_table_unref);
   g_free (manager->filters_dir);
 
-  g_clear_pointer (&manager->hush_filter_info, filter_info_unref);
+  g_clear_pointer (&manager->hush_filter_info, filter_info_free);
 
   G_OBJECT_CLASS (ephy_filters_manager_parent_class)->finalize (object);
 }
