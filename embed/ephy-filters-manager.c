@@ -121,6 +121,7 @@ filter_info_new (const char         *source_uri,
                  EphyFiltersManager *manager)
 {
   g_autoptr (FilterInfo) self = NULL;
+  g_autofree char *scheme = NULL;
 
   g_assert (source_uri);
   g_assert (manager);
@@ -129,6 +130,13 @@ filter_info_new (const char         *source_uri,
   self->source_uri = g_strdup (source_uri);
   self->last_update = G_MININT64;  /* Oldest possible time: never updated. */
   self->manager = manager;
+
+  /* The hush filter uses a resource path rather than a URI. */
+  scheme = g_uri_parse_scheme (source_uri);
+  if (scheme) {
+    g_autoptr (GFile) source_file = g_file_new_for_uri (source_uri);
+    self->local = g_file_is_native (source_file);
+  }
 
   return g_steal_pointer (&self);
 }
@@ -819,7 +827,7 @@ filter_load_cb (WebKitUserContentFilterStore *store,
 
   /* Skip fetching local file:// URIs; load them directly. */
   source_file = g_file_new_for_uri (self->source_uri);
-  if ((self->local = g_file_is_native (source_file))) {
+  if (self->local) {
     filter_info_setup_load_file (self, source_file);
     return;
   }
