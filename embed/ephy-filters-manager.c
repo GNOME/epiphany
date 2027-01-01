@@ -240,7 +240,7 @@ filter_info_load_from_bytes (FilterInfo  *self,
   self->checksum = g_steal_pointer (&checksum);
   self->last_update = last_update;
 
-  LOG ("Loaded metadata: uri=<%s>, identifier=%s, checksum=%s, last_update=%" PRIu64,
+  LOG ("Loaded metadata: uri=<%s>, identifier=%s, checksum=%s, last_update=%" G_GINT64_FORMAT,
        self->source_uri,
        self->identifier,
        self->checksum,
@@ -398,7 +398,7 @@ filter_info_save_sidecar (FilterInfo          *self,
   g_task_set_source_tag (task, filter_info_save_sidecar);
   g_task_set_name (task, task_name);
 
-  LOG ("Saving metadata: uri=<%s>, identifier=%s, checksum=%s, last_update=%" PRIu64,
+  LOG ("Saving metadata: uri=<%s>, identifier=%s, checksum=%s, last_update=%" G_GINT64_FORMAT,
        self->source_uri,
        self->identifier,
        self->checksum,
@@ -877,10 +877,10 @@ filter_load_cb (WebKitUserContentFilterStore *store,
   if (filter) {
     LOG ("Found compiled filter %s.", filter_info_get_identifier (self));
     if (!self->is_resource)
-      LOG ("Update %sneeded for filter %s (last %" PRIu64 "s ago, interval %us)",
+      LOG ("Update %sneeded for filter %s (last update %" G_GINT64_FORMAT ", interval %us)",
            filter_info_needs_updating_from_source (self) ? "" : "not ",
            filter_info_get_identifier (self),
-           (self->manager->update_time - self->last_update),
+           self->last_update,
            self->manager->metered ? ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED : ADBLOCK_FILTER_UPDATE_FREQUENCY);
     set_filter (self->manager, self, g_steal_pointer (&filter));
   } else if (g_error_matches (error,
