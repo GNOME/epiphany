@@ -33,7 +33,6 @@
 #include "ephy-langs.h"
 #include "ephy-prefs.h"
 #include "ephy-settings.h"
-#include "ephy-string.h"
 
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY 24 * 60 * 60 /* In seconds */
 #define ADBLOCK_FILTER_UPDATE_FREQUENCY_METERED 28 * 24 * 60 * 60 /* In seconds */
@@ -1052,6 +1051,30 @@ struct adblocker_map {
 };
 
 static char **
+remove_invalid_and_duplicate_filters (char **filters)
+{
+  g_autoptr (GStrvBuilder) builder = g_strv_builder_new ();
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+
+  for (guint i = 0; filters[i]; i++) {
+    g_autofree char *scheme = g_uri_parse_scheme (filters[i]);
+
+    if (!scheme) {
+      g_warning ("Ignoring invalid filter URI: %s", filters[i]);
+      continue;
+    }
+
+    if (g_hash_table_contains (seen, filters[i]))
+      continue;
+
+    g_hash_table_add (seen, filters[i]);
+    g_strv_builder_add (builder, filters[i]);
+  }
+
+  return g_strv_builder_end (builder);
+}
+
+static char **
 compute_localized_filters (EphyFiltersManager *manager)
 {
   g_auto (GStrv) filters = NULL;
@@ -1066,7 +1089,7 @@ compute_localized_filters (EphyFiltersManager *manager)
    */
   if (g_settings_get_user_value (EPHY_SETTINGS_MAIN, EPHY_PREFS_CONTENT_FILTERS)) {
     filters = g_settings_get_strv (EPHY_SETTINGS_MAIN, EPHY_PREFS_CONTENT_FILTERS);
-    return ephy_strv_remove_all_duplicates ((const char * const *)filters);
+    return remove_invalid_and_duplicate_filters (filters);
   }
 
   default_value = g_settings_get_default_value (EPHY_SETTINGS_MAIN, EPHY_PREFS_CONTENT_FILTERS);
@@ -1095,7 +1118,7 @@ compute_localized_filters (EphyFiltersManager *manager)
    * above sanitizes it to just "it" and "it".
    */
   filters = g_strv_builder_end (builder);
-  return ephy_strv_remove_all_duplicates ((const char * const *)filters);
+  return remove_invalid_and_duplicate_filters (filters);
 }
 
 static void
