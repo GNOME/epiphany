@@ -87,6 +87,13 @@ typedef struct {
   gboolean apply_when_ads_allowed;
 } FilterDefinition;
 
+typedef struct {
+  FilterInfo *self;
+  char *checksum;
+  gint64 last_update;
+  gboolean update_last_update;
+} FilterCompileData;
+
 /* The "saved" fields from the struct above are stored as versioned sidecar
  * metadata files, using GVariant for serialization. An integer indicating
  * the version of the on-disk format is prepended to the data, and it must
@@ -104,6 +111,15 @@ filter_definition_free (FilterDefinition *self)
   g_free (self->source_uri);
   g_free (self);
 }
+
+static void
+filter_compile_data_free (FilterCompileData *self)
+{
+  g_free (self->checksum);
+  g_free (self);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (FilterCompileData, filter_compile_data_free)
 
 static void
 filter_info_free (FilterInfo *self)
@@ -525,18 +541,26 @@ set_filter (EphyFiltersManager      *manager,
 static void
 filter_saved_cb (WebKitUserContentFilterStore *store,
                  GAsyncResult                 *result,
-                 FilterInfo                   *self)
+                 FilterCompileData            *data)
 {
   g_autoptr (GError) error = NULL;
   g_autoptr (WebKitUserContentFilter) filter = NULL;
+  FilterInfo *self;
 
   g_assert (WEBKIT_IS_USER_CONTENT_FILTER_STORE (store));
   g_assert (result);
-  g_assert (self);
+  g_assert (data);
+  g_assert (data->self);
+
+  self = data->self;
 
   filter = webkit_user_content_filter_store_save_finish (store, result, &error);
   if (filter) {
     LOG ("Filter %s compiled successfully.", filter_info_get_identifier (self));
+    g_free (self->checksum);
+    self->checksum = g_steal_pointer (&data->checksum);
+    if (data->update_last_update)
+      self->last_update = data->last_update;
     filter_info_save_sidecar (self,
                               self->manager->cancellable,
                               (GAsyncReadyCallback)sidecar_saved_cb,
@@ -558,7 +582,7 @@ static void
 filter_info_setup_load_file (FilterInfo *self,
                              GFile      *json_file)
 {
-  g_autofree char *old_checksum = NULL;
+  g_autofree char *checksum = NULL;
   g_autofree char *json_file_path = NULL;
   g_autoptr (GMappedFile) file_map = NULL;
   g_autoptr (GBytes) json_data = NULL;
@@ -594,13 +618,12 @@ filter_info_setup_load_file (FilterInfo *self,
   }
 
   json_data = g_mapped_file_get_bytes (file_map);
-  old_checksum = g_steal_pointer (&self->checksum);
-  self->checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, json_data);
-  self->last_update = self->manager->update_time;
+  checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, json_data);
 
-  if (!filter_info_needs_updating_from_source (self) && self->found &&
-      old_checksum && strcmp (self->checksum, old_checksum) == 0) {
-    /* Even if an update is not needed, the sidecar needs to be updated. */
+  if (self->found && self->checksum &&
+      strcmp (self->checksum, checksum) == 0) {
+    /* Even if the source did not change, the sidecar needs to be updated. */
+    self->last_update = self->manager->update_time;
     filter_info_save_sidecar (self,
                               self->manager->cancellable,
                               (GAsyncReadyCallback)sidecar_saved_cb,
@@ -609,12 +632,19 @@ filter_info_setup_load_file (FilterInfo *self,
          filter_info_get_identifier (self), self->checksum);
     filter_info_setup_done (self);
   } else {
+    FilterCompileData *data = g_new0 (FilterCompileData, 1);
+
+    data->self = self;
+    data->checksum = g_steal_pointer (&checksum);
+    data->last_update = self->manager->update_time;
+    data->update_last_update = TRUE;
+
     webkit_user_content_filter_store_save (self->manager->store,
                                            filter_info_get_identifier (self),
                                            json_data,
                                            self->manager->cancellable,
                                            (GAsyncReadyCallback)filter_saved_cb,
-                                           self);
+                                           data);
   }
 }
 
@@ -807,12 +837,19 @@ filter_info_setup_from_resource (FilterInfo *self)
   self->checksum = g_steal_pointer (&checksum);
   self->last_update = self->manager->update_time;
 
-  webkit_user_content_filter_store_save (self->manager->store,
-                                         filter_info_get_identifier (self),
-                                         data,
-                                         self->manager->cancellable,
-                                         (GAsyncReadyCallback)filter_saved_cb,
-                                         self);
+  {
+    FilterCompileData *compile_data = g_new0 (FilterCompileData, 1);
+
+    compile_data->self = self;
+    compile_data->checksum = g_steal_pointer (&checksum);
+
+    webkit_user_content_filter_store_save (self->manager->store,
+                                           filter_info_get_identifier (self),
+                                           data,
+                                           self->manager->cancellable,
+                                           (GAsyncReadyCallback)filter_saved_cb,
+                                           compile_data);
+  }
 }
 
 static void
