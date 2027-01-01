@@ -191,13 +191,23 @@ filter_info_load_from_bytes (FilterInfo  *self,
   guint64 last_update = 0;
 
   g_autoptr (GVariantType) value_type = g_variant_type_new (FILTER_INFO_VARIANT_FORMAT);
-  g_autoptr (GVariant) value = g_variant_ref_sink (g_variant_new_from_bytes (value_type, data, TRUE));
+  g_autoptr (GVariant) value = g_variant_ref_sink (g_variant_new_from_bytes (value_type, data, FALSE));
 
   if (!value) {
     g_set_error_literal (error,
                          G_IO_ERROR,
                          G_IO_ERROR_INVALID_ARGUMENT,
                          "Cannot decode GVariant from bytes");
+    return FALSE;
+  }
+
+  if (!g_variant_is_of_type (value, value_type) ||
+      !g_variant_is_normal_form (value) ||
+      g_variant_get_size (value) != g_bytes_get_size (data)) {
+    g_set_error_literal (error,
+                         G_IO_ERROR,
+                         G_IO_ERROR_INVALID_DATA,
+                         "Invalid content filter metadata GVariant");
     return FALSE;
   }
 
@@ -220,6 +230,15 @@ filter_info_load_from_bytes (FilterInfo  *self,
                  &checksum,
                  &last_update);
 
+  if (!g_utf8_validate (source_uri, -1, NULL) ||
+      !g_utf8_validate (checksum, -1, NULL)) {
+    g_set_error_literal (error,
+                         G_IO_ERROR,
+                         G_IO_ERROR_INVALID_DATA,
+                         "Content filter metadata contains invalid UTF-8");
+    return FALSE;
+  }
+
   if (strcmp (source_uri, self->source_uri) != 0) {
     g_set_error (error,
                  G_IO_ERROR,
@@ -229,6 +248,21 @@ filter_info_load_from_bytes (FilterInfo  *self,
                  source_uri,
                  self->source_uri);
     return FALSE;
+  }
+
+  {
+    gboolean valid_checksum = strlen (checksum) == 64;
+
+    for (guint i = 0; valid_checksum && i < 64; i++)
+      valid_checksum = g_ascii_isxdigit (checksum[i]);
+
+    if (!valid_checksum) {
+      g_set_error_literal (error,
+                           G_IO_ERROR,
+                           G_IO_ERROR_INVALID_DATA,
+                           "Content filter metadata contains invalid checksum");
+      return FALSE;
+    }
   }
 
   /* All sanity checks passed. The "source_uri" member does not need to
