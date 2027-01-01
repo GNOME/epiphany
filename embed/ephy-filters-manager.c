@@ -1116,7 +1116,7 @@ compute_localized_filters (EphyFiltersManager *manager)
 {
   g_auto (GStrv) filters = NULL;
   g_auto (GStrv) languages = NULL;
-  const char **default_filters = NULL;
+  g_autofree const char **default_filters = NULL; /* shallow autofree: the contained strings are unowned */
   g_autoptr (GVariant) default_value = NULL;
   g_autoptr (GStrvBuilder) builder = NULL;
   int n_languages;
