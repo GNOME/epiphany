@@ -257,6 +257,26 @@ migrate_gsb_db (void)
 }
 
 static void
+migrate_old_hush_sidecar (void)
+{
+  g_autofree char *legacy_identifier = NULL;
+  g_autofree char *sidecar_filename = NULL;
+  g_autofree char *sidecar = NULL;
+
+  /* Older versions stored Hush sidecar metadata using the identifier derived
+   * from this string (without the leading slash), which is no longer used.
+   */
+  legacy_identifier = g_compute_checksum_for_string (G_CHECKSUM_SHA256,
+                                                     "org/gnome/epiphany/hush.json",
+                                                     -1);
+  sidecar_filename = g_strconcat (legacy_identifier, ".filterinfo", NULL);
+  sidecar = g_build_filename (ephy_default_cache_dir (), "adblock", sidecar_filename, NULL);
+
+  if (g_unlink (sidecar) == -1 && errno != ENOENT)
+    g_warning ("Failed to delete %s: %s", sidecar, g_strerror (errno));
+}
+
+static void
 migrate_search_engines (void)
 {
   if (ephy_profile_dir_is_default ())
@@ -334,6 +354,7 @@ const EphyProfileMigrator migrators[] = {
   /* 40 */ migrate_add_pinned_column,
   /* 41 */ migrate_session_state_backup,
   /* 42 */ migrate_auto_open_urls,
+  /* 43 */ migrate_old_hush_sidecar,
 };
 
 static gboolean
