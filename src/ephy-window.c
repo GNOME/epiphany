@@ -204,9 +204,6 @@ struct _EphyWindow {
   AdwDialog *external_app_dialog;
   GtkWidget *always_allow_group;
   GtkWidget *always_allow_switch;
-  AdwDialog *save_password_dialog;
-  GtkWidget *username_entry;
-  GtkWidget *password_entry;
 
   GListModel *search_engine_model;
 
@@ -4325,7 +4322,6 @@ on_password_never (AdwAlertDialog          *dialog,
                                            EPHY_PERMISSION_TYPE_SAVE_PASSWORD,
                                            request_data->origin,
                                            EPHY_PERMISSION_DENY);
-  g_signal_handlers_disconnect_by_data (dialog, request_data);
 }
 
 static void
@@ -4340,36 +4336,56 @@ on_password_save (AdwAlertDialog          *dialog,
                               request_data->target_origin, request_data->username,
                               request_data->username, request_data->password, request_data->usernameField,
                               request_data->passwordField, request_data->isNew);
-  g_signal_handlers_disconnect_by_data (dialog, request_data);
 }
 
 static void
 save_password_cb (EphyEmbedShell          *shell,
                   EphyPasswordRequestData *request_data)
 {
-  EphyWindow *window;
+  GtkWindow *window;
+  AdwDialog *dialog;
+  AdwPreferencesGroup *prefs_group;
+  GtkWidget *password_entry;
 
-  window = EPHY_WINDOW (gtk_application_get_active_window (GTK_APPLICATION (shell)));
+  window = gtk_application_get_active_window (GTK_APPLICATION (ephy_shell_get_default ()));
   if (!window || !gtk_widget_is_visible (GTK_WIDGET (window)))
     return;
 
+  dialog = adw_alert_dialog_new (_("Save Password?"),
+                                 _("Passwords are saved only on your device and can be removed at any time."));
+  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
+                                  "close", _("Not Now"),
+                                  "never", _("Never Save"),
+                                  "save", _("Save"),
+                                  NULL);
+
+  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "never", ADW_RESPONSE_DESTRUCTIVE);
+  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "save", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "close");
+  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "close");
+
+  prefs_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), GTK_WIDGET (prefs_group));
+
   if (request_data->username) {
-    gtk_widget_set_visible (window->username_entry, FALSE);
-    gtk_editable_set_text (GTK_EDITABLE (window->username_entry), request_data->username);
-    g_signal_connect (GTK_EDITABLE (window->username_entry), "changed",
-                      G_CALLBACK (on_username_entry_changed), request_data);
-  } else {
-    gtk_widget_set_visible (window->username_entry, FALSE);
+    GtkWidget *username_entry = adw_entry_row_new ();
+
+    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (username_entry), _("Username"));
+    gtk_editable_set_text (GTK_EDITABLE (username_entry), request_data->username);
+    adw_preferences_group_add (prefs_group, username_entry);
+    g_signal_connect (GTK_EDITABLE (username_entry), "changed", G_CALLBACK (on_username_entry_changed), request_data);
   }
 
-  gtk_editable_set_text (GTK_EDITABLE (window->password_entry), request_data->password);
-  g_signal_connect (GTK_EDITABLE (window->password_entry), "changed",
-                    G_CALLBACK (on_password_entry_changed), request_data);
+  password_entry = adw_password_entry_row_new ();
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (password_entry), _("Password"));
+  gtk_editable_set_text (GTK_EDITABLE (password_entry), request_data->password);
+  adw_preferences_group_add (prefs_group, password_entry);
+  g_signal_connect (GTK_EDITABLE (password_entry), "changed", G_CALLBACK (on_password_entry_changed), request_data);
 
-  g_signal_connect (window->save_password_dialog, "response::save", G_CALLBACK (on_password_save), request_data);
-  g_signal_connect (window->save_password_dialog, "response::never", G_CALLBACK (on_password_never), request_data);
+  g_signal_connect (dialog, "response::save", G_CALLBACK (on_password_save), request_data);
+  g_signal_connect (dialog, "response::never", G_CALLBACK (on_password_never), request_data);
 
-  adw_dialog_present (window->save_password_dialog, GTK_WIDGET (window));
+  adw_dialog_present (dialog, GTK_WIDGET (window));
 }
 
 static const char *disabled_win_actions_for_overview[] = {
@@ -4782,9 +4798,6 @@ ephy_window_class_init (EphyWindowClass *klass)
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, external_app_dialog);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_group);
   gtk_widget_class_bind_template_child (widget_class, EphyWindow, always_allow_switch);
-  gtk_widget_class_bind_template_child (widget_class, EphyWindow, save_password_dialog);
-  gtk_widget_class_bind_template_child (widget_class, EphyWindow, username_entry);
-  gtk_widget_class_bind_template_child (widget_class, EphyWindow, password_entry);
 
   gtk_widget_class_bind_template_callback (widget_class, notify_fullscreen_cb);
   gtk_widget_class_bind_template_callback (widget_class, show_sidebar_cb);
